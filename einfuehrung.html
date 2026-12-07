@@ -784,9 +784,10 @@ function seq(id,rows){
  rows.forEach(r=>{
   if(r.note){h+=`<text x="${cx-6}" y="${y+8}" text-anchor="end" class="sm" style="fill:var(--nord11)">⏱</text><text x="160" y="${y+8}" text-anchor="middle" class="sm">${r.note}</text>`;y+=30;return}
   const a=r.s?sx:cx,b=r.s?cx:sx,c=r.ack?'var(--nord14)':'var(--nord10)',dir=b>a?1:-1;
-  const bx=r.lost?(a+b)/2:b,by=r.lost?y+12:y+24;
-  h+=`<line x1="${a}" y1="${y}" x2="${bx-dir*(r.lost?0:6)}" y2="${by}" stroke="${r.lost?'var(--nord11)':c}" stroke-width="3" ${r.lost?'stroke-dasharray="5 4"':''}/>`;
-  h+=r.lost?`<text x="${bx}" y="${by+6}" text-anchor="middle" style="fill:var(--nord11)" class="b">✗</text>`:`<path d="M${b} ${by}l${-dir*11} -9v10z" fill="${c}"/>`;
+  const bx=r.lost?(a+b)/2:b,by=r.lost?y+12:y+24,L=Math.hypot(bx-a,by-y),ux=(bx-a)/L,uy=(by-y)/L,ah=12,aw=6;
+  const ex=r.lost?bx:bx-ux*ah,ey=r.lost?by:by-uy*ah;
+  h+=`<line x1="${a}" y1="${y}" x2="${ex}" y2="${ey}" stroke="${r.lost?'var(--nord11)':c}" stroke-width="3" ${r.lost?'stroke-dasharray="5 4"':''}/>`;
+  h+=r.lost?`<text x="${bx}" y="${by+6}" text-anchor="middle" style="fill:var(--nord11)" class="b">✗</text>`:`<path d="M${bx} ${by}L${ex-uy*aw} ${ey+ux*aw}L${ex+uy*aw} ${ey-ux*aw}Z" fill="${c}"/>`;
   h+=`<text x="160" y="${y-6}" text-anchor="middle" class="sm b" style="paint-order:stroke;stroke:var(--figbg);stroke-width:4px">${r.l}</text>`;
   y+=r.lost?30:40});
  el.innerHTML=h;
