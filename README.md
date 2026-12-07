@@ -1,0 +1,12 @@
+# Netzwerke und Internet
+
+Interaktive Einführung in Netzwerke und das Internet für Schülerinnen und Schüler: IP-Adressen (intern und extern), DNS, Pakete, Schichtenmodell und Protokolle, mit Simulationen, praktischen Übungen für Windows und iPad, Quiz und Glossar.
+
+- `index.html`: Startseite mit Übersicht über die Kapitel
+- `einfuehrung.html`: die Einführung selbst
+
+Beide Seiten sind eigenständige HTML-Dateien ohne Build-Schritt. Sie laden nur die Schriften von Google Fonts.
+
+## Veröffentlichen mit GitHub Pages
+
+Settings › Pages › Source: «Deploy from a branch», Branch `main`, Ordner `/ (root)`.

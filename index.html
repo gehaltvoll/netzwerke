@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- Entscheidungen:
+  Einsatztyp: Lernmaterial Informatik, Startseite für GitHub Pages
+  Zielgruppe: Schüler:innen, Selbststudium
+  Design: Nord-Farbschema, Open Sans, Variante «Klar» (hell, freundlich, Aurora-Farben je Kapitel, runde Formen), dunkler Modus über Systemeinstellung
+  Funktion: statisch, Links auf die Kapitel der Einführung
+-->
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netzwerke und Internet</title>
+<meta name="description" content="Interaktive Einführung in Netzwerke und das Internet: IP-Adressen, Pakete, Protokolle, mit Übungen für Windows und iPad.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;600&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* VOICE everyday: Startseite für Lernmaterial, einladend und klar
+   IDEA eine Netzkarte, auf der jedes Kapitel eine Station ist
+   PICTURE grosse Illustration: Geräte und Router als Knoten, verbunden, ein Paket unterwegs
+   COLOUR Nord: Snow Storm Grund, Polar Night Tinte, Frost-Leitungen, Aurora je Kapitel
+   TYPE Open Sans 700/600/400, Google Sans Code für Adressen
+   LAYOUT Kopf mit Titel und Startknopf, Illustration in voller Breite darunter; Kapitelkarten im Raster; Übungen und Hinweise in Bändern */
+:root{
+--nord0:#2E3440;--nord1:#3B4252;--nord2:#434C5E;--nord3:#4C566A;--nord4:#D8DEE9;--nord5:#E5E9F0;--nord6:#ECEFF4;
+--nord7:#8FBCBB;--nord8:#88C0D0;--nord9:#81A1C1;--nord10:#5E81AC;--nord11:#BF616A;--nord12:#D08770;--nord13:#EBCB8B;--nord14:#A3BE8C;--nord15:#B48EAD;
+color-scheme:light dark;
+--font:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"Google Sans Code",ui-monospace,Consolas,"SF Mono",monospace;
+--bg:var(--nord6);
+--surface:var(--nord5);
+--surface2:var(--nord4);
+--text:var(--nord0);
+--muted:var(--nord3);
+--accent:var(--nord10);
+--card:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--card:var(--nord1);}}
+:root[data-theme=dark]{color-scheme:dark;--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--card:var(--nord1);}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--font);overflow-x:clip}
+a{color:var(--accent)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(36px,6vw,58px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 1em;max-width:66ch}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.alt{background:var(--surface)}
+.hero{padding-bottom:0}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:20px;color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid var(--nord10)}
+.btn.pri{background:var(--nord10);color:var(--nord6)}
+.btn.sec{color:var(--text);border-color:var(--surface2);background:var(--card)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--nord13);outline-offset:2px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--muted);margin-top:14px}
+.facts b{color:var(--text)}
+.pic{margin-top:28px;background:var(--card);border:1px solid var(--surface2);border-radius:24px 24px 0 0;border-bottom:0;overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.pic text{font:600 15px var(--font);fill:var(--text)}
+.pic text.m{font:13px var(--mono);fill:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:20px}
+.ch{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--surface2);border-radius:18px;padding:20px;text-decoration:none;color:var(--text);transition:transform .15s,box-shadow .15s}
+.ch:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(46,52,64,.12)}
+.ch .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--nord0)}
+.ch .ic svg{width:24px;height:24px}
+.ch h3{margin:4px 0 0}
+.ch p{margin:0;font-size:15px;color:var(--muted)}
+.ch .go{margin-top:auto;font-weight:600;color:var(--accent);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.ex{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ex li{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 16px;border:1px solid var(--surface2)}
+.ex b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--nord8);color:var(--nord0);font:600 15px var(--mono)}
+.devs{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+.dev{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--surface2);font-weight:600}
+.dev svg{width:20px;height:20px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:18px}
+.step{border-top:4px solid var(--nord9);padding-top:12px}
+.step h3{font-size:18px}
+.step p{font-size:16px;margin:0}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Netzwerke und Internet verstehen</h1>
+      <p class="lead">Was passiert, wenn du eine Webseite öffnest? Eine interaktive Einführung mit Simulationen, Grafiken und Übungen an deinem eigenen Gerät.</p>
+    </div>
+    <div>
+      <div class="cta"><a class="btn pri" href="einfuehrung.html">Einführung starten →</a><a class="btn sec" href="einfuehrung.html#uebungen">Direkt zu den Übungen</a></div>
+      <div class="facts"><span><b>8</b> Kapitel</span><span><b>6</b> Übungen</span><span><b>8</b> Quizfragen</span><span><b>40</b> Begriffe erklärt</span></div>
+    </div>
+  </div>
+  <div class="pic"><svg viewBox="0 0 1180 300" role="img" aria-label="Laptop, Router, Provider, Internetknoten und Webserver sind verbunden; ein Datenpaket ist unterwegs">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--nord8)" stop-opacity=".18"/><stop offset="1" stop-color="var(--nord8)" stop-opacity="0"/></linearGradient></defs>
+    <rect width="1180" height="300" fill="url(#sky)"/>
+    <rect x="30" y="40" width="380" height="230" rx="22" fill="var(--nord14)" fill-opacity=".18" stroke="var(--nord14)" stroke-width="2"/>
+    <text x="54" y="74">Dein Heimnetz</text>
+    <path id="route" d="M150 190 L330 190 L540 150 L780 190 L1040 150" fill="none" stroke="var(--nord9)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M330 190 L560 250 M780 190 L860 70" stroke="var(--nord9)" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" fill="none"/>
+    <g><rect x="98" y="158" width="104" height="64" rx="6" fill="var(--nord3)"/><rect x="106" y="166" width="88" height="48" rx="3" fill="var(--nord8)"/><rect x="84" y="222" width="132" height="10" rx="5" fill="var(--nord3)"/></g>
+    <text x="150" y="258" text-anchor="middle">Laptop</text><text x="150" y="132" text-anchor="middle" class="m">192.168.1.23</text>
+    <g><rect x="292" y="172" width="76" height="36" rx="10" fill="var(--nord13)" stroke="var(--nord0)" stroke-width="1.5"/><path d="M310 172v-18M350 172v-18" stroke="var(--nord0)" stroke-width="3" stroke-linecap="round"/><circle cx="312" cy="190" r="4" fill="var(--nord14)"/><circle cx="326" cy="190" r="4" fill="var(--nord14)"/></g>
+    <text x="330" y="236" text-anchor="middle">Router</text>
+    <circle cx="540" cy="150" r="34" fill="var(--nord12)" stroke="var(--nord0)" stroke-width="1.5"/><text x="540" y="106" text-anchor="middle">Provider</text>
+    <circle cx="560" cy="250" r="20" fill="var(--nord15)" stroke="var(--nord0)" stroke-width="1.5"/><text x="592" y="256">DNS</text>
+    <circle cx="780" cy="190" r="34" fill="var(--nord9)" stroke="var(--nord0)" stroke-width="1.5"/><text x="780" y="250" text-anchor="middle">Internetknoten</text>
+    <circle cx="860" cy="70" r="18" fill="var(--nord7)" stroke="var(--nord0)" stroke-width="1.5"/><text x="886" y="76">anderes Netz</text>
+    <g><rect x="1008" y="96" width="64" height="112" rx="6" fill="var(--nord3)"/><path d="M1018 130h44M1018 164h44" stroke="var(--nord6)" stroke-width="2"/><circle cx="1058" cy="112" r="4" fill="var(--nord14)"/></g>
+    <text x="1040" y="236" text-anchor="middle">Webserver</text><text x="1040" y="80" text-anchor="middle" class="m">203.0.113.42</text>
+    <g id="pk"><rect x="-16" y="-12" width="32" height="24" rx="3" fill="var(--nord15)" stroke="var(--nord0)" stroke-width="1.5"/><path d="M-16 -12 L0 2 L16 -12" fill="none" stroke="var(--nord0)" stroke-width="1.5"/><animateMotion id="am" dur="7s" repeatCount="indefinite"><mpath href="#route"/></animateMotion></g>
+  </svg></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Die Kapitel</h2>
+  <p>Arbeite die Kapitel der Reihe nach durch oder springe direkt zu einem Thema. Fachbegriffe kannst du im Text antippen; dann erscheint eine Erklärung.</p>
+  <div class="grid">
+    <a class="ch" href="einfuehrung.html#reise"><span class="ic" style="background:var(--nord8)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 12h9"/><path d="M13 9l3 3-3 3"/></svg></span><h3>Die Reise einer Anfrage</h3><p>Schritt für Schritt: was zwischen Eintippen und fertiger Seite passiert.</p><span class="go">Simulation öffnen →</span></a>
+    <a class="ch" href="einfuehrung.html#netz"><span class="ic" style="background:var(--nord14)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><h3>Was ist ein Netzwerk?</h3><p>LAN, WAN, Internet und Web. Router, Switch, Server und Client.</p><span class="go">Lesen →</span></a>
+    <a class="ch" href="einfuehrung.html#adressen"><span class="ic" style="background:var(--nord13)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg></span><h3>Adressen</h3><p>IP- und MAC-Adressen, DNS, interne und externe Adressen mit NAT-Simulation.</p><span class="go">Lesen →</span></a>
+    <a class="ch" href="einfuehrung.html#pakete"><span class="ic" style="background:var(--nord15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 7l9 7 9-7"/></svg></span><h3>Pakete</h3><p>Daten in Paketen verschicken, Leitungen kappen und zuschauen, wie sie Umwege nehmen.</p><span class="go">Ausprobieren →</span></a>
+    <a class="ch" href="einfuehrung.html#schichten"><span class="ic" style="background:var(--nord12)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><h3>Schichtenmodell</h3><p>Anwendung, Transport, Internet, Netzzugang und wie Daten eingepackt werden.</p><span class="go">Lesen →</span></a>
+    <a class="ch" href="einfuehrung.html#protokolle"><span class="ic" style="background:var(--nord9)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg></span><h3>Protokolle</h3><p>HTTP, DNS, TCP und UDP im Vergleich, eine HTTP-Anfrage im Klartext.</p><span class="go">Lesen →</span></a>
+    <a class="ch" href="einfuehrung.html#quiz"><span class="ic" style="background:var(--nord7)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg></span><h3>Quiz</h3><p>Acht Fragen mit sofortiger Rückmeldung und Begründung.</p><span class="go">Testen →</span></a>
+    <a class="ch" href="einfuehrung.html#glossar"><span class="ic" style="background:var(--nord4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/></svg></span><h3>Glossar</h3><p>40 Fachbegriffe mit Erklärung und Vergleich aus dem Alltag, mit Suche.</p><span class="go">Nachschlagen →</span></a>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Übungen an deinem eigenen Gerät</h2>
+    <p>Du untersuchst dein eigenes Netz: Für jede Übung gibt es eine Anleitung für Windows und für das iPad, eine Beispielausgabe zum Vergleichen und eine einblendbare Lösung.</p>
+    <div class="devs"><span class="dev"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</span><span class="dev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</span></div>
+    <a class="btn pri" href="einfuehrung.html#uebungen">Zu den Übungen →</a>
+  </div>
+  <ol class="ex">
+    <li><b>1</b>Eigene IP-Adresse und Router finden</li>
+    <li><b>2</b>Externe IP-Adresse finden</li>
+    <li><b>3</b>MAC-Adresse finden</li>
+    <li><b>4</b>DNS befragen</li>
+    <li><b>5</b>Ping: Wie lange braucht ein Paket?</li>
+    <li><b>6</b>Traceroute: Welchen Weg nehmen die Pakete?</li>
+  </ol>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>So arbeitest du damit</h2>
+  <div class="steps">
+    <div class="step"><h3>Lesen und klicken</h3><p>Starte mit der Simulation und klicke dich durch die Kapitel. Grafiken und Simulationen reagieren auf deine Eingaben.</p></div>
+    <div class="step" style="border-color:var(--nord14)"><h3>Selbst ausprobieren</h3><p>Mach die Übungen an deinem Gerät. Deine Eingaben bleiben nur in deinem Browser gespeichert.</p></div>
+    <div class="step" style="border-color:var(--nord13)"><h3>Begriffe nachschlagen</h3><p>Unterstrichene Begriffe antippen oder im Glossar suchen.</p></div>
+    <div class="step" style="border-color:var(--nord15)"><h3>Wissen testen</h3><p>Am Schluss zeigt dir das Quiz, was schon sitzt.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span>Lernmaterial Informatik: Netzwerke und Internet</span><span>Die IP-Adressen in den Beispielen sind für Dokumentationszwecke reserviert.</span></div></footer>
+<script>{if(matchMedia('(prefers-reduced-motion: reduce)').matches){const a=document.getElementById('am');a&&a.remove();document.getElementById('pk').setAttribute('transform','translate(540 150)')}}</script>
+</body>
+</html>

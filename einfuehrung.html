@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<!-- Entscheidungen:
+  Einsatztyp: Lernmaterial Informatik
+  Zielgruppe: Schüler:innen, Selbststudium (von Patrick gewählt)
+  Gerät: gemischt (Desktop und Handy)
+  Sprache: Deutsch, Schweizer Rechtschreibung
+  Interaktivität: voll (Schritt-Simulation "Was passiert beim Aufruf einer Webseite", IP-Umrechner, Paket-Simulation, Quiz)
+  Datenhaltung: pro Browser (nur gewählte Variante und Quiz-Stand)
+  Export: keiner; Kopierknopf an Codeblöcken
+  Rückmeldung Quiz: sofort, mit Begründung
+  Praktische Übungen: 5 Übungen mit Umschalter Windows/iPad (ipconfig, ipconfig /all, nslookup, ping, tracert; iPad über Einstellungen bzw. App «Network Analyzer»), Eingabefelder mit Rückmeldung, Lösungen einblendbar, Beispielausgaben
+  Interne/externe IP: Mehrfamilienhaus-Vergleich, Vergleichstabelle, NAT-Simulation mit Umschlag und Router-Tabelle, Übung 2 «Externe IP-Adresse finden»
+  Begriffe: Fachbegriffe im Text antippbar (Popover mit Erklärung und Alltagsvergleich, je Abschnitt beim ersten Vorkommen), Glossar als Karten mit Suche
+  Visualisierungen: Netz der Netze, Heimnetz/NAT, DNS-Telefonbuch, Router-Netz mit kappbaren Leitungen, Kapselung Sender/Router/Empfänger, TCP/UDP-Ablaufdiagramm
+  Codeblöcke: immer dunkel (nord0) mit hellem Text, ohne Inline-Code-Hintergrund (auf Wunsch geändert)
+  Design: Variante «Klar» (hell, freundlich, Aurora-Farben je Schicht, runde Formen); Variante «Technisch» auf Wunsch entfernt
+-->
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einführung Netzwerke Internet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,400;0,600;1,400&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* VOICE everyday: Lernmaterial für Schüler:innen, klar und neugierig
+   IDEA eine Paketreise: ein Datenpaket wird wie ein Brief vom Laptop bis zum Webserver befördert
+   PICTURE grosse Netzkarte mit Stationen (Laptop, Router, Provider, DNS, Knoten, Webserver) und einem wandernden Paket, Schritt für Schritt
+   COLOUR Nord: Snow Storm Grund, Polar Night Tinte, Frost für Leitungen, Aurora für Schichten und Status
+   TYPE Open Sans 700/600/400 + Google Sans Code für Adressen, Code und Labels
+   LAYOUT Titelzeile, darunter volle Breite Simulation mit Erklärtext rechts (Handy: darunter); dann Kapitel in Bändern */
+:root{
+--nord0:#2E3440;--nord1:#3B4252;--nord2:#434C5E;--nord3:#4C566A;--nord4:#D8DEE9;--nord5:#E5E9F0;--nord6:#ECEFF4;
+--nord7:#8FBCBB;--nord8:#88C0D0;--nord9:#81A1C1;--nord10:#5E81AC;--nord11:#BF616A;--nord12:#D08770;--nord13:#EBCB8B;--nord14:#A3BE8C;--nord15:#B48EAD;
+color-scheme:light dark;
+--figink:var(--text);
+--font:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"Google Sans Code",ui-monospace,"Cascadia Code",Consolas,"SF Mono",monospace;
+--r:18px;
+--bg:var(--nord6);
+--surface:var(--nord5);
+--surface2:var(--nord4);
+--text:var(--nord0);
+--muted:var(--nord3);
+--accent:var(--nord10);
+--line:var(--nord9);
+--figbg:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--line:var(--nord9);--figbg:var(--nord1);}}
+:root[data-theme=dark]{color-scheme:dark;--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--line:var(--nord9);--figbg:var(--nord1);}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--font);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:underline}
+code,kbd,samp,pre{font-family:var(--mono)}
+code{font-size:.9em;background:var(--surface);padding:.05em .35em;border-radius:4px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 1em;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.band.alt{background:var(--surface)}
+header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;padding:24px max(5vw,16px) 16px}
+.lead{color:var(--muted);font-size:18px;margin:0}
+nav.toc{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--surface2);background:var(--bg)}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+nav.toc a{flex:none;text-decoration:none;color:var(--text);padding:6px 12px;border-radius:999px;background:var(--surface);font-size:15px}
+nav.toc a:hover{background:var(--surface2)}
+/* Simulation */
+.sim{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:380px;background:var(--figbg);border-radius:var(--r);border:1px solid var(--surface2);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:600 13px var(--font);fill:var(--figink)}
+.panel{background:var(--surface);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:12px}
+.stepno{font:600 14px var(--mono);color:var(--muted)}
+.panel h3{margin:0}
+.panel p{margin:0}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.btn{border:1px solid var(--surface2);background:var(--bg);min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--nord10);border-color:var(--nord10);color:var(--nord6)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,a:focus-visible,input:focus-visible,.opt:focus-visible,.layer:focus-visible{outline:3px solid var(--nord13);outline-offset:2px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer;font:600 12px var(--mono);padding:0}
+.dots button[aria-current=true]{background:var(--nord8);border-color:var(--nord8);color:var(--nord0)}
+.tag{display:inline-block;font:600 13px var(--mono);background:var(--figbg);border:1px solid var(--surface2);border-radius:6px;padding:2px 8px}
+/* Karten */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:18px}
+.band.alt .card{background:var(--bg)}
+.card h3{display:flex;gap:10px;align-items:center}
+.ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--nord0)}
+.ic svg{width:20px;height:20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border-radius:var(--r);padding:16px 18px;border-left:6px solid var(--nord15);background:color-mix(in srgb,var(--nord15) 14%,var(--bg))}
+.box.info{border-color:var(--nord8);background:color-mix(in srgb,var(--nord8) 14%,var(--bg))}
+.box b:first-child{display:block;margin-bottom:4px}
+/* Tabellen */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--surface2);vertical-align:top}
+th{font-weight:600}
+td.m{font-family:var(--mono);white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--surface2)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7.5em}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;font-weight:600}}
+/* IP-Rechner */
+.field{display:flex;flex-direction:column;gap:6px;max-width:360px}
+.field label{font-weight:600}
+.field input{font:16px var(--mono);padding:10px 12px;border:1px solid var(--nord3);border-radius:8px;background:var(--bg)}
+.bits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.oct{background:var(--figbg);border:1px solid var(--surface2);border-radius:10px;padding:10px;text-align:center}
+.oct .d{font:600 22px var(--mono)}
+.oct .b{font:13px var(--mono);color:var(--muted);letter-spacing:.04em;overflow-wrap:anywhere}
+@media(max-width:480px){.bits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.msg{font-weight:600}
+/* Pakete */
+.pk{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;padding:10px;background:var(--figbg);border:1px dashed var(--nord9);border-radius:var(--r)}
+.pkt{font:14px var(--mono);border-radius:8px;padding:6px 8px;background:var(--nord8);color:var(--nord0);display:flex;flex-direction:column;align-items:flex-start}
+.pkt small{font-size:12px;font-weight:600}
+.pkt.late{background:var(--nord13)}
+@media (prefers-reduced-motion:no-preference){.pkt{animation:pop .35s ease both}}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+/* Schichten */
+.layers{display:flex;flex-direction:column;gap:8px}
+.layer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:12px 16px;border-radius:var(--r);border:0;text-align:left;cursor:pointer;color:var(--nord0);min-height:56px}
+.layer .n{font:600 14px var(--mono);grid-row:span 2}
+.layer b{font-size:17px}
+.layer span{font-size:14px}
+.layer[aria-pressed=true]{outline:3px solid var(--text);outline-offset:2px}
+.enc{display:flex;flex-direction:column;gap:0;font:14px var(--mono)}
+.enc div{padding:8px 10px 8px 12px;border-radius:8px;color:var(--nord0)}
+.enc div div{margin-top:6px}
+/* Code */
+.code{position:relative;background:var(--nord0);color:var(--nord6);border-radius:var(--r);margin:0 0 1em}
+.code code{background:none;padding:0;border-radius:0;font-size:1em;color:var(--nord6)}
+.code pre{margin:0;padding:16px;font-size:.9em;line-height:1.5;overflow-x:auto}
+.code .cp{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 12px;border-radius:6px;border:1px solid var(--nord3);background:var(--nord1);color:var(--nord6);cursor:pointer;font-size:13px}
+.k{color:var(--nord9)}.s{color:var(--nord14)}.nu{color:var(--nord15)}.c{color:var(--nord4);font-style:italic}.f{color:var(--nord8)}
+/* Quiz */
+.q{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.q h3{font-size:18px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--surface2);background:var(--surface);cursor:pointer}
+.opt.ok{background:color-mix(in srgb,var(--nord14) 35%,var(--bg));border-color:var(--nord14)}
+.opt.no{background:color-mix(in srgb,var(--nord11) 25%,var(--bg));border-color:var(--nord11)}
+.fb{margin-top:10px;font-size:16px}
+.score{font:600 20px var(--mono)}
+details{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:12px 0 0}
+dt{font-weight:600}dd{margin:0}
+@media(max-width:520px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+/* Diagramme */
+.dia{background:var(--figbg);border:1px solid var(--surface2);border-radius:var(--r);padding:8px;margin:18px 0}
+.dia svg{display:block;width:100%;height:auto;min-width:560px}
+.dia.narrow svg{min-width:0}
+.dia text{fill:var(--figink);font:14px var(--font)}
+.dia text.sm{font-size:12px;opacity:.85}
+.dia text.b{font-weight:700}
+.dia text.mono{font-family:var(--mono)}
+.cap{font-size:15px;color:var(--muted);margin:-8px 0 18px}
+.dnsrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
+.chip{font:600 15px var(--mono);padding:8px 12px;border-radius:10px;background:var(--figbg);border:1px solid var(--surface2)}
+.arrow{font-size:22px;color:var(--muted)}
+.book{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--nord15);color:var(--nord0);font-weight:600}
+.seq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:640px){.seq{grid-template-columns:minmax(0,1fr)}}
+.seq h3{margin:4px 4px 0}
+.pk2{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+@media(max-width:760px){.pk2{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:900px){nav.toc{flex-wrap:wrap}}
+.natg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:4px}
+@media(max-width:900px){.natg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.natg .panel{grid-column:1/-1}}
+@media(max-width:600px){.natg{grid-template-columns:minmax(0,1fr)}}
+.natg .card h3{font-size:17px}
+.env{display:grid;gap:8px;font:14px var(--mono)}
+.env div{display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--surface2)}
+.env span{font:600 13px var(--font);color:var(--muted)}
+.env .chg{background:var(--nord13);color:var(--nord0);border-color:var(--nord13)}
+.env .chg span{color:var(--nord0)}
+#nattab td{font:13px var(--mono);white-space:nowrap;padding:8px 6px}
+#nattab tr.on td{background:color-mix(in srgb,var(--nord13) 60%,var(--bg));color:var(--text)}
+.gt{all:unset;cursor:help;text-decoration:underline dotted 2px;text-decoration-color:var(--accent);text-underline-offset:3px}
+.gt:hover{background:color-mix(in srgb,var(--nord8) 25%,transparent);border-radius:3px}
+.gt:focus-visible{outline:3px solid var(--nord13);outline-offset:1px;border-radius:3px}
+.tip{position:fixed;z-index:50;background:var(--bg);color:var(--text);border:1px solid var(--surface2);border-left:6px solid var(--nord8);border-radius:12px;padding:12px 40px 12px 14px;box-shadow:0 8px 24px rgba(46,52,64,.25);font-size:15px;line-height:1.5}
+.tip b{display:block;font-size:17px;margin-bottom:4px}
+.tip p{margin:0 0 6px}
+.tv span{font-weight:600}
+.tx{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:6px;background:var(--surface);cursor:pointer}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.gcard{background:var(--surface);border-radius:var(--r);padding:14px 16px;border-top:4px solid var(--nord9)}
+.gcard h3{font-size:18px;margin-bottom:6px}
+.gcard p{font-size:15px;margin:0 0 6px}
+.gcard .tv{color:var(--muted)}
+.mesh line.hit{stroke:transparent;stroke-width:22;cursor:pointer}
+/* Übungen */
+.devsw{display:inline-flex;gap:4px;background:var(--surface2);padding:4px;border-radius:999px;margin:4px 0 18px}
+.devsw button{border:0;background:none;min-height:44px;padding:8px 18px;border-radius:999px;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+.devsw button[aria-pressed=true]{background:var(--nord10);color:var(--nord6)}
+.devsw svg{width:20px;height:20px}
+.ex{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:20px;margin-bottom:18px}
+.ex>h3{display:flex;gap:12px;align-items:center;font-size:22px}
+.exn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--mono);background:var(--nord8);color:var(--nord0)}
+.exg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media(max-width:820px){.exg{grid-template-columns:minmax(0,1fr)}}
+.ex ol{margin:0 0 12px;padding-left:1.3em}
+.ex li{margin-bottom:6px}
+.term{background:var(--nord0);color:var(--nord6);border-radius:10px;overflow:hidden;border:1px solid var(--nord2)}
+.term .bar{background:var(--nord1);padding:6px 12px;font:13px var(--font);color:var(--nord4);display:flex;justify-content:space-between;gap:8px}
+.term pre{margin:0;padding:12px 14px;font:13px/1.5 var(--mono);overflow-x:auto}
+.term .hl{background:var(--nord13);color:var(--nord0);border-radius:3px;padding:0 2px}
+.term .pr{color:var(--nord8)}
+.ipad{background:var(--nord5);color:var(--nord0);border:10px solid var(--nord1);border-radius:26px;padding:12px 14px;font:15px var(--font)}
+.ipad .nav{display:flex;justify-content:space-between;color:var(--nord10);font-weight:600;margin-bottom:10px}
+.ipad .nav b{color:var(--nord0)}
+.ipad .grp{font-size:12px;color:var(--nord3);margin:10px 4px 4px}
+.ipad .rows{background:var(--nord6);border-radius:10px}
+.ipad .row{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--nord4)}
+.ipad .row:last-child{border-bottom:0}
+.ipad .row span:last-child{color:var(--nord3);font-family:var(--mono);font-size:14px;text-align:right}
+.ipad .row.hl{background:color-mix(in srgb,var(--nord13) 55%,var(--nord6))}
+.ipad .row.hl span:last-child{color:var(--nord0);font-weight:600}
+.legend{font-size:14px;color:var(--muted);margin:8px 0 0}
+.note{font-size:15px;background:var(--surface);border-radius:10px;padding:10px 14px;margin-top:10px}
+.inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:10px 0}
+.inrow .field input{width:100%}
+.bars{display:grid;gap:8px;margin-top:8px}
+.barrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:15px}
+.bart{height:22px;border-radius:6px;background:var(--surface2);overflow:hidden}
+.bart i{display:block;height:100%;background:var(--nord9)}
+.barrow b{font:600 14px var(--mono);text-align:right;white-space:nowrap}
+.ex details{margin-top:12px}
+.ex details p:last-child{margin-bottom:0}
+footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <p style="margin:0 0 8px"><a href="index.html">← Übersicht</a></p>
+    <h1>Wie das Internet funktioniert</h1>
+    <p class="lead">Eine Einführung in Netzwerke: Adressen, Pakete, Protokolle</p>
+  </div>
+</header>
+<nav class="toc" aria-label="Kapitel">
+  <a href="#reise">Die Reise einer Anfrage</a><a href="#netz">Was ist ein Netzwerk?</a><a href="#adressen">Adressen</a><a href="#pakete">Pakete</a><a href="#schichten">Schichten</a><a href="#protokolle">Protokolle</a><a href="#uebungen">Praktische Übungen</a><a href="#quiz">Quiz</a><a href="#glossar">Glossar</a>
+</nav>
+
+<section class="band" id="reise"><div class="wrap">
+  <div class="sim">
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Netzkarte vom Laptop zum Webserver"></svg></div>
+    <div class="panel" aria-live="polite">
+      <div class="stepno" id="sno"></div>
+      <h3 id="stt"></h3>
+      <p id="stx"></p>
+      <div class="dots" id="dots"></div>
+      <div class="ctl">
+        <button class="btn" id="prev" type="button">Zurück</button>
+        <button class="btn pri" id="next" type="button">Weiter</button>
+      </div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:16px">Tipp: Fachbegriffe mit <span style="text-decoration:underline dotted 2px;text-underline-offset:3px">gepunkteter Linie</span> kannst du antippen. Dann erscheint eine Erklärung. Alle Begriffe stehen auch im <a href="#glossar">Glossar</a>.</p>
+  <p>Du tippst eine Adresse in den Browser und eine Sekunde später ist die Seite da. Dazwischen passiert eine ganze Menge. Klicke dich oben durch die Schritte, danach schauen wir jeden Teil genauer an.</p>
+</div></section>
+
+<section class="band alt" id="netz"><div class="wrap">
+  <h2>Was ist ein Netzwerk?</h2>
+  <p>Ein <b>Netzwerk</b> besteht aus Geräten, die über Leitungen oder Funk verbunden sind und nach gemeinsamen Regeln Daten austauschen. Diese Regeln heissen <b>Protokolle</b>.</p>
+  <div class="grid">
+    <div class="card"><h3><span class="ic" style="background:var(--nord14)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg></span>LAN</h3><p>Local Area Network: das Netz bei dir zu Hause oder im Schulhaus. Laptop, Handy, Drucker und Router hängen per WLAN oder Kabel zusammen.</p></div>
+    <div class="card"><h3><span class="ic" style="background:var(--nord13)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.3 11 16.7 7M7.3 13l9.4 4"/></svg></span>WAN</h3><p>Wide Area Network: verbindet Netze über grosse Distanzen, etwa die Standorte einer Firma oder das Netz eines Providers wie Swisscom oder Sunrise.</p></div>
+    <div class="card"><h3><span class="ic" style="background:var(--nord8)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>Internet</h3><p>Das Netz der Netze: zehntausende unabhängige Netze, die sich gegenseitig Daten weiterreichen. Niemand besitzt das ganze Internet.</p></div>
+    <div class="card"><h3><span class="ic" style="background:var(--nord15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></span>World Wide Web</h3><p>Ein Dienst, der <i>über</i> das Internet läuft: verlinkte Webseiten, abgerufen mit HTTP. E-Mail, Spiele und Videoanrufe nutzen auch das Internet, sind aber nicht das Web.</p></div>
+  </div>
+  <h3 style="margin-top:28px">Das Internet ist ein Netz aus Netzen</h3>
+  <div class="dia scroll"><svg viewBox="0 0 720 330" role="img" aria-label="Heimnetz und Schulnetz sind über Provider, einen Internetknoten und ein Rechenzentrum verbunden">
+    <g stroke="var(--nord9)" stroke-width="4" stroke-linecap="round">
+      <line x1="205" y1="95" x2="294" y2="110"/><line x1="205" y1="250" x2="294" y2="240"/><line x1="414" y1="128" x2="490" y2="165"/><line x1="414" y1="222" x2="490" y2="180"/><line x1="528" y1="160" x2="603" y2="110"/><line x1="528" y1="185" x2="603" y2="240"/><line x1="355" y1="160" x2="355" y2="190" stroke-dasharray="3 8"/>
+    </g>
+    <ellipse cx="115" cy="90" rx="105" ry="68" fill="var(--nord14)" fill-opacity=".3" stroke="var(--nord14)" stroke-width="2"/>
+    <ellipse cx="115" cy="248" rx="105" ry="68" fill="var(--nord13)" fill-opacity=".3" stroke="var(--nord13)" stroke-width="2"/>
+    <ellipse cx="355" cy="115" rx="62" ry="44" fill="var(--nord12)" fill-opacity=".3" stroke="var(--nord12)" stroke-width="2"/>
+    <ellipse cx="355" cy="235" rx="62" ry="44" fill="var(--nord12)" fill-opacity=".3" stroke="var(--nord12)" stroke-width="2"/>
+    <ellipse cx="655" cy="85" rx="60" ry="56" fill="var(--nord8)" fill-opacity=".3" stroke="var(--nord8)" stroke-width="2"/>
+    <ellipse cx="655" cy="260" rx="60" ry="56" fill="var(--nord15)" fill-opacity=".3" stroke="var(--nord15)" stroke-width="2"/>
+    <g fill="var(--muted)"><rect x="60" y="78" width="26" height="18" rx="2"/><rect x="104" y="82" width="12" height="20" rx="3"/><rect x="132" y="76" width="22" height="28" rx="3"/>
+      <rect x="52" y="238" width="22" height="16" rx="2"/><rect x="82" y="238" width="22" height="16" rx="2"/><rect x="112" y="238" width="22" height="16" rx="2"/><rect x="142" y="238" width="22" height="16" rx="2"/>
+      <rect x="636" y="64" width="16" height="34" rx="2"/><rect x="658" y="64" width="16" height="34" rx="2"/><rect x="636" y="245" width="16" height="30" rx="2"/><rect x="658" y="245" width="16" height="30" rx="2"/></g>
+    <g fill="var(--nord13)" stroke="var(--nord0)" stroke-width="1.5"><circle cx="200" cy="95" r="9"/><circle cx="200" cy="250" r="9"/><circle cx="510" cy="172" r="22"/></g>
+    <text x="115" y="50" text-anchor="middle" class="b">Heimnetz</text><text x="115" y="126" text-anchor="middle" class="sm">Laptop, Handy, iPad</text>
+    <text x="115" y="208" text-anchor="middle" class="b">Schulnetz</text><text x="115" y="278" text-anchor="middle" class="sm">Schulcomputer</text>
+    <text x="355" y="112" text-anchor="middle" class="b">Provider A</text><text x="355" y="130" text-anchor="middle" class="sm">z. B. Kabelnetz</text>
+    <text x="355" y="232" text-anchor="middle" class="b">Provider B</text><text x="355" y="250" text-anchor="middle" class="sm">z. B. Glasfaser</text>
+    <text x="510" y="214" text-anchor="middle" class="b">Internetknoten</text><text x="510" y="232" text-anchor="middle" class="sm">Netze tauschen Daten</text>
+    <text x="655" y="50" text-anchor="middle" class="b">Rechenzentrum</text><text x="655" y="122" text-anchor="middle" class="sm">Webserver</text>
+    <text x="655" y="232" text-anchor="middle" class="b">Netz im Ausland</text><text x="655" y="298" text-anchor="middle" class="sm">Server</text>
+    <text x="224" y="86" class="sm">Router</text>
+  </svg></div>
+  <p class="cap">Jede Blase ist ein eigenes Netz mit eigenem Besitzer. Router (gelbe Punkte) verbinden die Netze. Am Internetknoten tauschen viele Provider Daten aus; in der Schweiz zum Beispiel in Zürich und Genf.</p>
+  <h3 style="margin-top:28px">Wichtige Geräte</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Gerät</th><th>Aufgabe</th><th>Vergleich</th></tr></thead>
+    <tbody>
+      <tr><td>Switch</td><td>Verbindet Geräte innerhalb eines LAN und leitet Daten anhand der MAC-Adresse ans richtige Gerät.</td><td>Hausverteiler für Briefe innerhalb eines Gebäudes</td></tr>
+      <tr><td>Router</td><td>Verbindet verschiedene Netze und entscheidet anhand der IP-Adresse, wohin ein Paket als Nächstes geht.</td><td>Postverteilzentrum, das Briefe in die richtige Richtung schickt</td></tr>
+      <tr><td>Access Point</td><td>Stellt das WLAN bereit. Zu Hause steckt er meist zusammen mit Switch und Router in einer Box.</td><td>Briefkasten ohne Kabel</td></tr>
+      <tr><td>Server</td><td>Rechner, der Dienste anbietet, zum Beispiel Webseiten, E-Mail oder Namensauflösung.</td><td>Geschäft, das Bestellungen beantwortet</td></tr>
+      <tr><td>Client</td><td>Gerät, das Dienste nutzt, zum Beispiel dein Laptop mit dem Browser.</td><td>Kundin, die bestellt</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="adressen"><div class="wrap">
+  <h2>Jedes Gerät braucht eine Adresse</h2>
+  <div class="two">
+    <div>
+      <p>Damit ein Paket ankommt, braucht es wie ein Brief eine Empfängeradresse. Im Internet ist das die <b>IP-Adresse</b>. Eine IPv4-Adresse besteht aus 32 Bit, geschrieben als vier Zahlen von 0 bis 255, zum Beispiel <code>192.168.1.23</code>.</p>
+      <p>Weil 32 Bit nur rund 4,3 Milliarden Adressen ergeben, gibt es zusätzlich <b>IPv6</b> mit 128 Bit, etwa <code>2001:db8::1</code>.</p>
+      <p>Menschen merken sich lieber Namen wie <code>www.beispiel.ch</code>. Das <b>DNS</b> (Domain Name System) funktioniert wie ein Telefonbuch und übersetzt Namen in IP-Adressen.</p>
+      <div class="dnsrow" aria-label="DNS übersetzt einen Namen in eine IP-Adresse"><span class="chip">www.beispiel.ch</span><span class="arrow" aria-hidden="true">→</span><span class="book"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/></svg>DNS</span><span class="arrow" aria-hidden="true">→</span><span class="chip">203.0.113.42</span></div>
+      <div class="box"><b>Merke</b>Die <b>MAC-Adresse</b> ist fest in der Netzwerkkarte gespeichert und gilt nur im lokalen Netz. Die <b>IP-Adresse</b> bestimmt den Weg durchs Internet und wechselt, wenn du das Netz wechselst.</div>
+    </div>
+    <div class="card">
+      <h3>IP-Adresse in Bits</h3>
+      <div class="field"><label for="ipin">IPv4-Adresse</label><input id="ipin" value="192.168.1.23" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+      <div class="bits" id="bits"></div>
+      <p class="msg" id="ipmsg"></p>
+      <p style="font-size:15px;color:var(--muted)">Probiere auch <code>10.0.0.5</code>, <code>8.8.8.8</code> oder <code>300.1.1.1</code>.</p>
+    </div>
+  </div>
+  <h2 style="margin-top:44px" id="intern-extern">Interne und externe IP-Adressen</h2>
+  <div class="two">
+    <div>
+      <p>Dein Gerät hat meist <b>zwei</b> Adressen, die für dich wichtig sind: eine <b>interne</b> (private) Adresse im Heim- oder Schulnetz und eine <b>externe</b> (öffentliche) Adresse, mit der das ganze Netz im Internet auftritt.</p>
+      <p>Stell dir ein Mehrfamilienhaus vor. Von aussen hat das Haus <b>eine</b> Strassenadresse. Drinnen gibt es mehrere Wohnungen mit Nummern. Die Wohnungsnummer «3» gibt es in jedem Haus der Stadt, und das ist kein Problem, weil sie nur im eigenen Haus gilt.</p>
+      <p>Genauso ist es im Netz: Die externe Adresse ist die Strassenadresse, die internen Adressen sind die Wohnungsnummern. Der <b>Router</b> ist der Hauswart: Er nimmt alle Post entgegen und verteilt sie an die richtige Wohnung.</p>
+    </div>
+    <div class="dia narrow" style="margin:0"><svg viewBox="0 0 400 330" role="img" aria-label="Mehrfamilienhaus: Strassenadresse entspricht der externen IP, Wohnungen den internen IPs">
+      <path d="M40 110 L150 50 L260 110 Z" fill="var(--nord11)" fill-opacity=".85"/>
+      <rect x="50" y="110" width="200" height="190" fill="var(--nord5)" stroke="var(--muted)" stroke-width="2"/>
+      <g fill="var(--nord8)" stroke="var(--muted)"><rect x="70" y="128" width="40" height="34" rx="3"/><rect x="190" y="128" width="40" height="34" rx="3"/><rect x="70" y="182" width="40" height="34" rx="3"/><rect x="190" y="182" width="40" height="34" rx="3"/></g>
+      <rect x="128" y="240" width="44" height="60" rx="4" fill="var(--nord13)" stroke="var(--muted)"/>
+      <text x="150" y="152" text-anchor="middle" style="fill:var(--nord0)" class="mono b">3</text><text x="150" y="206" text-anchor="middle" style="fill:var(--nord0)" class="mono b">2</text><text x="150" y="275" text-anchor="middle" style="fill:var(--nord0)" class="sm b">Router</text>
+      <rect x="70" y="244" width="40" height="34" rx="3" fill="var(--nord8)" stroke="var(--muted)"/><text x="90" y="266" text-anchor="middle" style="fill:var(--nord0)" class="mono b">1</text>
+      <rect x="56" y="14" width="188" height="26" rx="5" fill="var(--nord10)"/><text x="150" y="32" text-anchor="middle" style="fill:var(--nord6)" class="sm b">Bahnhofstrasse 12</text>
+      <line x1="0" y1="300" x2="400" y2="300" stroke="var(--muted)" stroke-width="3"/>
+      <g class="mono"><text x="270" y="150" class="sm">Whg 3 = Laptop</text><text x="270" y="166" class="sm">192.168.1.23</text>
+      <text x="270" y="200" class="sm">Whg 2 = Handy</text><text x="270" y="216" class="sm">192.168.1.24</text>
+      <text x="270" y="250" class="sm">Whg 1 = iPad</text><text x="270" y="266" class="sm">192.168.1.25</text></g>
+      <text x="255" y="32" class="sm b">= 198.51.100.7</text>
+      <text x="200" y="322" text-anchor="middle" class="sm">Aussen: eine Adresse. Innen: viele Nummern.</text>
+    </svg></div>
+  </div>
+  <div class="scroll" style="margin-top:22px"><table class="stack">
+    <thead><tr><th></th><th>Interne (private) IP</th><th>Externe (öffentliche) IP</th></tr></thead>
+    <tbody>
+      <tr><td>Im Haus-Vergleich</td><td>Wohnungsnummer</td><td>Strassenadresse des Hauses</td></tr>
+      <tr><td>Gilt wo?</td><td>Nur im eigenen Heim- oder Schulnetz</td><td>Im ganzen Internet</td></tr>
+      <tr><td>Einmalig?</td><td>Nein: 192.168.1.23 gibt es in Millionen Haushalten</td><td>Ja, weltweit nur einmal vergeben</td></tr>
+      <tr><td>Wer vergibt sie?</td><td>Der Router, automatisch beim Verbinden (DHCP)</td><td>Der Internetanbieter (Provider)</td></tr>
+      <tr><td>Bereiche</td><td class="m">10.x.x.x<br>172.16.x.x bis 172.31.x.x<br>192.168.x.x</td><td>Alle anderen, z. B. <code>198.51.100.7</code></td></tr>
+      <tr><td>So findest du sie</td><td><code>ipconfig</code> oder iPad-Einstellungen (Übung 1)</td><td>Webseite, die dir deine Adresse zeigt (Übung 2)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 style="margin-top:32px">Was der Router mit deinen Paketen macht</h3>
+  <p>Wähle ein Gerät und klicke dich durch. Achte auf den Absender im Umschlag und auf die Tabelle des Routers.</p>
+  <div class="devsw" role="group" aria-label="Gerät für die Simulation" id="natdev">
+    <button type="button" data-n="0">Laptop</button><button type="button" data-n="1">Handy</button><button type="button" data-n="2">iPad</button>
+  </div>
+  <div class="dia scroll" style="margin-top:0"><svg viewBox="0 0 720 270" role="img" aria-label="Geräte mit privaten Adressen, Router mit öffentlicher Adresse, Webserver" id="natsvg">
+    <rect x="8" y="8" width="352" height="254" rx="16" fill="var(--nord14)" fill-opacity=".22" stroke="var(--nord14)" stroke-width="2"/>
+    <rect x="470" y="8" width="242" height="254" rx="16" fill="var(--nord8)" fill-opacity=".18" stroke="var(--nord8)" stroke-width="2"/>
+    <text x="24" y="34" class="b">Intern: private Adressen</text><text x="486" y="34" class="b">Extern: öffentliche Adressen</text>
+    <g stroke="var(--nord9)" stroke-width="3" id="natlines"><line x1="250" y1="76" x2="390" y2="132"/><line x1="250" y1="142" x2="390" y2="140"/><line x1="250" y1="208" x2="390" y2="148"/><line x1="450" y1="140" x2="610" y2="140" stroke-width="5"/></g>
+    <g id="natdevs"></g>
+    <rect x="390" y="120" width="60" height="40" rx="8" fill="var(--nord13)" stroke="var(--nord0)" stroke-width="1.5"/><text x="420" y="145" text-anchor="middle" style="fill:var(--nord0)" class="b">Router</text>
+    <text x="420" y="182" text-anchor="middle" class="mono sm">innen: 192.168.1.1</text>
+    <text x="530" y="125" text-anchor="middle" class="mono sm">aussen: 198.51.100.7</text>
+    <rect x="610" y="105" width="44" height="70" rx="4" fill="var(--muted)"/><line x1="616" y1="128" x2="648" y2="128" stroke="var(--nord6)"/><line x1="616" y1="150" x2="648" y2="150" stroke="var(--nord6)"/>
+    <text x="632" y="200" text-anchor="middle">Webserver</text><text x="632" y="219" text-anchor="middle" class="mono sm">203.0.113.42</text>
+    <g id="natpk" transform="translate(320 90)"><rect x="-17" y="-12" width="34" height="24" rx="3" fill="var(--nord15)" stroke="var(--nord0)" stroke-width="1.5"/><path d="M-17 -12 L0 2 L17 -12" fill="none" stroke="var(--nord0)" stroke-width="1.5"/></g>
+  </svg></div>
+  <div class="natg">
+    <div class="card"><h3>Umschlag des Pakets</h3><div class="env" id="natenv"></div></div>
+    <div class="card"><h3>Tabelle im Router (NAT-Tabelle)</h3><div class="scroll"><table id="nattab"><thead><tr><th>Intern</th><th>Extern</th></tr></thead><tbody></tbody></table></div><p class="legend" id="natempty">Noch leer. Der Router trägt hier ein, wer etwas verschickt hat.</p></div>
+    <div class="panel" aria-live="polite"><div class="stepno" id="natno"></div><h3 id="natt"></h3><p id="natx"></p><div class="ctl"><button class="btn" id="natprev" type="button">Zurück</button><button class="btn pri" id="natnext" type="button">Weiter</button></div></div>
+  </div>
+  <div class="box" style="margin-top:18px"><b>Merke</b>Von aussen sieht man nur die externe Adresse des Routers. Darum haben alle in deiner Klasse dieselbe externe IP-Adresse, aber verschiedene interne. Eine Anfrage von aussen kommt nur durch, wenn der Router einen passenden Eintrag in seiner Tabelle hat. Das schützt deine Geräte zusätzlich.</div>
+</div></section>
+
+<section class="band alt" id="pakete"><div class="wrap">
+  <h2>Daten reisen in Paketen</h2>
+  <div class="two pk2">
+    <div>
+      <p>Grosse Datenmengen werden nicht am Stück verschickt, sondern in kleine <b>Pakete</b> zerlegt (typisch höchstens rund 1500 Byte). Jedes Paket trägt Absender, Empfänger und eine Nummer.</p>
+      <p>Die Pakete können unterschiedliche Wege nehmen und in falscher Reihenfolge ankommen. Der Empfänger sortiert sie anhand der Nummern und fordert verlorene Pakete neu an. Das nennt man <b>Paketvermittlung</b>.</p>
+      <div class="box info"><b>Warum so kompliziert?</b>Fällt eine Leitung aus, nehmen die Pakete einfach einen anderen Weg. Und viele Leute können sich dieselbe Leitung teilen, weil sich die Pakete abwechseln.</div>
+      <h3 style="margin-top:20px">Probier es aus</h3>
+      <ol style="padding-left:1.3em;margin:0"><li>Schreibe eine Nachricht und klicke auf <b>Senden</b>.</li><li>Beobachte, welche Wege die Pakete nehmen und in welcher Reihenfolge sie ankommen.</li><li>Klicke auf eine Leitung, um sie zu kappen (rot), und sende nochmals. Was passiert, wenn du alle Wege abschneidest?</li></ol>
+    </div>
+    <div class="card">
+      <div class="field" style="max-width:none"><label for="pin">Nachricht</label><input id="pin" value="Hallo, wie geht es dir heute?" maxlength="80"></div>
+      <div class="dia scroll" style="margin:12px 0;padding:4px"><svg class="mesh" id="mesh" viewBox="0 0 680 300" role="img" aria-label="Netz aus Routern zwischen Sender und Empfänger"></svg></div>
+      <div class="ctl" style="margin:0 0 12px">
+        <button class="btn pri" id="psend" type="button">Senden</button>
+        <button class="btn" id="psort" type="button" disabled>Sortieren</button>
+        <button class="btn" id="pfix" type="button">Alle Leitungen reparieren</button>
+      </div>
+      <p style="margin:0 0 6px;font-weight:600">Beim Empfänger angekommen:</p>
+      <div class="pk" id="parr" aria-live="polite"></div>
+      <p class="msg" id="pmsg" style="margin-top:10px"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="schichten"><div class="wrap">
+  <h2>Das Schichtenmodell</h2>
+  <p>Damit nicht jedes Programm alles selber können muss, ist die Kommunikation in <b>Schichten</b> aufgeteilt. Jede Schicht löst eine Aufgabe und nutzt die Schicht darunter. Beim Senden packt jede Schicht ihre Infos als <b>Header</b> vor die Daten, wie Briefumschläge ineinander. Das heisst <b>Kapselung</b>.</p>
+  <div class="two">
+    <div class="layers" id="layers"></div>
+    <div>
+      <div class="card" id="ldesc" aria-live="polite"></div>
+      <h3 style="margin-top:20px">So sieht ein Paket auf der Leitung aus</h3>
+      <div class="enc" id="enc"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="schichten2" aria-label="Kapselung beim Senden und Empfangen" style="padding-top:0"><div class="wrap">
+  <h3>Einpacken beim Sender, auspacken beim Empfänger</h3>
+  <div class="dia scroll"><svg viewBox="0 0 720 360" role="img" aria-label="Sender packt die Daten durch vier Schichten ein, Router liest bis Schicht 2, Empfänger packt wieder aus">
+    <text x="140" y="26" text-anchor="middle" class="b">Dein Laptop</text><text x="580" y="26" text-anchor="middle" class="b">Webserver</text><text x="360" y="180" text-anchor="middle" class="b">Router</text>
+    <g id="stacks"></g>
+    <g fill="none" stroke="var(--nord10)" stroke-width="3" stroke-linecap="round"><path d="M18 50v200"/><path d="M10 240l8 12 8-12"/><path d="M702 250V50"/><path d="M694 60l8-12 8 12"/></g>
+    <text x="10" y="300" class="sm">einpacken</text><text x="710" y="300" text-anchor="end" class="sm">auspacken</text>
+    <path d="M140 262v40h440v-40" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="6 5"/>
+    <text x="360" y="350" text-anchor="middle" class="sm">Kabel, Glasfaser oder Funk: nur Bits, 0110 1001 …</text>
+    <g id="wirepk"></g>
+  </svg></div>
+  <p class="cap">Jede Schicht klebt beim Senden ihren Header vor die Daten. Ein Router packt nur bis zur Internet-Schicht aus, liest die Ziel-IP, und packt für die nächste Leitung neu ein. Erst der Webserver packt alles aus und liest die HTTP-Anfrage.</p>
+</div></section>
+
+<section class="band alt" id="protokolle"><div class="wrap">
+  <h2>Wichtige Protokolle</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Protokoll</th><th>Schicht</th><th>Wofür?</th></tr></thead>
+    <tbody>
+      <tr><td class="m">HTTP / HTTPS</td><td>Anwendung</td><td>Webseiten abrufen. HTTPS verschlüsselt zusätzlich, erkennbar am Schloss im Browser.</td></tr>
+      <tr><td class="m">DNS</td><td>Anwendung</td><td>Namen wie <code>www.beispiel.ch</code> in IP-Adressen übersetzen.</td></tr>
+      <tr><td class="m">SMTP / IMAP</td><td>Anwendung</td><td>E-Mails versenden (SMTP) und abholen (IMAP).</td></tr>
+      <tr><td class="m">TCP</td><td>Transport</td><td>Zuverlässig: nummeriert Pakete, bestätigt den Empfang, schickt Verlorenes neu.</td></tr>
+      <tr><td class="m">UDP</td><td>Transport</td><td>Schnell, ohne Bestätigung. Gut für Videoanrufe und Spiele, wo ein verlorenes Paket weniger stört als Verzögerung.</td></tr>
+      <tr><td class="m">IP</td><td>Internet</td><td>Adressierung und Weiterleitung von Paketen über Router.</td></tr>
+      <tr><td class="m">Ethernet / WLAN</td><td>Netzzugang</td><td>Bits über Kabel oder Funk zum nächsten Gerät bringen.</td></tr>
+    </tbody>
+  </table></div>
+  <h3 style="margin-top:28px">TCP und UDP im Vergleich</h3>
+  <div class="seq">
+    <div class="dia narrow" style="margin:0"><h3>TCP: zuverlässig</h3><svg id="sqT" viewBox="0 0 320 410" role="img" aria-label="TCP: Verbindungsaufbau, Bestätigungen, verlorenes Paket wird neu gesendet"></svg></div>
+    <div class="dia narrow" style="margin:0"><h3>UDP: schnell</h3><svg id="sqU" viewBox="0 0 320 400" role="img" aria-label="UDP: Pakete werden ohne Bestätigung gesendet, ein verlorenes Paket fehlt einfach"></svg></div>
+  </div>
+  <p class="cap" style="margin-top:10px">Zeit läuft nach unten. Bei TCP bestätigt der Empfänger jedes Paket; fehlt die Bestätigung, wird nochmals gesendet. UDP schickt einfach los: schneller, aber Paket 2 fehlt.</p>
+  <h3 style="margin-top:28px">Eine HTTP-Anfrage im Klartext</h3>
+  <p>So sieht die Anfrage aus, die dein Browser an den Webserver schickt, und die Antwort darauf:</p>
+  <div class="code"><button class="cp" type="button">Kopieren</button><pre><code><span class="k">GET</span> <span class="s">/index.html</span> HTTP/1.1
+<span class="f">Host:</span> www.beispiel.ch
+<span class="f">User-Agent:</span> Mozilla/5.0
+<span class="c"># Leerzeile = Ende der Anfrage</span>
+
+HTTP/1.1 <span class="nu">200</span> <span class="k">OK</span>
+<span class="f">Content-Type:</span> text/html; charset=utf-8
+<span class="f">Content-Length:</span> <span class="nu">1256</span>
+
+<span class="s">&lt;!DOCTYPE html&gt;&lt;html&gt;...&lt;/html&gt;</span></code></pre></div>
+  <p>Du kannst das selbst ausprobieren. Mit <code>ping</code> prüfst du, ob ein Rechner antwortet, mit <code>nslookup</code> fragst du das DNS (Windows: <code>tracert</code> statt <code>traceroute</code>):</p>
+  <div class="code"><button class="cp" type="button">Kopieren</button><pre><code><span class="f">nslookup</span> www.wikipedia.org   <span class="c"># Welche IP-Adresse hat dieser Name?</span>
+<span class="f">ping</span> <span class="nu">-c 4</span> www.wikipedia.org   <span class="c"># 4 Pakete schicken, Antwortzeit messen (Windows: -n 4)</span>
+<span class="f">traceroute</span> www.wikipedia.org  <span class="c"># Alle Router auf dem Weg anzeigen</span></code></pre></div>
+</div></section>
+
+<section class="band" id="uebungen"><div class="wrap">
+  <h2>Praktische Übungen</h2>
+  <p>Jetzt untersuchst du dein eigenes Gerät. Wähle aus, womit du arbeitest. Trage deine Ergebnisse in die Felder ein; sie bleiben nur in deinem Browser.</p>
+  <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
+    <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
+    <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
+  </div>
+  <div id="exs"></div>
+  <div class="box info"><b>Wenn etwas nicht geht</b><span class="dw">Ist die Eingabeaufforderung auf dem Schulcomputer gesperrt, findest du IP-Adresse, DNS-Server und MAC-Adresse auch unter Einstellungen › Netzwerk und Internet › WLAN (oder Ethernet) › Hardwareeigenschaften. Für Übung 4 bis 6 kannst du dann mit den Beispielausgaben arbeiten.</span><span class="di">Für Übung 4 bis 6 braucht das iPad eine Netzwerk-App, zum Beispiel die kostenlose App «Network Analyzer». Frag zuerst, ob du sie installieren darfst. Ohne App arbeitest du mit den Beispielausgaben weiter.</span></div>
+</div></section>
+
+<section class="band alt" id="quiz"><div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px">
+    <h2>Teste dein Wissen</h2>
+    <div><span class="score" id="score"></span> <button class="btn" id="qreset" type="button">Neu starten</button></div>
+  </div>
+  <div id="qs"></div>
+</div></section>
+
+<section class="band" id="glossar"><div class="wrap">
+  <h2>Glossar: alle Begriffe erklärt</h2>
+  <p>Hier findest du alle Fachbegriffe mit einer kurzen Erklärung und einem Vergleich aus dem Alltag. Im Text kannst du jeden <button type="button" class="gt" style="cursor:default" tabindex="-1">gepunktet unterstrichenen</button> Begriff antippen.</p>
+  <div class="field" style="margin-bottom:16px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. Router" autocomplete="off"></div>
+  <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
+</div></section>
+<footer>Die IP-Adressen und Domains in den Beispielen sind für Dokumentationszwecke reserviert oder frei erfunden.</footer>
+
+<script>
+{
+const root=document.documentElement;
+
+/* ---------- Begriffe ---------- */
+const G=[
+ {k:'Bit und Byte',m:'Bits?|Bytes?',d:'Ein Bit ist die kleinste Informationseinheit: 0 oder 1. Acht Bit ergeben ein Byte, damit lässt sich zum Beispiel ein Buchstabe speichern.',v:'Ein Bit ist wie ein Lichtschalter: an oder aus.'},
+ {k:'Browser',m:'Browsers?',d:'Programm, mit dem du Webseiten anschaust, zum Beispiel Chrome, Edge, Firefox oder Safari. Er schickt HTTP-Anfragen und stellt die Antwort als Seite dar.',v:'Das Fenster, durch das du ins Web schaust.'},
+ {k:'Client',m:'Clients?',d:'Gerät oder Programm, das einen Dienst nutzt, also etwas anfragt. Dein Laptop mit dem Browser ist ein Client.',v:'Der Gast im Restaurant, der bestellt.'},
+ {k:'DHCP',m:'DHCP',d:'Dynamic Host Configuration Protocol. Damit verteilt der Router automatisch interne IP-Adressen an Geräte, die sich verbinden.',v:'Die Rezeption im Hotel, die dir beim Einchecken eine Zimmernummer gibt.'},
+ {k:'DNS',m:'DNS(?:-Server)?',d:'Domain Name System. Übersetzt Namen wie www.beispiel.ch in IP-Adressen, damit du dir keine Zahlen merken musst.',v:'Das Telefonbuch oder die Kontaktliste im Handy: Du suchst den Namen, es liefert die Nummer.'},
+ {k:'Domain',m:'Domains?',d:'Der Name einer Webseite, zum Beispiel beispiel.ch. Die Endung .ch steht für die Schweiz.',v:'Der Name auf dem Klingelschild statt der Hausnummer.'},
+ {k:'Ethernet',m:'Ethernet',d:'Verbreitete Technik für Netzwerke mit Kabel. Auch der Aufbau eines Pakets auf der untersten Schicht heisst so.',v:'Die Strasse, auf der die Pakete fahren.'},
+ {k:'Header',m:'Headers?',d:'Steuerinformationen, die vor die eigentlichen Daten gesetzt werden, zum Beispiel Absender, Empfänger oder Paketnummer.',v:'Das, was aussen auf einem Briefumschlag steht.'},
+ {k:'Hexadezimal',m:'Hexadezimal',d:'Zahlensystem mit 16 Ziffern: 0 bis 9 und A bis F. Zwei Hex-Ziffern beschreiben genau ein Byte, deshalb werden MAC-Adressen so geschrieben.',v:'Wie Zählen mit 16 Fingern statt mit 10.'},
+ {k:'Hop',m:'Hops?',d:'Ein Sprung von einem Router zum nächsten. Traceroute zeigt dir jeden Hop auf dem Weg zum Ziel.',v:'Eine Haltestelle auf einer Zugfahrt.'},
+ {k:'HTTP und HTTPS',m:'HTTPS?',d:'Hypertext Transfer Protocol: die Regeln, mit denen Browser und Webserver Webseiten austauschen. HTTPS ist die verschlüsselte Variante, erkennbar am Schloss.',v:'HTTP ist eine Postkarte, HTTPS ein verschlossener Brief.'},
+ {k:'Internet',m:'Internets?',d:'Das weltweite Netz aus vielen tausend einzelnen Netzen, die Daten untereinander weiterreichen. Es gehört niemandem allein.',v:'Das Strassennetz der Welt, gebaut von vielen Gemeinden und Ländern.'},
+ {k:'Internetknoten',m:'Internetknoten',d:'Ort, an dem viele Provider ihre Netze verbinden und Daten austauschen, auch IXP (Internet Exchange Point) genannt.',v:'Ein grosser Bahnhof, an dem viele Bahnlinien zusammenkommen.'},
+ {k:'IP-Adresse',m:'IP-Adressen?|IPv4-Adressen?|IPv6-Adressen?|IP',d:'Nummer, unter der ein Gerät im Netz erreichbar ist. IPv4 hat 32 Bit (vier Zahlen von 0 bis 255), IPv6 hat 128 Bit. IP steht für Internet Protocol.',v:'Die Postadresse eines Geräts.'},
+ {k:'IPv4 und IPv6',m:'IPv4|IPv6',d:'Zwei Versionen des Internet Protocol. IPv4 hat rund 4,3 Milliarden Adressen, das reicht nicht mehr. IPv6 hat so viele, dass jedes Sandkorn der Erde eine bekommen könnte.',v:'Vierstellige gegen sehr lange Telefonnummern.'},
+ {k:'Kapselung',m:'Kapselung',d:'Beim Senden packt jede Schicht die Daten der Schicht darüber in einen eigenen Umschlag mit ihrem Header. Beim Empfänger wird in umgekehrter Reihenfolge ausgepackt.',v:'Ein Brief im Umschlag, im Paket, im Postsack.'},
+ {k:'LAN',m:'LAN',d:'Local Area Network: ein lokales Netz in einem Gebäude, etwa zu Hause oder im Schulhaus.',v:'Das Treppenhaus eines Hauses: Hier erreichen sich alle Bewohner direkt.'},
+ {k:'Latenz',m:'Latenz|Antwortzeit',d:'Zeit, die ein Paket für Hin- und Rückweg braucht, gemessen in Millisekunden (ms). Ping misst sie.',v:'Die Zeit, bis das Echo zurückkommt, wenn du in eine Schlucht rufst.'},
+ {k:'MAC-Adresse',m:'MAC-Adressen?|MAC',d:'Fest eingebaute Nummer einer Netzwerkkarte, 48 Bit, hexadezimal geschrieben. Sie gilt nur im lokalen Netz; Switches leiten damit Daten ans richtige Gerät. MAC steht für Media Access Control.',v:'Die Fahrgestellnummer eines Autos: fest eingebaut. Die IP-Adresse ist eher die Adresse, wo es gerade parkiert.'},
+ {k:'NAT',m:'NAT',d:'Network Address Translation. Der Router ersetzt interne Absender-Adressen durch seine externe Adresse und merkt sich, welche Antwort zu welchem Gerät gehört.',v:'Der Hauswart, der alle Post unter der Hausadresse verschickt und Antworten an die richtige Wohnung bringt.'},
+ {k:'Netzwerk',m:'Netzwerke?s?|Netze?s?',d:'Geräte, die über Kabel oder Funk verbunden sind und nach gemeinsamen Regeln Daten austauschen.',v:'Eine Gruppe von Leuten, die sich gegenseitig Briefe schicken können.'},
+ {k:'Paket',m:'Pakete?n?',d:'Kleine Dateneinheit, in die grosse Daten zerlegt werden. Jedes Paket hat einen Header mit Absender, Empfänger und Nummer.',v:'Ein einzelnes Puzzleteil, das per Post verschickt wird.'},
+ {k:'Ping',m:'Ping',d:'Programm, das ein kleines Testpaket an ein Ziel schickt und misst, wie lange die Antwort dauert.',v:'Wie beim U-Boot-Sonar: «Ping!» und auf das Echo warten.'},
+ {k:'Port',m:'Ports?',d:'Nummer, die bestimmt, welches Programm auf einem Gerät die Daten bekommt. Webseiten nutzen Port 443 (HTTPS) oder 80 (HTTP).',v:'Die Schalternummer bei der Post: Schalter 443 für Webseiten.'},
+ {k:'Protokoll',m:'Protokolle?n?',d:'Vereinbarte Regeln, wie Geräte miteinander kommunizieren, zum Beispiel HTTP, TCP oder IP.',v:'Die Regeln eines Telefongesprächs: «Hallo», reden, «Tschüss».'},
+ {k:'Provider',m:'Providers?|Internetanbieter',d:'Firma, die dich ans Internet anschliesst, zum Beispiel Swisscom, Sunrise, Salt oder ein lokales Kabelnetz. Sie vergibt deinem Router die externe IP-Adresse und leitet deine Pakete ins übrige Internet.',v:'Wie das Elektrizitätswerk für den Strom: Es bringt das Internet bis zu dir nach Hause.'},
+ {k:'Router',m:'Routers?|Router',d:'Gerät, das verschiedene Netze verbindet und für jedes Paket anhand der Ziel-IP entscheidet, wohin es als Nächstes geht. Zu Hause verbindet er dein Heimnetz mit dem Provider.',v:'Ein Postverteilzentrum oder der Hauswart, der die Post verteilt.'},
+ {k:'Schicht',m:'Schichten|Schicht',d:'Teil des Schichtenmodells. Jede Schicht übernimmt eine Aufgabe und nutzt die Schicht darunter: Anwendung, Transport, Internet, Netzzugang.',v:'Die Abteilungen einer Firma: Jede macht ihren Teil.'},
+ {k:'Server',m:'Servers?',d:'Rechner, der Dienste anbietet, zum Beispiel Webseiten, E-Mails oder DNS-Antworten. Er wartet auf Anfragen von Clients.',v:'Die Küche im Restaurant, die Bestellungen ausführt.'},
+ {k:'Standardgateway',m:'Standardgateway',d:'Die Adresse des Routers, über den ein Gerät alles schickt, was nicht im eigenen Netz ist.',v:'Die Haustür, durch die alles nach draussen geht.'},
+ {k:'Subnetzmaske',m:'Subnetzmaske|Teilnetzmaske',d:'Gibt an, welcher Teil der IP-Adresse das Netz bezeichnet und welcher das Gerät. Bei 255.255.255.0 gehören die ersten drei Zahlen zum Netz.',v:'Postleitzahl und Strasse gegenüber der Hausnummer.'},
+ {k:'Switch',m:'Switch(?:es)?',d:'Verteiler in einem lokalen Netz. Er leitet Daten anhand der MAC-Adresse direkt an das richtige Gerät.',v:'Der Briefverteiler im Eingang eines Hauses.'},
+ {k:'TCP',m:'TCP',d:'Transmission Control Protocol. Zuverlässig: nummeriert Pakete, bestätigt den Empfang und schickt Verlorenes nochmals.',v:'Ein eingeschriebener Brief mit Empfangsbestätigung.'},
+ {k:'Traceroute',m:'Traceroute|tracert',d:'Programm, das alle Router (Hops) auf dem Weg zu einem Ziel anzeigt. Unter Windows heisst es tracert.',v:'Die Liste aller Haltestellen einer Zugfahrt.'},
+ {k:'UDP',m:'UDP',d:'User Datagram Protocol. Schnell, aber ohne Bestätigung: verlorene Pakete werden nicht nachgeschickt.',v:'Eine Postkarte: einfach einwerfen und hoffen, dass sie ankommt.'},
+ {k:'WAN',m:'WAN',d:'Wide Area Network: Netz über grosse Distanzen, zum Beispiel das Netz eines Providers.',v:'Das Strassennetz zwischen den Städten.'},
+ {k:'Webserver',m:'Webservers?',d:'Server, der Webseiten ausliefert, wenn ein Browser sie per HTTP anfragt.',v:'Die Bibliothek, die dir das gewünschte Buch heraussucht.'},
+ {k:'WLAN',m:'WLAN',d:'Drahtloses lokales Netz über Funk. Ein Access Point oder die Box des Providers stellt es bereit.',v:'Ein LAN ohne Kabel.'},
+ {k:'World Wide Web',m:'World Wide Web|Web',d:'Dienst, der über das Internet läuft: verlinkte Webseiten, abgerufen mit HTTP. E-Mail oder Spiele nutzen das Internet, sind aber nicht das Web.',v:'Das Internet ist das Strassennetz, das Web einer der Lieferdienste darauf.'}];
+const GRE=new RegExp('(^|[^\\wÄÖÜäöü@./:-])('+G.map((g,i)=>`(?<g${i}>${g.m})`).join('|')+')(?![\\wÄÖÜäöü-])');
+const SKIP='svg,code,pre,button,input,label,h1,h2,h3,summary,th,nav,.gt,.term,.ipad,.chip,.devsw,.stepno,#gl,.book,.oct,.enc,.pkt,script,style,a';
+function terms(root){
+ const seen=new Set(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),list=[];
+ while(walk.nextNode())list.push(walk.currentNode);
+ list.forEach(n=>{let node=n;
+  for(;;){const m=GRE.exec(node.nodeValue);if(!m)break;const gi=+Object.keys(m.groups).find(k=>m.groups[k]!==undefined).slice(1);
+   const st=m.index+m[1].length,ln=m[2].length;
+   if(seen.has(gi)){node=node.splitText(st+ln);continue}
+   seen.add(gi);const w=node.splitText(st),rest=w.splitText(ln);
+   const b=document.createElement('button');b.type='button';b.className='gt';b.dataset.g=gi;b.textContent=w.nodeValue;b.setAttribute('aria-haspopup','dialog');w.replaceWith(b);node=rest}});
+}
+const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.appendChild(tip);
+let tipFor=null;
+function openTip(b){
+ const g=G[+b.dataset.g];tipFor=b;
+ tip.innerHTML=`<b></b><p></p><p class="tv"><span>Vergleich:</span> </p><button type="button" class="tx" aria-label="Schliessen">✕</button>`;
+ tip.querySelector('b').textContent=g.k;tip.querySelector('p').textContent=g.d;tip.querySelector('.tv').append(g.v);
+ tip.hidden=false;const r=b.getBoundingClientRect(),W=Math.min(340,innerWidth-24);tip.style.width=W+'px';
+ let x=Math.min(Math.max(12,r.left),innerWidth-W-12),y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px';
+ const h=tip.offsetHeight;if(y+h>innerHeight-8&&r.top-h-8>0)tip.style.top=(r.top-h-8)+'px';
+ tip.querySelector('.tx').onclick=closeTip;
+}
+function closeTip(){tip.hidden=true;if(tipFor)tipFor.focus();tipFor=null}
+document.addEventListener('click',e=>{const b=e.target.closest('.gt');if(b){e.stopPropagation();tipFor===b&&!tip.hidden?closeTip():openTip(b);return}if(!tip.hidden&&!tip.contains(e.target))closeTip()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden)closeTip()});
+addEventListener('scroll',()=>{if(!tip.hidden){tip.hidden=true;tipFor=null}},{passive:true});
+function rGl(){
+ const q=(document.getElementById('glq').value||'').trim().toLowerCase();
+ const L=G.map((g,i)=>({...g,i})).filter(g=>!q||(g.k+' '+g.d+' '+g.v).toLowerCase().includes(q)).sort((a,b)=>a.k.localeCompare(b.k,'de'));
+ const gl=document.getElementById('gl');gl.innerHTML='';
+ L.forEach(g=>{const c=document.createElement('div');c.className='gcard';c.innerHTML='<h3></h3><p></p><p class="tv"><span>Vergleich:</span> </p>';c.querySelector('h3').textContent=g.k;c.querySelector('p').textContent=g.d;c.querySelector('.tv').append(g.v);gl.appendChild(c)});
+ document.getElementById('glnone').hidden=L.length>0;
+}
+document.getElementById('glq').addEventListener('input',rGl);rGl();
+
+/* ---------- Simulation ---------- */
+const N=[
+ {id:'pc',name:'Dein Laptop',x:.08,y:.66,c:'--nord14',ic:'pc'},
+ {id:'rt',name:'Router zuhause',x:.27,y:.66,c:'--nord13',ic:'rt'},
+ {id:'isp',name:'Provider',x:.47,y:.66,c:'--nord12',ic:'rt'},
+ {id:'dns',name:'DNS-Server',x:.47,y:.2,c:'--nord15',ic:'sv'},
+ {id:'ix',name:'Internetknoten',x:.70,y:.66,c:'--nord9',ic:'rt'},
+ {id:'web',name:'Webserver',x:.91,y:.66,c:'--nord8',ic:'sv'}];
+const E=[['pc','rt'],['rt','isp'],['isp','dns'],['isp','ix'],['ix','web']];
+const S=[
+ {t:'Du tippst eine Adresse ein',x:'Im Browser steht <code>www.beispiel.ch</code>. Dein Laptop kennt aber nur Zahlen als Adressen. Er muss zuerst herausfinden, welche IP-Adresse zu diesem Namen gehört.',p:[],on:['pc'],l:''},
+ {t:'DNS-Anfrage',x:'Der Laptop fragt den DNS-Server: «Welche IP-Adresse hat www.beispiel.ch?» Die Frage reist über den Router und den Provider.',p:['pc','rt','isp','dns'],l:'Wer ist www.beispiel.ch?'},
+ {t:'DNS-Antwort',x:'Der DNS-Server antwortet mit <code>203.0.113.42</code>. Jetzt weiss der Laptop, wohin er seine Anfrage schicken muss.',p:['dns','isp','rt','pc'],l:'203.0.113.42'},
+ {t:'Verbindung aufbauen',x:'Mit TCP vereinbaren Laptop und Webserver eine Verbindung: «Hallo?» (SYN), «Hallo, ich höre!» (SYN-ACK), «Gut, los gehts» (ACK).',p:['pc','rt','isp','ix','web'],l:'SYN',back:true},
+ {t:'HTTP-Anfrage senden',x:'Der Browser schickt <code>GET /index.html</code>. Jeder Router schaut nur auf die Ziel-IP im Paket und reicht es in die passende Richtung weiter.',p:['pc','rt','isp','ix','web'],l:'GET /index.html'},
+ {t:'Antwort in Paketen',x:'Der Webserver schickt die Seite zurück, zerlegt in viele nummerierte Pakete. Sie können unterschiedliche Wege nehmen.',p:['web','ix','isp','rt','pc'],l:'Paket 1 von 3',multi:3},
+ {t:'Seite anzeigen',x:'Der Laptop setzt die Pakete in der richtigen Reihenfolge zusammen und bestätigt den Empfang. Der Browser zeigt die Seite an. Das alles dauert meist weniger als eine Sekunde.',p:[],on:['pc','web'],l:''}];
+let step=0,anim=null;
+const s=document.getElementById('map'),fig=document.getElementById('fig');
+const css=v=>getComputedStyle(root).getPropertyValue(v).trim();
+const icons={pc:'<rect x="-15" y="-12" width="30" height="20" rx="2"/><path d="M-20 12h40"/>',rt:'<rect x="-16" y="-6" width="32" height="14" rx="3"/><path d="M-8 -6v-8M8 -6v-8"/><circle cx="-8" cy="1" r="1.5"/><circle cx="-2" cy="1" r="1.5"/>',sv:'<rect x="-12" y="-16" width="24" height="32" rx="2"/><path d="M-12 -5h24M-12 6h24"/><circle cx="6" cy="-10" r="1.5"/>'};
+let pos={};
+function layout(W,H){const v=W<520;pos={};N.forEach(n=>{pos[n.id]=v?{x:n.id==='dns'?W*.78:W*.32,y:(n.id==='dns'?.47:n.x)*H*.92+H*.03}:{x:n.x*W,y:n.y*H}});if(v){pos.dns.y=pos.isp.y;}return v}
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;const v=layout(W,H);
+ const cur=S[step],act=new Set();cur.p.forEach((id,i)=>{if(i)act.add([cur.p[i-1],id].sort().join())});
+ const on=new Set([...(cur.on||[]),...cur.p]);
+ let h='';
+ E.forEach(([a,b])=>{const A=pos[a],B=pos[b],k=[a,b].sort().join(),hi=act.has(k),rr=(v?24:30)+2,dl=Math.hypot(B.x-A.x,B.y-A.y)||1,ux=(B.x-A.x)/dl,uy=(B.y-A.y)/dl;
+  h+=`<line x1="${A.x+ux*rr}" y1="${A.y+uy*rr}" x2="${B.x-ux*rr}" y2="${B.y-uy*rr}" stroke="${hi?css('--nord8'):css('--muted')}" stroke-width="${hi?6:3}" stroke-linecap="butt" ${hi?'':'stroke-dasharray="2 8"'} opacity="${hi?1:.6}"/>`});
+ N.forEach(n=>{const p=pos[n.id],lit=on.has(n.id),r=v?24:30;
+  h+=`<g transform="translate(${p.x},${p.y})"><circle r="${r+6}" fill="${css(n.c)}" opacity="${lit?.35:0}"/><circle r="${r}" fill="${css(n.c)}" opacity="${lit?1:.55}"/><g fill="none" stroke="${css('--nord0')}" stroke-width="2" transform="scale(${v?.8:1})">${icons[n.ic]}</g></g>`;
+  const ly=v?p.y+5:(n.id==='dns'?p.y-r-14:p.y+r+24),lx=v?(n.id==='dns'?p.x:p.x+r+12):p.x;
+  h+=`<text x="${lx}" y="${v&&n.id==='dns'?p.y+r+20:ly}" text-anchor="${v&&n.id!=='dns'?'start':'middle'}">${n.name}</text>`});
+ if(!v)h+=`<text x="${W*.17}" y="${H*.94}" text-anchor="middle" opacity=".7">Heimnetz (LAN)</text><text x="${W*.69}" y="${H*.94}" text-anchor="middle" opacity=".7">Internet</text><line x1="${W*.37}" y1="${H*.45}" x2="${W*.37}" y2="${H*.97}" stroke="${css('--muted')}" stroke-dasharray="4 6" opacity=".5"/>`;
+ h+='<g id="pkg"></g>';
+ s.innerHTML=h;
+ if(cur.p.length)run(cur);
+}
+function run(cur){
+ cancelAnimationFrame(anim);
+ const g=s.querySelector('#pkg'),pts=cur.p.map(id=>pos[id]);
+ const seg=[];let L=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);seg.push(d);L+=d}
+ const at=t=>{let d=t*L;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const f=Math.min(1,d/seg[i]);return{x:pts[i].x+(pts[i+1].x-pts[i].x)*f,y:pts[i].y+(pts[i+1].y-pts[i].y)*f}}d-=seg[i]}};
+ const n=cur.multi||1,lbl=cur.l,fill=css('--nord13'),ink=css('--nord0');
+ const box=(p,txt)=>{const w=Math.max(46,txt.length*7.6+20),Wd=s.clientWidth,bx=Math.min(Math.max(p.x,w/2+4),Wd-w/2-4);return`<g transform="translate(${bx},${p.y-38})"><rect x="${-w/2}" y="-14" width="${w}" height="26" rx="6" fill="${fill}" stroke="${ink}" stroke-width="1.5"/><text y="4" text-anchor="middle" style="fill:${ink}">${txt}</text></g><rect x="${p.x-9}" y="${p.y-7}" width="18" height="14" rx="2" fill="${fill}" stroke="${ink}" stroke-width="1.5"/>`};
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce){g.innerHTML=box(at(.999),n>1?`${n} Pakete`:lbl);return}
+ const dur=1800+600*n,t0=performance.now();
+ const tick=now=>{let k=(now-t0)/dur;let h='';
+  for(let i=0;i<n;i++){let t=Math.min(1,Math.max(0,k*(1+.35*(n-1))-i*.35));if(cur.back&&k>.5)t=1;h+=box(at(Math.max(.001,Math.min(.999,t))),n>1?`Paket ${i+1}`:lbl)}
+  if(cur.back&&k>.5){const p=at(.999);h=box(p,k<.75?'SYN-ACK':'ACK')}
+  g.innerHTML=h;if(k<1)anim=requestAnimationFrame(tick)};
+ anim=requestAnimationFrame(tick);
+}
+const dots=document.getElementById('dots');
+dots.innerHTML=S.map((x,i)=>`<button type="button" aria-label="Schritt ${i+1}: ${x.t}">${i+1}</button>`).join('');
+function show(){
+ const c=S[step];
+ document.getElementById('sno').textContent=`Schritt ${step+1} von ${S.length}`;
+ document.getElementById('stt').textContent=c.t;
+ document.getElementById('stx').innerHTML=c.x;terms(document.getElementById('stx'));
+ document.getElementById('prev').disabled=step===0;
+ document.getElementById('next').textContent=step===S.length-1?'Nochmals von vorn':'Weiter';
+ dots.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===step));
+ draw();
+}
+document.getElementById('prev').onclick=()=>{if(step>0){step--;show()}};
+document.getElementById('next').onclick=()=>{step=step===S.length-1?0:step+1;show()};
+dots.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{step=i;show()});
+const ro=new ResizeObserver(()=>draw());ro.observe(fig);
+window.draw=draw;
+
+/* ---------- IP ---------- */
+const ipin=document.getElementById('ipin');
+function ip(){
+ const raw=ipin.value.trim(),parts=raw.split('.'),bits=document.getElementById('bits'),m=document.getElementById('ipmsg');
+ const ok=parts.length===4&&parts.every(p=>/^\d{1,3}$/.test(p)&&+p<=255);
+ bits.innerHTML=parts.slice(0,4).map(p=>{const n=+p,v=/^\d{1,3}$/.test(p)&&n<=255;return`<div class="oct"><div class="d">${v?n:'?'}</div><div class="b">${v?n.toString(2).padStart(8,'0'):'ungültig'}</div></div>`}).join('');
+ if(!ok){m.textContent='✗ Keine gültige IPv4-Adresse: Es braucht vier Zahlen von 0 bis 255, getrennt durch Punkte.';return}
+ const [a,b]=parts.map(Number);
+ const priv=a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168);
+ m.textContent=a===127?'✓ Gültig. 127.x.x.x ist die Loopback-Adresse: das Gerät spricht mit sich selbst.':priv?'✓ Gültig, und zwar eine private Adresse. Sie gilt nur im lokalen Netz; ins Internet geht es über den Router.':'✓ Gültig, eine öffentliche Adresse. Sie ist im ganzen Internet erreichbar.';
+}
+ipin.addEventListener('input',ip);
+
+/* ---------- NAT ---------- */
+{const D=[['Laptop','192.168.1.23',51000,40001,76],['Handy','192.168.1.24',51432,40002,142],['iPad','192.168.1.25',49822,40003,208]];
+ const SRV='203.0.113.42 : 443',EXT='198.51.100.7';
+ const ST=[
+  {t:'Gerät schickt eine Anfrage',x:d=>`Das ${d[0]} will eine Webseite laden. Auf den Umschlag schreibt es seine <b>interne</b> Adresse als Absender. Die Portnummer zeigt, welches Programm auf dem Gerät die Antwort erwartet.`,p:d=>[320,d[4]+(140-d[4])*.5-22],from:d=>`${d[1]} : ${d[2]}`,to:SRV},
+  {t:'Router tauscht den Absender',x:d=>`Mit <code>${d[1]}</code> kann im Internet niemand etwas anfangen, diese Adresse gibt es in Millionen Netzen. Der Router ersetzt den Absender durch seine <b>externe</b> Adresse und notiert sich in der Tabelle, wem das Paket gehört.`,p:()=>[420,90],from:d=>`${EXT} : ${d[3]}`,to:SRV,chg:'from',row:1},
+  {t:'Webserver erhält die Anfrage',x:()=>`Der Webserver sieht nur <code>${EXT}</code>. Er weiss nicht, welches Gerät dahinter steckt, und schickt die Antwort an diese Adresse zurück.`,p:()=>[585,92],from:d=>`${EXT} : ${d[3]}`,to:SRV,row:1},
+  {t:'Antwort kommt beim Router an',x:d=>`Die Antwort geht an <code>${EXT} : ${d[3]}</code>. Der Router schaut in seiner Tabelle nach: Port ${d[3]} gehört zum ${d[0]}.`,p:()=>[420,90],from:()=>SRV,to:d=>`${EXT} : ${d[3]}`,row:2},
+  {t:'Router leitet weiter ins Heimnetz',x:d=>`Der Router setzt die <b>interne</b> Adresse <code>${d[1]}</code> wieder als Empfänger ein und schickt das Paket ins Heimnetz. Das ${d[0]} bekommt seine Webseite. Probiere es nun mit einem anderen Gerät und schau, was in der Tabelle passiert.`,p:d=>[300,d[4]+(140-d[4])*.35-22],from:()=>SRV,to:d=>`${d[1]} : ${d[2]}`,chg:'to',row:2}];
+ let dn=0,sn=0;const rows=new Set();
+ const g=document.getElementById('natpk');let px=320,py=90,mv=null;
+ function moveTo(x,y){cancelAnimationFrame(mv);const x0=px,y0=py,t0=performance.now(),D=matchMedia('(prefers-reduced-motion: reduce)').matches?0:600;
+  const st=now=>{const k=D?Math.min(1,(now-t0)/D):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2;px=x0+(x-x0)*e;py=y0+(y-y0)*e;g.setAttribute('transform',`translate(${px} ${py})`);if(k<1)mv=requestAnimationFrame(st)};
+  mv=requestAnimationFrame(st)}
+ function rN(){
+  const d=D[dn],s=ST[sn];
+  document.querySelectorAll('#natdev button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===dn));
+  document.getElementById('natdevs').innerHTML=D.map((x,i)=>`<g opacity="${i===dn?1:.45}"><rect x="34" y="${x[4]-18}" width="46" height="36" rx="5" fill="var(--muted)"/><text x="96" y="${x[4]-8}" class="mono${i===dn?' b':''}">${x[0]}</text><text x="96" y="${x[4]+11}" class="mono sm">${x[1]}</text></g>`).join('');
+  document.querySelectorAll('#natlines line').forEach((l,i)=>{l.setAttribute('stroke',i===dn||i===3?'var(--nord10)':'var(--nord9)');l.setAttribute('opacity',i===dn||i===3?1:.4)});
+  const [x,y]=s.p(d);moveTo(x,y);
+  if(s.row===1)rows.add(dn);
+  const f=typeof s.from==='function'?s.from(d):s.from,to=typeof s.to==='function'?s.to(d):s.to;
+  document.getElementById('natenv').innerHTML=`<div class="${s.chg==='from'?'chg':''}"><span>Absender${s.chg==='from'?' (geändert)':''}</span>${f}</div><div class="${s.chg==='to'?'chg':''}"><span>Empfänger${s.chg==='to'?' (geändert)':''}</span>${to}</div>`;
+  const tb=document.querySelector('#nattab tbody');
+  tb.innerHTML=[...rows].sort().map(i=>`<tr class="${i===dn&&s.row?'on':''}"><td>${D[i][1]}:${D[i][2]}</td><td>${EXT}:${D[i][3]}</td></tr>`).join('');
+  document.getElementById('natempty').hidden=rows.size>0;
+  document.getElementById('natno').textContent=`Schritt ${sn+1} von ${ST.length}`;
+  document.getElementById('natt').textContent=s.t;document.getElementById('natx').innerHTML=s.x(d);terms(document.getElementById('natx'));
+  document.getElementById('natprev').disabled=sn===0;
+  document.getElementById('natnext').textContent=sn===ST.length-1?'Nochmals':'Weiter';
+ }
+ document.getElementById('natnext').onclick=()=>{sn=sn===ST.length-1?0:sn+1;rN()};
+ document.getElementById('natprev').onclick=()=>{if(sn>0){sn--;rN()}};
+ document.querySelectorAll('#natdev button').forEach(b=>b.onclick=()=>{dn=+b.dataset.n;sn=0;rN()});
+ rN();}
+
+/* ---------- Paketnetz ---------- */
+const MN={S:[40,150,'Sender'],A:[170,70],B:[170,230],C:[320,40],D:[320,150],E:[320,260],F:[480,80],G:[480,220],R:[630,150,'Empfänger']};
+const ME=[['S','A'],['S','B'],['A','B'],['A','C'],['A','D'],['B','D'],['B','E'],['C','F'],['D','F'],['D','G'],['E','G'],['C','D'],['D','E'],['F','R'],['G','R'],['F','G']];
+const cut=new Set(),mesh=document.getElementById('mesh');let flying=[],raf2=null;
+function drawMesh(){
+ let h='';
+ ME.forEach(([a,b],i)=>{const[A,B]=[MN[a],MN[b]],c=cut.has(i);
+  h+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${c?'var(--nord11)':'var(--nord9)'}" stroke-width="${c?3:5}" ${c?'stroke-dasharray="6 6"':''} stroke-linecap="round"/>`;
+  if(c)h+=`<text x="${(A[0]+B[0])/2}" y="${(A[1]+B[1])/2-6}" text-anchor="middle" style="fill:var(--nord11)" class="b">✗</text>`;
+  h+=`<line class="hit" data-e="${i}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"><title>Leitung ${a}–${b} ${c?'reparieren':'kappen'}</title></line>`});
+ Object.entries(MN).forEach(([k,[x,y,l]])=>{h+=l?`<rect x="${x-26}" y="${y-22}" width="52" height="44" rx="8" fill="${k==='S'?'var(--nord14)':'var(--nord8)'}" stroke="var(--nord0)" stroke-width="1.5"/><text x="${x}" y="${y+42}" text-anchor="middle" class="b">${l}</text>`:`<circle cx="${x}" cy="${y}" r="17" fill="var(--nord13)" stroke="var(--nord0)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" style="fill:var(--nord0)" class="sm b">${k}</text>`});
+ h+='<g id="fly"></g>';mesh.innerHTML=h;
+ mesh.querySelectorAll('.hit').forEach(l=>l.addEventListener('click',()=>{const i=+l.dataset.e;cut.has(i)?cut.delete(i):cut.add(i);drawMesh()}));
+}
+function route(){
+ const out=k=>ME.map((e,i)=>cut.has(i)?null:e[0]===k?e[1]:e[1]===k?e[0]:null).filter(n=>n&&MN[n][0]>MN[k][0]);
+ const go=(k,p)=>{if(k==='R')return p;const n=out(k).sort(()=>Math.random()-.5);for(const m of n){const r=go(m,[...p,m]);if(r)return r}return null};
+ return go('S',['S']);
+}
+let pk=[];
+const parr=document.getElementById('parr'),pmsg=document.getElementById('pmsg'),psort=document.getElementById('psort');
+const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const rP=()=>{parr.innerHTML=pk.map((p,i)=>`<span class="pkt${p.n!==i+1?' late':''}"><small>#${p.n}</small>${esc(p.t).replace(/ /g,'␣')}</span>`).join('')};
+document.getElementById('psend').onclick=()=>{
+ cancelAnimationFrame(raf2);
+ const t=document.getElementById('pin').value||'Hallo',sz=Math.max(4,Math.ceil(t.length/8)),all=[];
+ for(let i=0;i<t.length;i+=sz)all.push({n:all.length+1,t:t.slice(i,i+sz)});
+ pk=[];rP();psort.disabled=true;
+ const lost=[];const t0=performance.now();
+ flying=all.map((p,i)=>{const r=route();if(!r){lost.push(p.n);return null}const pts=r.map(k=>MN[k]);const segs=pts.slice(1).map((q,j)=>({a:pts[j],b:q,d:Math.hypot(q[0]-pts[j][0],q[1]-pts[j][1])}));return{...p,segs,start:i*320,speed:.22+Math.random()*.18,done:false}}).filter(Boolean);
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce){flying.sort((a,b)=>a.segs.reduce((s,x)=>s+x.d,0)/a.speed-b.segs.reduce((s,x)=>s+x.d,0)/b.speed);pk=flying.map(f=>({n:f.n,t:f.t}));rP();fin(all.length,lost);return}
+ const tick=now=>{let h='',live=0;
+  flying.forEach(f=>{if(f.done)return;let d=(now-t0-f.start)*f.speed;if(d<0){live++;return}
+   for(const s of f.segs){if(d<=s.d){const k=d/s.d,x=s.a[0]+(s.b[0]-s.a[0])*k,y=s.a[1]+(s.b[1]-s.a[1])*k;h+=`<g transform="translate(${x},${y})"><rect x="-13" y="-11" width="26" height="22" rx="4" fill="var(--nord15)" stroke="var(--nord0)" stroke-width="1.5"/><text y="5" text-anchor="middle" style="fill:var(--nord0)" class="sm b">${f.n}</text></g>`;live++;return}d-=s.d}
+   f.done=true;pk.push({n:f.n,t:f.t});rP()});
+  const g=mesh.querySelector('#fly');if(g)g.innerHTML=h;
+  if(live)raf2=requestAnimationFrame(tick);else fin(all.length,lost)};
+ raf2=requestAnimationFrame(tick);
+ if(lost.length&&!flying.length)fin(all.length,lost);
+};
+function fin(n,lost){
+ const wrong=pk.filter((p,i)=>p.n!==i+1).length;
+ pmsg.textContent=lost.length===n?'✗ Kein einziger Weg ist offen: Die Pakete kommen nicht an. Repariere mindestens eine Verbindung.':`${pk.length} von ${n} Paketen angekommen, ${wrong} davon nicht an ihrem Platz (gelb).`+(lost.length?` Für Paket ${lost.join(', ')} gab es keinen Weg; TCP würde es nochmals senden.`:'')+(wrong?' Sortiere sie anhand der Nummern.':'');
+ psort.disabled=!pk.length;
+}
+psort.onclick=()=>{pk.sort((a,b)=>a.n-b.n);rP();pmsg.textContent='✓ Sortiert: «'+pk.map(p=>p.t).join('')+'». Genau das macht TCP beim Empfänger.';psort.disabled=true};
+document.getElementById('pfix').onclick=()=>{cut.clear();drawMesh()};
+drawMesh();
+
+/* ---------- Kapselung Sender/Empfänger ---------- */
+{const L=[['Anwendung','HTTP','--nord15'],['Transport','TCP','--nord13'],['Internet','IP','--nord14'],['Netzzugang','Ethernet','--nord8']];
+ let h='';
+ L.forEach(([n,p,c],i)=>{const y=40+i*55;
+  [[40,240],[480,240]].forEach(([x,w])=>{h+=`<rect x="${x}" y="${y}" width="${w-40}" height="46" rx="8" fill="var(${c})"/><text x="${x+12}" y="${y+28}" style="fill:var(--nord0)" class="b">${4-i} ${n}</text><text x="${x+w-52}" y="${y+28}" text-anchor="end" style="fill:var(--nord0)" class="sm">${p}</text>`});
+  if(i>=2){const ry=40+i*55+40;h+=`<rect x="300" y="${ry}" width="120" height="46" rx="8" fill="var(${c})"/><text x="360" y="${ry+28}" text-anchor="middle" style="fill:var(--nord0)" class="sm b">${p}</text>`}});
+ document.getElementById('stacks').innerHTML=h;
+ const parts=[['Eth','--nord8',44],['IP','--nord14',36],['TCP','--nord13',40],['HTTP','--nord15',48],['Daten','--nord6',56]];let x=360-parts.reduce((s,p)=>s+p[2],0)/2,w='';
+ parts.forEach(([t,c,wd])=>{w+=`<rect x="${x}" y="306" width="${wd}" height="22" fill="var(${c})" stroke="var(--nord0)"/><text x="${x+wd/2}" y="321" text-anchor="middle" style="fill:var(--nord0)" class="sm">${t}</text>`;x+=wd});
+ document.getElementById('wirepk').innerHTML=w;}
+
+/* ---------- TCP/UDP Ablauf ---------- */
+function seq(id,rows){
+ const el=document.getElementById(id),cx=60,sx=260;let y=60,h=`<text x="${cx}" y="22" text-anchor="middle" class="b">Laptop</text><text x="${sx}" y="22" text-anchor="middle" class="b">Server</text><line x1="${cx}" y1="32" x2="${cx}" y2="392" stroke="var(--muted)" stroke-width="2"/><line x1="${sx}" y1="32" x2="${sx}" y2="392" stroke="var(--muted)" stroke-width="2"/>`;
+ rows.forEach(r=>{
+  if(r.note){h+=`<text x="${cx-6}" y="${y+8}" text-anchor="end" class="sm" style="fill:var(--nord11)">⏱</text><text x="160" y="${y+8}" text-anchor="middle" class="sm">${r.note}</text>`;y+=30;return}
+  const a=r.s?sx:cx,b=r.s?cx:sx,c=r.ack?'var(--nord14)':'var(--nord10)',dir=b>a?1:-1;
+  const bx=r.lost?(a+b)/2:b,by=r.lost?y+12:y+24;
+  h+=`<line x1="${a}" y1="${y}" x2="${bx-dir*(r.lost?0:6)}" y2="${by}" stroke="${r.lost?'var(--nord11)':c}" stroke-width="3" ${r.lost?'stroke-dasharray="5 4"':''}/>`;
+  h+=r.lost?`<text x="${bx}" y="${by+6}" text-anchor="middle" style="fill:var(--nord11)" class="b">✗</text>`:`<path d="M${b} ${by}l${-dir*11} -9v10z" fill="${c}"/>`;
+  h+=`<text x="160" y="${y-6}" text-anchor="middle" class="sm b" style="paint-order:stroke;stroke:var(--figbg);stroke-width:4px">${r.l}</text>`;
+  y+=r.lost?30:40});
+ el.innerHTML=h;
+}
+seq('sqT',[{l:'SYN'},{l:'SYN-ACK',s:1,ack:1},{l:'ACK',ack:1},{l:'Paket 1'},{l:'ACK 1',s:1,ack:1},{l:'Paket 2',lost:1},{note:'keine Bestätigung'},{l:'Paket 2 nochmals'},{l:'ACK 2',s:1,ack:1}]);
+seq('sqU',[{l:'Paket 1'},{l:'Paket 2',lost:1},{l:'Paket 3'},{l:'Paket 4'},{l:'Paket 5'},{note:'keine Antworten, kein Warten'}]);
+
+/* ---------- Übungen ---------- */
+const T=(title,lines)=>`<div class="term"><div class="bar"><span>${title}</span><span>Beispielausgabe</span></div><pre>${lines}</pre></div>`;
+const P=(back,title,groups)=>`<div class="ipad" aria-label="So sieht es auf dem iPad aus"><div class="nav"><span>‹ ${back}</span><b>${title}</b><span></span></div>${groups.map(([g,rows])=>`${g?`<div class="grp">${g}</div>`:''}<div class="rows">${rows.map(([a,b,hl])=>`<div class="row${hl?' hl':''}"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`).join('')}</div>`;
+const RES=(title,rows)=>`<div class="term"><div class="bar"><span>${title}</span><span>Beispielergebnis</span></div><pre>${rows}</pre></div>`;
+const EX=[
+ {t:'Eigene IP-Adresse und Router finden',goal:'Du findest heraus, welche Adresse dein Gerät im Netz hat und über welchen Router es ins Internet geht.',
+  win:{steps:['Drücke die Windows-Taste, tippe <code>cmd</code> und drücke Enter. Die Eingabeaufforderung öffnet sich.','Tippe <code>ipconfig</code> und drücke Enter.','Suche den Abschnitt deiner aktiven Verbindung (WLAN oder Ethernet).'],
+   vis:T('Eingabeaufforderung',`<span class="pr">C:\\Users\\schueler&gt;</span> ipconfig\n\nDrahtlos-LAN-Adapter WLAN:\n\n   Verbindungsspezifisches DNS-Suffix: home\n   IPv6-Adresse. . . . . . . . . . . : 2001:db8:4f2a::1c3\n   <span class="hl">IPv4-Adresse  . . . . . . . . . . : 192.168.1.23</span>\n   Subnetzmaske  . . . . . . . . . . : 255.255.255.0\n   <span class="hl">Standardgateway . . . . . . . . . : 192.168.1.1</span>`),
+   leg:'Gelb: deine IP-Adresse und der Router («Standardgateway»).'},
+  ipad:{steps:['Öffne <b>Einstellungen</b> und tippe links auf <b>WLAN</b>.','Tippe beim verbundenen Netz rechts auf das <b>ⓘ</b>.','Scrolle zum Abschnitt «IPv4-Adresse».'],
+   vis:P('WLAN','Schulnetz',[['IPv4-Adresse',[['IP konfigurieren','Automatisch'],['IP-Adresse','192.168.1.25',1],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1',1]]]]),
+   leg:'Gelb: deine IP-Adresse und der Router.'},
+  inputs:[['e1ip','Deine IP-Adresse','192.168.1.23'],['e1rt','Router','192.168.1.1']],check:'ipcheck',
+  q:'Ist deine Adresse privat oder öffentlich? Vergleiche mit deiner Banknachbarin oder deinem Banknachbarn: Was ist gleich, was ist anders?',
+  sol:'<p>In fast allen Heim- und Schulnetzen ist die Adresse privat (beginnt mit 192.168, 10 oder 172.16 bis 172.31). Im selben Netz habt ihr denselben Router und die ersten Zahlen der IP-Adresse sind gleich; nur die letzte Zahl unterscheidet sich. Das zeigt: Ihr seid im selben lokalen Netz, und der Router bringt euch ins Internet (siehe «Interne und externe IP-Adressen»).</p>'},
+ {t:'Externe IP-Adresse finden',goal:'Du findest heraus, mit welcher Adresse dein Netz im Internet auftritt, und vergleichst sie mit deiner internen.',
+  win:{steps:['Öffne den Browser.','Suche in einer Suchmaschine nach <code>what is my ip</code>. Viele Suchmaschinen und Webseiten zeigen dir dann direkt deine öffentliche Adresse an.','Vergleiche sie mit der internen Adresse aus Übung 1.'],
+   vis:RES('Browser: Suche «what is my ip»',`Deine öffentliche IP-Adresse:\n\n<span class="hl">198.51.100.7</span>`),
+   leg:'Das ist die externe Adresse deines Routers, nicht die deines Geräts.'},
+  ipad:{steps:['Öffne Safari.','Suche nach <code>what is my ip</code>. Viele Suchmaschinen und Webseiten zeigen dir dann direkt deine öffentliche Adresse an.','Vergleiche sie mit der internen Adresse aus Übung 1.','Zusatz für Handys oder iPads mit SIM-Karte: Schalte das WLAN aus und suche nochmals.'],
+   vis:RES('Safari: Suche «what is my ip»',`Deine öffentliche IP-Adresse:\n\n<span class="hl">198.51.100.7</span>`),
+   leg:'Das ist die externe Adresse deines Routers, nicht die deines Geräts.'},
+  inputs:[['e6ext','Deine externe IP-Adresse','198.51.100.7']],check:'ext',
+  q:'Vergleiche in der Klasse: Wer hat dieselbe externe Adresse? Wer hat dieselbe interne? Was ändert sich, wenn du über mobile Daten statt WLAN surfst?',
+  sol:'<p>Alle, die im selben Schul-WLAN sind, haben <b>dieselbe externe</b> Adresse, aber <b>verschiedene interne</b>. Das ist NAT: Der Router tritt für alle mit einer Adresse auf (Simulation «Was der Router mit deinen Paketen macht»).</p><p>Über mobile Daten bekommst du eine ganz andere externe Adresse vom Mobilfunkanbieter. Diese teilst du oft mit vielen anderen Kundinnen und Kunden, denn auch Provider verwenden NAT, weil IPv4-Adressen knapp sind.</p>'},
+ {t:'MAC-Adresse finden',goal:'Du findest die Hardware-Adresse deiner Netzwerkkarte.',
+  win:{steps:['Tippe in der Eingabeaufforderung <code>ipconfig /all</code> und drücke Enter.','Suche bei deiner aktiven Verbindung die Zeile «Physische Adresse».'],
+   vis:T('Eingabeaufforderung',`<span class="pr">C:\\Users\\schueler&gt;</span> ipconfig /all\n\nDrahtlos-LAN-Adapter WLAN:\n\n   Beschreibung. . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201\n   <span class="hl">Physische Adresse . . . . . . . . : 3C-9C-0F-12-AB-7E</span>\n   DHCP aktiviert. . . . . . . . . . : Ja\n   IPv4-Adresse  . . . . . . . . . . : 192.168.1.23(Bevorzugt)\n   DNS-Server  . . . . . . . . . . . : 192.168.1.1`),
+   leg:'Die MAC-Adresse besteht aus 6 Byte in Hexadezimal, getrennt durch Bindestriche.'},
+  ipad:{steps:['Öffne <b>Einstellungen › Allgemein › Info</b>.','Suche die Zeile <b>WLAN-Adresse</b>. Das ist die eingebaute MAC-Adresse.','Gehe nun zu <b>Einstellungen › WLAN › ⓘ</b> beim verbundenen Netz und schau dir die <b>WLAN-Adresse</b> dort an.'],
+   vis:P('Allgemein','Info',[['',[['Name','iPad'],['Softwareversion','18.1'],['WLAN-Adresse','3C:9C:0F:12:AB:7E',1],['Bluetooth','3C:9C:0F:12:AB:7F']]]]),
+   leg:'Die MAC-Adresse besteht aus 6 Byte in Hexadezimal, getrennt durch Doppelpunkte.'},
+  inputs:[['e2mac','Deine MAC-Adresse','3C-9C-0F-12-AB-7E']],
+  q:'Wie viele Bit hat eine MAC-Adresse? Warum zeigt das iPad im WLAN-Menü eventuell eine andere Adresse als unter «Info»?',
+  sol:'<p>6 Byte = 48 Bit. Jedes Zeichenpaar ist ein Byte in Hexadezimal (00 bis FF). Die ersten drei Byte verraten oft den Hersteller der Netzwerkkarte.</p><p>iPads und neuere Windows-Geräte können pro WLAN eine <b>private WLAN-Adresse</b> verwenden, die sich von der eingebauten unterscheidet. So kann dich niemand über verschiedene WLANs hinweg anhand der MAC-Adresse verfolgen.</p>'},
+ {t:'DNS befragen',goal:'Du übersetzt Namen selbst in IP-Adressen.',
+  win:{steps:['Tippe <code>nslookup www.wikipedia.org</code> und drücke Enter.','Wiederhole es mit zwei weiteren Adressen, zum Beispiel <code>www.admin.ch</code> und der Webseite deiner Schule.'],
+   vis:T('Eingabeaufforderung',`<span class="pr">C:\\Users\\schueler&gt;</span> nslookup www.wikipedia.org\nServer:  router.home\nAddress:  192.168.1.1\n\nNicht autorisierende Antwort:\nName:    dyna.wikimedia.org\n<span class="hl">Addresses:  2a02:ec80:300:ed1a::1\n          185.15.59.224</span>\nAliases:  www.wikipedia.org`),
+   leg:'Oben steht, welcher DNS-Server gefragt wurde, unten die gefundenen Adressen (IPv6 und IPv4).'},
+  ipad:{steps:['Öffne die Netzwerk-App (z. B. «Network Analyzer») und wähle <b>DNS Lookup</b>.','Gib <code>www.wikipedia.org</code> ein und starte die Abfrage.','Wiederhole es mit <code>www.admin.ch</code> und der Webseite deiner Schule.'],
+   vis:RES('DNS Lookup: www.wikipedia.org',`Name     www.wikipedia.org\nCNAME    dyna.wikimedia.org\n<span class="hl">A        185.15.59.224\nAAAA     2a02:ec80:300:ed1a::1</span>`),
+   leg:'A = IPv4-Adresse, AAAA = IPv6-Adresse, CNAME = Alias auf einen anderen Namen. Die App sieht je nach Version etwas anders aus.'},
+  inputs:[['e3a','IP von www.wikipedia.org','185.15.59.224'],['e3b','IP von www.admin.ch',''],['e3c','IP deiner Schulwebseite','']],
+  q:'Gib die gefundene IPv4-Adresse oben im IP-Rechner ein. Ist sie öffentlich? Fragt deine Nachbarin dieselbe Domain ab: Bekommt sie dieselbe Adresse?',
+  sol:'<p>Webserver haben öffentliche Adressen, sonst wären sie nicht erreichbar. Grosse Webseiten haben oft mehrere Adressen und Rechenzentren auf der ganzen Welt. Der DNS-Server gibt dir meist ein nahegelegenes Rechenzentrum zurück; deshalb können die Antworten je nach Ort verschieden sein.</p>'},
+ {t:'Ping: Wie lange braucht ein Paket?',goal:'Du misst, wie schnell Pakete hin und zurück reisen.',
+  win:{steps:['Tippe <code>ping 192.168.1.1</code> (deine Router-Adresse aus Übung 1).','Tippe <code>ping www.admin.ch</code> (Server in der Schweiz).','Tippe <code>ping www.australia.gov.au</code> (weit weg).','Notiere jeweils den Mittelwert aus der Ping-Statistik.'],
+   vis:T('Eingabeaufforderung',`<span class="pr">C:\\Users\\schueler&gt;</span> ping www.wikipedia.org\n\nPing wird ausgeführt für dyna.wikimedia.org [185.15.59.224] mit 32 Bytes Daten:\nAntwort von 185.15.59.224: Bytes=32 Zeit=14ms TTL=57\nAntwort von 185.15.59.224: Bytes=32 Zeit=13ms TTL=57\nAntwort von 185.15.59.224: Bytes=32 Zeit=15ms TTL=57\nAntwort von 185.15.59.224: Bytes=32 Zeit=14ms TTL=57\n\nPing-Statistik für 185.15.59.224:\n    Pakete: Gesendet = 4, Empfangen = 4, Verloren = 0 (0% Verlust)\nCa. Zeitangaben in Millisek.:\n    <span class="hl">Minimum = 13ms, Maximum = 15ms, Mittelwert = 14ms</span>`),
+   leg:'Zeit = Hin- und Rückweg in Millisekunden. Antwortet ein Server nicht, steht «Zeitüberschreitung der Anforderung»: Manche Server blockieren Ping.'},
+  ipad:{steps:['Öffne in der Netzwerk-App <b>Ping</b>.','Pinge nacheinander deinen Router (Adresse aus Übung 1), <code>www.admin.ch</code> und <code>www.australia.gov.au</code>.','Notiere jeweils die durchschnittliche Zeit («avg»).'],
+   vis:RES('Ping: www.wikipedia.org',`#1  185.15.59.224   14 ms\n#2  185.15.59.224   13 ms\n#3  185.15.59.224   15 ms\n#4  185.15.59.224   14 ms\n\nsent 4  received 4  loss 0 %\n<span class="hl">min 13 ms  avg 14 ms  max 15 ms</span>`),
+   leg:'Zeit = Hin- und Rückweg in Millisekunden. Antwortet ein Server nicht, blockiert er eventuell Ping.'},
+  inputs:[['e4a','Router (ms)','2'],['e4b','www.admin.ch (ms)','12'],['e4c','www.australia.gov.au (ms)','290']],check:'bars',
+  q:'Ordne die drei Zeiten. Warum dauert es nach Australien so viel länger? Rechne: Licht in Glasfaser schafft etwa 200 000 km pro Sekunde, Australien ist rund 16 500 km entfernt.',
+  sol:'<p>Hin und zurück sind das mindestens 33 000 km, also etwa 33 000 / 200 000 s = 0,165 s = 165 ms, selbst bei schnurgerader Leitung. Echte Kabel machen Umwege, und jeder Router auf dem Weg braucht etwas Zeit. Deshalb sind 250 bis 330 ms typisch. Der Router zu Hause ist nur wenige Meter entfernt: 1 bis 5 ms.</p>'},
+ {t:'Traceroute: Welchen Weg nehmen die Pakete?',goal:'Du siehst jede Station auf dem Weg zu einem Server.',
+  win:{steps:['Tippe <code>tracert www.wikipedia.org</code> und warte, bis «Ablaufverfolgung beendet» erscheint. Das kann eine Minute dauern.','Zähle die Hops (Zeilen). Jede Zeile ist ein Router.'],
+   vis:T('Eingabeaufforderung',`<span class="pr">C:\\Users\\schueler&gt;</span> tracert www.wikipedia.org\n\nRoutenverfolgung zu dyna.wikimedia.org [185.15.59.224]\nüber maximal 30 Hops:\n\n<span class="hl">  1     2 ms     1 ms     2 ms  192.168.1.1</span>\n  2     8 ms     7 ms     8 ms  198.51.100.1\n  3     9 ms     9 ms    10 ms  198.51.100.65\n  4     *        *        *     Zeitüberschreitung der Anforderung.\n  5    13 ms    12 ms    13 ms  203.0.113.9\n<span class="hl">  6    14 ms    14 ms    14 ms  185.15.59.224</span>\n\nAblaufverfolgung beendet.`),
+   leg:'Hop 1 ist dein Router, der letzte Hop der Zielserver. Sterne bedeuten: Dieser Router antwortet nicht, leitet aber trotzdem weiter.'},
+  ipad:{steps:['Öffne in der Netzwerk-App <b>Traceroute</b>.','Gib <code>www.wikipedia.org</code> ein und starte.','Zähle die Hops. Jede Zeile ist ein Router.'],
+   vis:RES('Traceroute: www.wikipedia.org',`<span class="hl">1  192.168.1.1      2 ms</span>\n2  198.51.100.1     8 ms\n3  198.51.100.65    9 ms\n4  *\n5  203.0.113.9     13 ms\n<span class="hl">6  185.15.59.224   14 ms</span>`),
+   leg:'Hop 1 ist dein Router, der letzte Hop der Zielserver. Sterne bedeuten: Dieser Router antwortet nicht.'},
+  inputs:[['e5a','Anzahl Hops bis wikipedia.org','6'],['e5b','Anzahl Hops bis www.australia.gov.au','']],
+  q:'Welcher Hop ist dein eigener Router? Ab welchem Hop bist du ausserhalb deines Heim- oder Schulnetzes? Hat Australien mehr Hops?',
+  sol:'<p>Hop 1 ist der eigene Router (dieselbe Adresse wie das Standardgateway aus Übung 1). Ab Hop 2 ist das Paket beim Provider, also ausserhalb des lokalen Netzes: Die Adressen sind dort öffentlich. Weit entfernte Ziele haben meist mehr Hops, aber nicht zwingend: Ein einzelner Hop kann auch ein Unterseekabel über tausende Kilometer sein. Das erkennst du an einem grossen Sprung in der Zeit.</p>'}];
+let dev='win';try{dev=localStorage.getItem('nw-dev')||'win'}catch(e){}
+let exv={};try{exv=JSON.parse(localStorage.getItem('nw-ex')||'{}')}catch(e){}
+const exs=document.getElementById('exs');
+function rEx(){
+ document.querySelectorAll('#uedev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dev));
+ document.querySelectorAll('.dw').forEach(e=>e.hidden=dev!=='win');document.querySelectorAll('.di').forEach(e=>e.hidden=dev!=='ipad');
+ exs.innerHTML=EX.map((x,i)=>{const d=x[dev];return`<article class="ex"><h3><span class="exn">${i+1}</span>${x.t}</h3><p>${x.goal}</p><div class="exg"><div><ol>${d.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+  <div class="inrow">${x.inputs.map(([id,l,ph])=>`<div class="field"><label for="${id}">${l}</label><input id="${id}" data-k="${id}" placeholder="${ph?'z. B. '+ph:''}" autocomplete="off" spellcheck="false"></div>`).join('')}</div>
+  <div class="msg" id="${'fb'+i}"></div><p style="margin-top:10px"><b>Auftrag:</b> ${x.q}</p></div>
+  <div>${d.vis}<p class="legend">${d.leg}</p></div></div>
+  <details><summary>Lösung und Erklärung</summary>${x.sol}</details></article>`}).join('');
+ exs.querySelectorAll('.ex').forEach(terms);
+ exs.querySelectorAll('input[data-k]').forEach(inp=>{inp.value=exv[inp.dataset.k]||'';inp.addEventListener('input',()=>{exv[inp.dataset.k]=inp.value;try{localStorage.setItem('nw-ex',JSON.stringify(exv))}catch(e){}fbAll()})});
+ fbAll();
+}
+function fbAll(){
+ const v=k=>(exv[k]||'').trim();
+ const f1=document.getElementById('fb0');
+ if(f1){const ip=v('e1ip'),rt=v('e1rt'),p=ip.split('.');
+  if(!ip)f1.textContent='';
+  else if(!(p.length===4&&p.every(x=>/^\d{1,3}$/.test(x)&&+x<=255)))f1.textContent='✗ Das ist noch keine gültige IPv4-Adresse (vier Zahlen von 0 bis 255).';
+  else{const a=+p[0],b=+p[1],priv=a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168);
+   const same=rt&&rt.split('.').slice(0,3).join('.')===p.slice(0,3).join('.');
+   f1.textContent=(priv?'✓ Private Adresse: Sie gilt nur in deinem lokalen Netz.':'Öffentliche Adresse: eher selten bei Heim- und Schulnetzen. Prüfe nochmals.')+(rt?(same?' Router und Gerät beginnen gleich: gleiches Netz.':' Router und Gerät beginnen verschieden. Prüfe die Subnetzmaske.'):'')}}
+ const f6=document.getElementById('fb1');
+ if(f6){const x=v('e6ext'),p=x.split('.'),ok=p.length===4&&p.every(q=>/^\d{1,3}$/.test(q)&&+q<=255);
+  if(!x)f6.textContent='';else if(!ok)f6.textContent='✗ Das ist noch keine gültige IPv4-Adresse.';
+  else{const a=+p[0],b=+p[1],priv=a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168);const i=v('e1ip');
+   f6.textContent=priv?'Das ist eine private Adresse. Die externe zeigt dir nur eine Webseite im Internet, nicht ipconfig.':'✓ Öffentliche Adresse.'+(i?(i===x?' Gleich wie deine interne? Dann hängt dein Gerät direkt am Internet, das ist selten.':` Intern hast du ${i}, extern ${x}: Der Router übersetzt dazwischen.`):'')}}
+ const f4=document.getElementById('fb4');
+ if(f4){const L=[['Router','e4a','2'],['admin.ch','e4b','12'],['australia.gov.au','e4c','290']].map(([l,k,d])=>{const n=parseFloat(v(k).replace(',','.'));return[l,isNaN(n)?+d:n,isNaN(n)]});
+  const mx=Math.max(...L.map(x=>x[1]),1);
+  f4.innerHTML=`<div class="bars" aria-label="Ping-Zeiten als Balken">${L.map(([l,n,s])=>`<div class="barrow"><span>${l}</span><span class="bart"><i style="width:${Math.max(1,n/mx*100)}%;${s?'opacity:.45':''}"></i></span><b>${n} ms</b></div>`).join('')}</div><p class="legend">${L.some(x=>x[2])?'Blasse Balken sind Beispielwerte; trage deine Messungen ein.':'Deine Messungen.'}</p>`}
+}
+document.querySelectorAll('#uedev button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;try{localStorage.setItem('nw-dev',dev)}catch(e){}rEx()});
+rEx();
+
+/* ---------- Schichten ---------- */
+const LY=[
+ {n:4,b:'Anwendung',s:'HTTP, DNS, SMTP',c:'--nord15',d:'Hier arbeiten die Programme, die du benutzt. Der Browser formuliert die Anfrage <code>GET /index.html</code>.',post:'Du schreibst den Brief.',h:'HTTP: GET /index.html'},
+ {n:3,b:'Transport',s:'TCP, UDP',c:'--nord13',d:'Zerlegt die Daten in Stücke, nummeriert sie und sorgt bei TCP dafür, dass alles vollständig und in der richtigen Reihenfolge ankommt. Ports wie <code>443</code> bestimmen, welches Programm die Daten bekommt.',post:'Du nummerierst die Seiten und verlangst eine Empfangsbestätigung.',h:'TCP: Port 443, Nr. 1'},
+ {n:2,b:'Internet',s:'IP',c:'--nord14',d:'Versieht jedes Paket mit Absender- und Ziel-IP-Adresse. Router lesen nur diese Schicht, um den Weg zu wählen.',post:'Die Post schreibt Absender und Empfängeradresse auf den Umschlag.',h:'IP: von 192.168.1.23 an 203.0.113.42'},
+ {n:1,b:'Netzzugang',s:'Ethernet, WLAN',c:'--nord8',d:'Bringt die Bits als elektrische Signale, Licht oder Funk zum nächsten Gerät. Hier zählen MAC-Adressen.',post:'Der Pöstler trägt den Brief zum nächsten Verteilzentrum.',h:'Ethernet: an MAC des Routers'}];
+let ls=0;
+const lEl=document.getElementById('layers');
+lEl.innerHTML=LY.map((l,i)=>`<button type="button" class="layer" data-i="${i}" style="background:var(${l.c})"><span class="n">${l.n}</span><b>${l.b}</b><span>${l.s}</span></button>`).join('');
+function rL(){
+ lEl.querySelectorAll('.layer').forEach((b,i)=>b.setAttribute('aria-pressed',i===ls));
+ const l=LY[ls];document.getElementById('ldesc').innerHTML=`<h3>Schicht ${l.n}: ${l.b}</h3><p>${l.d}</p><p style="margin:0"><b>Wie bei der Post:</b> ${l.post}</p>`;
+ let h='<div style="background:var(--nord6);border:1px solid var(--nord4)">Daten: &lt;html&gt;…</div>';
+ for(let i=0;i<LY.length;i++){const L=LY[i];const op=i<=ls?1:.35;h=`<div style="background:color-mix(in srgb,var(${L.c}) ${i<=ls?100:35}%,var(--bg));opacity:${op>0?1:1}">${L.h}${h}</div>`}
+ document.getElementById('enc').innerHTML=h;
+}
+lEl.querySelectorAll('.layer').forEach(b=>b.onclick=()=>{ls=+b.dataset.i;rL()});
+
+/* ---------- Code kopieren ---------- */
+document.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Kopiert ✓'}catch(e){b.textContent='Bitte markieren'}setTimeout(()=>b.textContent='Kopieren',1800)});
+
+/* ---------- Quiz ---------- */
+const Q=[
+ {q:'Was macht ein Router?',o:['Er verbindet verschiedene Netze und leitet Pakete anhand der IP-Adresse weiter.','Er speichert Webseiten, damit sie schneller laden.','Er übersetzt Domainnamen in IP-Adressen.'],a:0,e:'Router verbinden Netze. Das Übersetzen von Namen macht das DNS.'},
+ {q:'Welche Adresse ist eine gültige IPv4-Adresse?',o:['192.168.300.1','10.0.0.254','172.16.1'],a:1,e:'Vier Zahlen von 0 bis 255. 300 ist zu gross, und bei 172.16.1 fehlt eine Zahl.'},
+ {q:'Wozu dient DNS?',o:['Es verschlüsselt den Datenverkehr.','Es übersetzt Namen wie www.beispiel.ch in IP-Adressen.','Es teilt Daten in Pakete auf.'],a:1,e:'DNS ist das Telefonbuch des Internets.'},
+ {q:'Ein Videoanruf soll möglichst ohne Verzögerung laufen. Welches Transportprotokoll passt besser?',o:['TCP','UDP'],a:1,e:'UDP wartet nicht auf Bestätigungen. Ein verlorenes Bild stört weniger als ein Ruckeln durch Warten.'},
+ {q:'Warum werden Daten in Pakete zerlegt?',o:['Damit sich viele die Leitungen teilen können und bei Ausfällen andere Wege möglich sind.','Weil Kabel nur kurze Nachrichten transportieren können.','Damit die Daten automatisch verschlüsselt sind.'],a:0,e:'Paketvermittlung macht das Netz robust und effizient.'},
+ {q:'Was ist der Unterschied zwischen Internet und World Wide Web?',o:['Es gibt keinen, beides ist dasselbe.','Das Web ist ein Dienst, der über das Internet läuft.','Das Internet ist ein Teil des Webs.'],a:1,e:'Das Internet ist die Infrastruktur, das Web einer von vielen Diensten darauf.'},
+ {q:'Auf welcher Schicht arbeitet HTTP?',o:['Netzzugang','Internet','Transport','Anwendung'],a:3,e:'HTTP ist ein Anwendungsprotokoll, es nutzt TCP darunter.'},
+ {q:'Was bedeutet das Schloss beim HTTPS-Symbol im Browser?',o:['Die Webseite ist garantiert seriös.','Die Verbindung zwischen dir und dem Server ist verschlüsselt.','Niemand kann sehen, dass du diese Seite besuchst.'],a:1,e:'HTTPS schützt den Inhalt vor Mitlesen. Ob die Seite vertrauenswürdig ist, sagt es nicht.'}];
+let ans={};try{ans=JSON.parse(localStorage.getItem('nw-quiz')||'{}')}catch(e){}
+const qs=document.getElementById('qs');
+function rQ(){
+ qs.innerHTML=Q.map((x,i)=>{const g=ans[i];return`<div class="q"><h3>${i+1}. ${x.q}</h3><div class="opts">${x.o.map((o,j)=>{let c='',m='';if(g!==undefined){if(j===x.a){c=' ok';m='✓ '}else if(j===g){c=' no';m='✗ '}}return`<button type="button" class="opt${c}" data-q="${i}" data-o="${j}" ${g!==undefined?'disabled':''}>${m}${o}</button>`}).join('')}</div>${g!==undefined?`<p class="fb"><b>${g===x.a?'✓ Richtig.':'✗ Leider falsch.'}</b> ${x.e}</p>`:''}</div>`}).join('');
+ const done=Object.keys(ans).length,right=Object.entries(ans).filter(([i,v])=>Q[i].a===v).length;
+ document.getElementById('score').textContent=`${right} / ${Q.length} richtig`+(done<Q.length?` (${done} beantwortet)`:'');
+ qs.querySelectorAll('.opt:not([disabled])').forEach(b=>b.onclick=()=>{ans[b.dataset.q]=+b.dataset.o;try{localStorage.setItem('nw-quiz',JSON.stringify(ans))}catch(e){}rQ()});
+}
+document.getElementById('qreset').onclick=()=>{ans={};try{localStorage.removeItem('nw-quiz')}catch(e){}rQ()};
+
+show();ip();rL();rQ();
+document.querySelectorAll('.band').forEach(b=>{if(b.id!=='glossar'&&b.id!=='quiz')terms(b)});
+}
+</script>
+</body>
+</html>
