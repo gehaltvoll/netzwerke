@@ -197,7 +197,7 @@ dt{font-weight:600}dd{margin:0}
 .gcard h3{font-size:18px;margin-bottom:6px}
 .gcard p{font-size:15px;margin:0 0 6px}
 .gcard .tv{color:var(--muted)}
-.mesh line.hit{stroke:transparent;stroke-width:22;cursor:pointer}
+.mesh line.hit{stroke:#000;stroke-opacity:0;stroke-width:24;cursor:pointer;pointer-events:stroke}
 /* Übungen */
 .devsw{display:inline-flex;gap:4px;background:var(--surface2);padding:4px;border-radius:999px;margin:4px 0 18px}
 .devsw button{border:0;background:none;min-height:44px;padding:8px 18px;border-radius:999px;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
@@ -719,6 +719,7 @@ ipin.addEventListener('input',ip);
 const MN={S:[40,150,'Sender'],A:[170,70],B:[170,230],C:[320,40],D:[320,150],E:[320,260],F:[480,80],G:[480,220],R:[630,150,'Empfänger']};
 const ME=[['S','A'],['S','B'],['A','B'],['A','C'],['A','D'],['B','D'],['B','E'],['C','F'],['D','F'],['D','G'],['E','G'],['C','D'],['D','E'],['F','R'],['G','R'],['F','G']];
 const cut=new Set(),mesh=document.getElementById('mesh');let flying=[],raf2=null;
+const pfix=document.getElementById('pfix');
 function drawMesh(){
  let h='';
  ME.forEach(([a,b],i)=>{const[A,B]=[MN[a],MN[b]],c=cut.has(i);
@@ -727,7 +728,8 @@ function drawMesh(){
   h+=`<line class="hit" data-e="${i}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"><title>Leitung ${a}–${b} ${c?'reparieren':'kappen'}</title></line>`});
  Object.entries(MN).forEach(([k,[x,y,l]])=>{h+=l?`<rect x="${x-26}" y="${y-22}" width="52" height="44" rx="8" fill="${k==='S'?'var(--nord14)':'var(--nord8)'}" stroke="var(--nord0)" stroke-width="1.5"/><text x="${x}" y="${y+42}" text-anchor="middle" class="b">${l}</text>`:`<circle cx="${x}" cy="${y}" r="17" fill="var(--nord13)" stroke="var(--nord0)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" style="fill:var(--nord0)" class="sm b">${k}</text>`});
  h+='<g id="fly"></g>';mesh.innerHTML=h;
- mesh.querySelectorAll('.hit').forEach(l=>l.addEventListener('click',()=>{const i=+l.dataset.e;cut.has(i)?cut.delete(i):cut.add(i);drawMesh()}));
+ mesh.querySelectorAll('.hit').forEach(l=>l.addEventListener('click',()=>{const i=+l.dataset.e;cut.has(i)?cut.delete(i):cut.add(i);drawMesh();pmsg.textContent=cut.size?`✂ ${cut.size} Leitung${cut.size>1?'en':''} gekappt. Sende die Nachricht und schau, welche Wege die Pakete jetzt nehmen.`:'Alle Leitungen sind wieder intakt.'}));
+ pfix.disabled=!cut.size;pfix.textContent=cut.size?`Alle Leitungen reparieren (${cut.size})`:'Alle Leitungen intakt';
 }
 function route(){
  const out=k=>ME.map((e,i)=>cut.has(i)?null:e[0]===k?e[1]:e[1]===k?e[0]:null).filter(n=>n&&MN[n][0]>MN[k][0]);
@@ -762,7 +764,7 @@ function fin(n,lost){
  psort.disabled=!pk.length;
 }
 psort.onclick=()=>{pk.sort((a,b)=>a.n-b.n);rP();pmsg.textContent='✓ Sortiert: «'+pk.map(p=>p.t).join('')+'». Genau das macht TCP beim Empfänger.';psort.disabled=true};
-document.getElementById('pfix').onclick=()=>{cut.clear();drawMesh()};
+pfix.onclick=()=>{const n=cut.size;cancelAnimationFrame(raf2);flying=[];cut.clear();pk=[];rP();psort.disabled=true;drawMesh();pmsg.textContent=`✓ ${n} Leitung${n>1?'en':''} repariert. Alle Wege sind wieder offen. Sende die Nachricht nochmals.`};
 drawMesh();
 
 /* ---------- Kapselung Sender/Empfänger ---------- */
