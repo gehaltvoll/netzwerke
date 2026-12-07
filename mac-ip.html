@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<!-- Entscheidungen:
+  Einsatztyp: Lernmaterial Informatik (Folgeseite zu «Einführung Netzwerke Internet»)
+  Zielgruppe: Schüler:innen, Selbststudium (Projektstandard)
+  Gerät: gemischt (Desktop, iPad, Handy)
+  Sprache: Deutsch, Schweizer Rechtschreibung
+  Interaktivität: voll
+    - MAC-Zerleger: beliebige MAC eingeben, Bytes, Herstellerteil (OUI), Bit «Gruppe» und Bit «lokal» werden erklärt
+    - Hex-Leiste: jede Hex-Ziffer als 4 Bit
+    - Schritt-Simulation «Wann braucht man was?» mit zwei Szenarien (Drucker im eigenen Netz / Webserver im Internet), Umschlag-Ansicht Ethernet-Rahmen + IP-Paket, Spurentabelle, ARP-Tabelle
+    - Entscheider «Direkt oder über den Router?» (IP, Subnetzmaske, Ziel-IP)
+    - Zuordnungsübung «MAC, IP oder beide?» mit sofortiger Begründung
+    - Quiz mit sofortiger Rückmeldung und Begründung
+  Praktische Übungen: 4 Übungen mit Umschalter Windows/iPad (getmac, ipconfig /all, arp -a; iPad über Einstellungen), Eingaben werden direkt mit dem MAC-Zerleger geprüft, Beispielausgaben
+  Begriffe: antippbar (Popover mit Erklärung und Alltagsvergleich), Glossar mit Suche
+  Datenhaltung: pro Browser (Gerätewahl, Quiz- und Übungsstand)
+  Export: keiner
+  Beispieladressen: MAC aus dem Dokumentationsbereich 00-00-5E-00-53-xx (RFC 7042), IP aus Dokumentationsbereichen
+  Design: nur Variante «Klar» (Projektstandard, hell, freundlich, rund), CSS-Grundlage aus der Einführungsseite übernommen
+-->
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAC- und IP-Adressen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,400;0,600;1,400&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* VOICE everyday: Lernmaterial für Schüler:innen, klar und neugierig
+   IDEA zwei Adressen auf einem Paket: aussen die MAC für den nächsten Abschnitt, innen die IP für das Endziel
+   PICTURE Netzkarte vom Laptop über Switch und Router bis zum Webserver, darunter der «Umschlag» mit beiden Adressschichten
+   COLOUR Nord: Frost (nord8) für MAC/Ethernet, Aurora grün (nord14) für IP, nord13 für «neu geschrieben»
+   TYPE Open Sans 700/600/400 + Google Sans Code für Adressen und Bits
+   LAYOUT Titel, Inhaltsleiste, Kapitel in Bändern; Simulation volle Breite mit Erklärtext daneben */
+:root{
+--nord0:#2E3440;--nord1:#3B4252;--nord2:#434C5E;--nord3:#4C566A;--nord4:#D8DEE9;--nord5:#E5E9F0;--nord6:#ECEFF4;
+--nord7:#8FBCBB;--nord8:#88C0D0;--nord9:#81A1C1;--nord10:#5E81AC;--nord11:#BF616A;--nord12:#D08770;--nord13:#EBCB8B;--nord14:#A3BE8C;--nord15:#B48EAD;
+color-scheme:light dark;
+--figink:var(--text);
+--font:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"Google Sans Code",ui-monospace,"Cascadia Code",Consolas,"SF Mono",monospace;
+--r:18px;
+--bg:var(--nord6);
+--surface:var(--nord5);
+--surface2:var(--nord4);
+--text:var(--nord0);
+--muted:var(--nord3);
+--accent:var(--nord10);
+--line:var(--nord9);
+--figbg:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--line:var(--nord9);--figbg:var(--nord1);}}
+:root[data-theme=dark]{color-scheme:dark;--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--line:var(--nord9);--figbg:var(--nord1);}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--font);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:underline}
+code,kbd,samp,pre{font-family:var(--mono)}
+code{font-size:.9em;background:var(--surface);padding:.05em .35em;border-radius:4px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 1em;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.band.alt{background:var(--surface)}
+header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;padding:24px max(5vw,16px) 16px}
+.lead{color:var(--muted);font-size:18px;margin:0}
+nav.toc{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--surface2);background:var(--bg)}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+nav.toc a{flex:none;text-decoration:none;color:var(--text);padding:6px 12px;border-radius:999px;background:var(--surface);font-size:15px}
+nav.toc a:hover{background:var(--surface2)}
+/* Simulation */
+.sim{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:380px;background:var(--figbg);border-radius:var(--r);border:1px solid var(--surface2);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:600 13px var(--font);fill:var(--figink)}
+.panel{background:var(--surface);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:12px}
+.stepno{font:600 14px var(--mono);color:var(--muted)}
+.panel h3{margin:0}
+.panel p{margin:0}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.btn{border:1px solid var(--surface2);background:var(--bg);min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--nord10);border-color:var(--nord10);color:var(--nord6)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,a:focus-visible,input:focus-visible,.opt:focus-visible,.layer:focus-visible{outline:3px solid var(--nord13);outline-offset:2px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer;font:600 12px var(--mono);padding:0}
+.dots button[aria-current=true]{background:var(--nord8);border-color:var(--nord8);color:var(--nord0)}
+.tag{display:inline-block;font:600 13px var(--mono);background:var(--figbg);border:1px solid var(--surface2);border-radius:6px;padding:2px 8px}
+/* Karten */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:18px}
+.band.alt .card{background:var(--bg)}
+.card h3{display:flex;gap:10px;align-items:center}
+.ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--nord0)}
+.ic svg{width:20px;height:20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border-radius:var(--r);padding:16px 18px;border-left:6px solid var(--nord15);background:color-mix(in srgb,var(--nord15) 14%,var(--bg))}
+.box.info{border-color:var(--nord8);background:color-mix(in srgb,var(--nord8) 14%,var(--bg))}
+.box b:first-child{display:block;margin-bottom:4px}
+/* Tabellen */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--surface2);vertical-align:top}
+th{font-weight:600}
+td.m{font-family:var(--mono);white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--surface2)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7.5em}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;font-weight:600}}
+/* IP-Rechner */
+.field{display:flex;flex-direction:column;gap:6px;max-width:360px}
+.field label{font-weight:600}
+.field input{font:16px var(--mono);padding:10px 12px;border:1px solid var(--nord3);border-radius:8px;background:var(--bg)}
+.bits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.oct{background:var(--figbg);border:1px solid var(--surface2);border-radius:10px;padding:10px;text-align:center}
+.oct .d{font:600 22px var(--mono)}
+.oct .b{font:13px var(--mono);color:var(--muted);letter-spacing:.04em;overflow-wrap:anywhere}
+@media(max-width:480px){.bits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.msg{font-weight:600}
+/* Pakete */
+.pk{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;padding:10px;background:var(--figbg);border:1px dashed var(--nord9);border-radius:var(--r)}
+.pkt{font:14px var(--mono);border-radius:8px;padding:6px 8px;background:var(--nord8);color:var(--nord0);display:flex;flex-direction:column;align-items:flex-start}
+.pkt small{font-size:12px;font-weight:600}
+.pkt.late{background:var(--nord13)}
+@media (prefers-reduced-motion:no-preference){.pkt{animation:pop .35s ease both}}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+/* Schichten */
+.layers{display:flex;flex-direction:column;gap:8px}
+.layer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:12px 16px;border-radius:var(--r);border:0;text-align:left;cursor:pointer;color:var(--nord0);min-height:56px}
+.layer .n{font:600 14px var(--mono);grid-row:span 2}
+.layer b{font-size:17px}
+.layer span{font-size:14px}
+.layer[aria-pressed=true]{outline:3px solid var(--text);outline-offset:2px}
+.enc{display:flex;flex-direction:column;gap:0;font:14px var(--mono)}
+.enc div{padding:8px 10px 8px 12px;border-radius:8px;color:var(--nord0)}
+.enc div div{margin-top:6px}
+/* Code */
+.code{position:relative;background:var(--nord0);color:var(--nord6);border-radius:var(--r);margin:0 0 1em}
+.code code{background:none;padding:0;border-radius:0;font-size:1em;color:var(--nord6)}
+.code pre{margin:0;padding:16px;font-size:.9em;line-height:1.5;overflow-x:auto}
+.code .cp{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 12px;border-radius:6px;border:1px solid var(--nord3);background:var(--nord1);color:var(--nord6);cursor:pointer;font-size:13px}
+.k{color:var(--nord9)}.s{color:var(--nord14)}.nu{color:var(--nord15)}.c{color:var(--nord4);font-style:italic}.f{color:var(--nord8)}
+/* Quiz */
+.q{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.q h3{font-size:18px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--surface2);background:var(--surface);cursor:pointer}
+.opt.ok{background:color-mix(in srgb,var(--nord14) 35%,var(--bg));border-color:var(--nord14)}
+.opt.no{background:color-mix(in srgb,var(--nord11) 25%,var(--bg));border-color:var(--nord11)}
+.fb{margin-top:10px;font-size:16px}
+.score{font:600 20px var(--mono)}
+details{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:12px 0 0}
+dt{font-weight:600}dd{margin:0}
+@media(max-width:520px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+/* Diagramme */
+.dia{background:var(--figbg);border:1px solid var(--surface2);border-radius:var(--r);padding:8px;margin:18px 0}
+.dia svg{display:block;width:100%;height:auto;min-width:560px}
+.dia.narrow svg{min-width:0}
+.dia text{fill:var(--figink);font:14px var(--font)}
+.dia text.sm{font-size:12px;opacity:.85}
+.dia text.b{font-weight:700}
+.dia text.mono{font-family:var(--mono)}
+.cap{font-size:15px;color:var(--muted);margin:-8px 0 18px}
+.dnsrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
+.chip{font:600 15px var(--mono);padding:8px 12px;border-radius:10px;background:var(--figbg);border:1px solid var(--surface2)}
+.arrow{font-size:22px;color:var(--muted)}
+.book{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--nord15);color:var(--nord0);font-weight:600}
+.seq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:640px){.seq{grid-template-columns:minmax(0,1fr)}}
+.seq h3{margin:4px 4px 0}
+.pk2{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+@media(max-width:760px){.pk2{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:900px){nav.toc{flex-wrap:wrap}}
+.natg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:4px}
+@media(max-width:900px){.natg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.natg .panel{grid-column:1/-1}}
+@media(max-width:600px){.natg{grid-template-columns:minmax(0,1fr)}}
+.natg .card h3{font-size:17px}
+.env{display:grid;gap:8px;font:14px var(--mono)}
+.env div{display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--surface2)}
+.env span{font:600 13px var(--font);color:var(--muted)}
+.env .chg{background:var(--nord13);color:var(--nord0);border-color:var(--nord13)}
+.env .chg span{color:var(--nord0)}
+#nattab td{font:13px var(--mono);white-space:nowrap;padding:8px 6px}
+#nattab tr.on td{background:color-mix(in srgb,var(--nord13) 60%,var(--bg));color:var(--text)}
+.gt{all:unset;cursor:help;text-decoration:underline dotted 2px;text-decoration-color:var(--accent);text-underline-offset:3px}
+.gt:hover{background:color-mix(in srgb,var(--nord8) 25%,transparent);border-radius:3px}
+.gt:focus-visible{outline:3px solid var(--nord13);outline-offset:1px;border-radius:3px}
+.tip{position:fixed;z-index:50;background:var(--bg);color:var(--text);border:1px solid var(--surface2);border-left:6px solid var(--nord8);border-radius:12px;padding:12px 40px 12px 14px;box-shadow:0 8px 24px rgba(46,52,64,.25);font-size:15px;line-height:1.5}
+.tip b{display:block;font-size:17px;margin-bottom:4px}
+.tip p{margin:0 0 6px}
+.tv span{font-weight:600}
+.tx{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:6px;background:var(--surface);cursor:pointer}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.gcard{background:var(--surface);border-radius:var(--r);padding:14px 16px;border-top:4px solid var(--nord9)}
+.gcard h3{font-size:18px;margin-bottom:6px}
+.gcard p{font-size:15px;margin:0 0 6px}
+.gcard .tv{color:var(--muted)}
+.mesh line.hit{stroke:#000;stroke-opacity:0;stroke-width:24;cursor:pointer;pointer-events:stroke}
+/* Übungen */
+.devsw{display:inline-flex;gap:4px;background:var(--surface2);padding:4px;border-radius:999px;margin:4px 0 18px}
+.devsw button{border:0;background:none;min-height:44px;padding:8px 18px;border-radius:999px;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+.devsw button[aria-pressed=true]{background:var(--nord10);color:var(--nord6)}
+.devsw svg{width:20px;height:20px}
+.ex{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:20px;margin-bottom:18px}
+.ex>h3{display:flex;gap:12px;align-items:center;font-size:22px}
+.exn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--mono);background:var(--nord8);color:var(--nord0)}
+.exg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media(max-width:820px){.exg{grid-template-columns:minmax(0,1fr)}}
+.ex ol{margin:0 0 12px;padding-left:1.3em}
+.ex li{margin-bottom:6px}
+.term{background:var(--nord0);color:var(--nord6);border-radius:10px;overflow:hidden;border:1px solid var(--nord2)}
+.term .bar{background:var(--nord1);padding:6px 12px;font:13px var(--font);color:var(--nord4);display:flex;justify-content:space-between;gap:8px}
+.term pre{margin:0;padding:12px 14px;font:13px/1.5 var(--mono);overflow-x:auto}
+.term .hl{background:var(--nord13);color:var(--nord0);border-radius:3px;padding:0 2px}
+.term .pr{color:var(--nord8)}
+.ipad{background:var(--nord5);color:var(--nord0);border:10px solid var(--nord1);border-radius:26px;padding:12px 14px;font:15px var(--font)}
+.ipad .nav{display:flex;justify-content:space-between;color:var(--nord10);font-weight:600;margin-bottom:10px}
+.ipad .nav b{color:var(--nord0)}
+.ipad .grp{font-size:12px;color:var(--nord3);margin:10px 4px 4px}
+.ipad .rows{background:var(--nord6);border-radius:10px}
+.ipad .row{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--nord4)}
+.ipad .row:last-child{border-bottom:0}
+.ipad .row span:last-child{color:var(--nord3);font-family:var(--mono);font-size:14px;text-align:right}
+.ipad .row.hl{background:color-mix(in srgb,var(--nord13) 55%,var(--nord6))}
+.ipad .row.hl span:last-child{color:var(--nord0);font-weight:600}
+.legend{font-size:14px;color:var(--muted);margin:8px 0 0}
+.note{font-size:15px;background:var(--surface);border-radius:10px;padding:10px 14px;margin-top:10px}
+.inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:10px 0}
+.inrow .field input{width:100%}
+.bars{display:grid;gap:8px;margin-top:8px}
+.barrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:15px}
+.bart{height:22px;border-radius:6px;background:var(--surface2);overflow:hidden}
+.bart i{display:block;height:100%;background:var(--nord9)}
+.barrow b{font:600 14px var(--mono);text-align:right;white-space:nowrap}
+.ex details{margin-top:12px}
+.ex details p:last-child{margin-bottom:0}
+footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
+/* ---------- MAC-Seite ---------- */
+.mac-c{--c:var(--nord8)}.ip-c{--c:var(--nord14)}
+.pill{display:inline-block;font:600 13px var(--mono);border-radius:999px;padding:2px 10px;color:var(--nord0);background:var(--c,var(--nord8))}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:8px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.adr{border-radius:var(--r);padding:18px;background:color-mix(in srgb,var(--c) 22%,var(--bg));border:2px solid var(--c)}
+.adr .big{font:600 clamp(20px,3vw,26px) var(--mono);letter-spacing:.02em;overflow-wrap:anywhere;margin:6px 0 10px}
+.adr ul{margin:0;padding-left:1.2em}
+.adr li{margin-bottom:4px}
+.merk{font-size:clamp(19px,2.4vw,23px);font-weight:600;line-height:1.4;padding:18px 20px;border-radius:var(--r);background:color-mix(in srgb,var(--nord15) 18%,var(--bg));border-left:8px solid var(--nord15);margin:22px 0 0}
+.merk .mac{background:color-mix(in srgb,var(--nord8) 45%,transparent);border-radius:6px;padding:0 6px}
+.merk .ip{background:color-mix(in srgb,var(--nord14) 50%,transparent);border-radius:6px;padding:0 6px}
+/* MAC-Zerleger */
+.macin{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.macin .field{flex:1 1 260px;max-width:420px}
+.ex-b{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.ex-b .btn{min-height:40px;padding:6px 14px;font-size:15px}
+.bytes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:18px 0 6px}
+@media(max-width:560px){.bytes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.byte{border-radius:12px;padding:10px 6px;text-align:center;color:var(--nord0);border:2px solid transparent;cursor:pointer;font:inherit}
+.byte.oui{background:color-mix(in srgb,var(--nord8) 55%,var(--nord6))}
+.byte.nic{background:color-mix(in srgb,var(--nord14) 55%,var(--nord6))}
+.byte[aria-pressed=true]{border-color:var(--nord0)}
+.byte .h{display:block;font:600 24px var(--mono)}
+.byte .n{display:block;font:12px var(--mono);opacity:.8}
+.braces{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px;font-weight:600;text-align:center}
+@media(max-width:560px){.braces{grid-template-columns:1fr}}
+.braces div{border-top:3px solid;padding-top:4px}
+.braces .o{border-color:var(--nord8)}.braces .d{border-color:var(--nord14)}
+.bitrow{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}
+.bit{width:40px;height:48px;border-radius:8px;display:grid;place-items:center;font:600 20px var(--mono);background:var(--surface);border:1px solid var(--surface2)}
+.bit.lo{background:var(--nord15);color:var(--nord0);border-color:var(--nord15)}
+.bit.ig{background:var(--nord12);color:var(--nord0);border-color:var(--nord12)}
+.bit small{display:block;font-size:10px;line-height:1;margin-top:-10px;font-family:var(--font);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.fact{background:var(--bg);border:1px solid var(--surface2);border-radius:12px;padding:12px 14px;font-size:15px}
+.fact b{display:block;font-size:16px}
+.fact .k{font:600 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.hexs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:12px 0}
+@media(max-width:560px){.hexs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hx{background:var(--figbg);border:1px solid var(--surface2);border-radius:10px;text-align:center;padding:6px 2px}
+.hx b{display:block;font:600 20px var(--mono)}
+.hx span{font:13px var(--mono);color:var(--muted)}
+.hx.on{background:var(--nord13);border-color:var(--nord13);color:var(--nord0)}
+.hx.on span{color:var(--nord0)}
+/* Simulation */
+.scen{display:inline-flex;gap:4px;background:var(--surface2);padding:4px;border-radius:999px;margin:0 0 14px;flex-wrap:wrap}
+.scen button{border:0;background:none;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600}
+.scen button[aria-pressed=true]{background:var(--nord10);color:var(--nord6)}
+.net{background:var(--figbg);border:1px solid var(--surface2);border-radius:var(--r);overflow:hidden}
+.net svg{display:block;width:100%;height:auto}
+.net text{fill:var(--figink);font:600 19px var(--font)}
+.net text.sm{font:16px var(--mono);opacity:.85}
+.net text.zone{font:600 17px var(--font);opacity:.7}
+.net .nd rect.bg{fill:var(--bg);stroke:var(--surface2);stroke-width:2}
+.net .nd.act rect.bg{stroke:var(--nord13);stroke-width:5}
+.net .nd.dim{opacity:.35}
+.net line.ln{stroke:var(--nord9);stroke-width:4}
+.net line.ln.on{stroke:var(--nord13);stroke-width:7}
+.simg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+@media(max-width:900px){.simg{grid-template-columns:minmax(0,1fr)}}
+.frame{border-radius:14px;padding:10px;background:color-mix(in srgb,var(--nord8) 30%,var(--bg));border:2px solid var(--nord8);font-size:14px}
+.frame>.t,.inner>.t{font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.frame>.t small,.inner>.t small{font-weight:600;color:var(--muted)}
+.flds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+@media(max-width:420px){.flds{grid-template-columns:minmax(0,1fr)}}
+.fl{background:var(--bg);border-radius:8px;padding:6px 10px;border:1px solid var(--surface2)}
+.fl span{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.fl code{background:none;padding:0;font-size:15px;font-weight:600}
+.fl.chg{background:var(--nord13);border-color:var(--nord13);color:var(--nord0)}
+.fl.chg span{color:var(--nord0)}
+.fl.chg span::after{content:" · neu"}
+.inner{margin-top:10px;border-radius:12px;padding:10px;background:color-mix(in srgb,var(--nord14) 32%,var(--bg));border:2px solid var(--nord14)}
+.inner.arp{background:color-mix(in srgb,var(--nord15) 30%,var(--bg));border-color:var(--nord15)}
+.inner .msgx{font:600 15px var(--mono);background:var(--bg);border-radius:8px;padding:8px 10px}
+.data{margin-top:8px;font-size:13px;background:var(--bg);border:1px dashed var(--nord3);border-radius:8px;padding:6px 10px;color:var(--muted)}
+.log td,.log th{font-size:14px;padding:7px 8px}
+.log td{font-family:var(--mono);white-space:nowrap}
+.log td:first-child{font-family:var(--font);white-space:normal}
+.log td.chg{background:color-mix(in srgb,var(--nord13) 55%,var(--bg))}
+.log tr.cur td:first-child{font-weight:700}
+.arpt{font:14px var(--mono)}
+.arpt td{padding:6px 8px}
+.arpt tr.new td{background:color-mix(in srgb,var(--nord13) 55%,var(--bg))}
+.small{font-size:15px;color:var(--muted)}
+/* Entscheider */
+.dec .inrow select{font:16px var(--mono);padding:10px 12px;border:1px solid var(--nord3);border-radius:8px;background:var(--bg);width:100%}
+.netc{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px 6px;font:15px var(--mono);align-items:center;margin:12px 0}
+.netc .lb{font:600 14px var(--font);padding-right:8px}
+.netc .o{text-align:center;padding:6px 2px;border-radius:6px;background:var(--surface)}
+.netc .o.n{background:color-mix(in srgb,var(--nord9) 45%,var(--bg))}
+.netc .o.bad{background:color-mix(in srgb,var(--nord11) 40%,var(--bg))}
+.verdict{border-radius:var(--r);padding:14px 16px;font-weight:600;border-left:6px solid var(--nord14);background:color-mix(in srgb,var(--nord14) 20%,var(--bg))}
+.verdict.r{border-color:var(--nord12);background:color-mix(in srgb,var(--nord12) 18%,var(--bg))}
+.verdict.e{border-color:var(--nord11);background:color-mix(in srgb,var(--nord11) 15%,var(--bg))}
+/* Zuordnung */
+.sorts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.sort{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.sort p{margin:0;font-weight:600}
+.sort .ch{display:flex;gap:6px;flex-wrap:wrap}
+.sort .ch button{flex:1 1 70px;min-height:44px;border-radius:10px;border:1px solid var(--surface2);background:var(--surface);cursor:pointer;font-weight:600}
+.sort .ch button.ok{background:color-mix(in srgb,var(--nord14) 45%,var(--bg));border-color:var(--nord14)}
+.sort .ch button.no{background:color-mix(in srgb,var(--nord11) 30%,var(--bg));border-color:var(--nord11)}
+.sort .why{font-size:15px;margin:0}
+.ckres{font-size:15px;margin-top:8px}
+@media(max-width:640px){.net{overflow-x:auto}.net svg{min-width:620px}.scen{border-radius:22px}}
+@media(max-width:600px){.stack td:first-child{padding-left:0;font-size:16px}}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <p style="margin:0 0 8px"><a href="index.html">← Übersicht</a></p>
+  <h1>MAC- und IP-Adressen</h1>
+  <p class="lead">Wie eine MAC-Adresse aufgebaut ist, worin sie sich von einer IP-Adresse unterscheidet und wann welche gebraucht wird.</p>
+</div></header>
+<nav class="toc" aria-label="Inhalt">
+  <a href="#zwei">Zwei Adressen</a><a href="#aufbau">Aufbau MAC</a><a href="#ipvergleich">MAC und IP im Vergleich</a><a href="#wann">Wann braucht man was?</a><a href="#direkt">Direkt oder Router?</a><a href="#zuordnen">Zuordnen</a><a href="#uebungen">Übungen</a><a href="#quiz">Quiz</a><a href="#glossar">Glossar</a>
+</nav>
+
+<section class="band" id="zwei"><div class="wrap">
+  <h2>Jedes Gerät hat zwei Adressen</h2>
+  <p>Wenn dein Laptop im WLAN ist, hat er gleichzeitig zwei Adressen. Die beiden haben ganz verschiedene Aufgaben. Vorwissen zu IP-Adressen findest du in der <a href="einfuehrung.html">Einführung Netzwerke und Internet</a>.</p>
+  <div class="hero">
+    <div class="adr mac-c">
+      <span class="pill">MAC-Adresse</span>
+      <div class="big">00-00-5E-00-53-20</div>
+      <ul>
+        <li>fest in die Netzwerkkarte eingebaut</li>
+        <li>48 Bit, geschrieben als 12 Hex-Ziffern</li>
+        <li>gilt nur im <strong>lokalen Netz</strong></li>
+        <li>wird vom Switch gelesen</li>
+      </ul>
+      <p style="margin:10px 0 0"><strong>Alltag:</strong> wie die Fahrgestellnummer eines Autos. Sie sagt, <em>wer</em> du bist, aber nicht, <em>wo</em> du bist.</p>
+    </div>
+    <div class="adr ip-c">
+      <span class="pill">IP-Adresse</span>
+      <div class="big">192.168.1.20</div>
+      <ul>
+        <li>bekommt das Gerät vom Netz, in dem es gerade ist</li>
+        <li>IPv4: 32 Bit, vier Zahlen von 0 bis 255</li>
+        <li>gilt <strong>über Netzgrenzen hinweg</strong></li>
+        <li>wird vom Router gelesen</li>
+      </ul>
+      <p style="margin:10px 0 0"><strong>Alltag:</strong> wie die Postadresse, an der das Auto gerade steht. Fährst du in ein anderes Netz, bekommst du eine neue.</p>
+    </div>
+  </div>
+  <p class="merk">Die <span class="ip">IP-Adresse</span> sagt, wohin ein Paket am Ende soll. Die <span class="mac">MAC-Adresse</span> sagt, wer es als Nächstes bekommt.</p>
+</div></section>
+
+<section class="band alt" id="aufbau"><div class="wrap">
+  <h2>So ist eine MAC-Adresse aufgebaut</h2>
+  <div class="two">
+    <div>
+      <p>Eine MAC-Adresse besteht aus <strong>48 Bit</strong>, also 6 Byte. Weil 48 Nullen und Einsen unlesbar wären, schreibt man jedes Byte als zwei Hexadezimal-Ziffern. Windows trennt die Bytes mit Bindestrichen (<code>00-00-5E-00-53-20</code>), Apple mit Doppelpunkten (<code>00:00:5E:00:53:20</code>). Es ist dieselbe Adresse.</p>
+      <p>Die ersten drei Bytes nennt man <strong>OUI</strong>: Diese Nummer kauft ein Hersteller bei der Organisation IEEE. Die letzten drei Bytes vergibt der Hersteller selbst, für jede Netzwerkkarte eine andere. So entsteht eine weltweit eindeutige Adresse, ohne dass jemand eine riesige Liste führen muss.</p>
+    </div>
+    <div>
+      <h3>Hexadezimal in 30 Sekunden</h3>
+      <p class="small" style="margin:0">Eine Hex-Ziffer steht für genau 4 Bit. Tippe unten im Zerleger auf ein Byte, dann leuchten seine zwei Ziffern hier auf.</p>
+      <div class="hexs" id="hexs"></div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:20px">MAC-Zerleger</h3>
+  <div class="macin">
+    <div class="field"><label for="macq">MAC-Adresse eingeben</label><input id="macq" autocomplete="off" spellcheck="false" value="00-00-5E-00-53-20" aria-describedby="macerr"></div>
+  </div>
+  <div class="ex-b" aria-label="Beispiele">
+    <button class="btn" type="button" data-m="00-00-5E-00-53-20">Netzwerkkarte</button>
+    <button class="btn" type="button" data-m="7A-3F-91-0C-5B-E2">Private WLAN-Adresse</button>
+    <button class="btn" type="button" data-m="FF-FF-FF-FF-FF-FF">An alle</button>
+    <button class="btn" type="button" data-m="01-00-5E-00-00-FB">Gruppe</button>
+    <button class="btn" type="button" id="macrnd">Zufällige</button>
+  </div>
+  <p class="msg" id="macerr" aria-live="polite"></p>
+  <div id="macout">
+    <div class="bytes" id="bytes"></div>
+    <div class="braces"><div class="o">Hersteller-Kennung (OUI)</div><div class="d">Gerätenummer des Herstellers</div></div>
+    <h3 style="margin-top:20px">Zwei besondere Bits im ersten Byte</h3>
+    <p class="small" style="margin:0">Das erste Byte <code id="b0h"></code> in Bit geschrieben. Gezählt wird von rechts: Bit 0 ist ganz rechts.</p>
+    <div class="bitrow" id="bitrow"></div>
+    <div class="facts" id="facts"></div>
+  </div>
+  <div class="box info" style="margin-top:18px"><b>Abkürzung für das zweite Zeichen</b>Ist die zweite Hex-Ziffer <code>2</code>, <code>6</code>, <code>A</code> oder <code>E</code>, ist die Adresse lokal verwaltet, also meistens zufällig erzeugt. Handys, Tablets und Laptops machen das heute oft absichtlich: Mit einer <strong>privaten WLAN-Adresse</strong> können Läden oder Bahnhöfe dich nicht anhand deiner MAC-Adresse wiedererkennen.</div>
+</div></section>
+
+<section class="band" id="ipvergleich"><div class="wrap">
+  <h2>MAC und IP im Vergleich</h2>
+  <p>Der wichtigste Unterschied steckt im Aufbau. Eine IP-Adresse ist wie eine Postadresse <strong>hierarchisch</strong>: Der vordere Teil nennt das Netz, der hintere das Gerät in diesem Netz. Ein Router muss deshalb nur wissen, in welche Richtung ein Netz liegt, nicht wo jedes einzelne Gerät steht. Eine MAC-Adresse ist <strong>flach</strong>: Sie verrät nur den Hersteller, aber nichts über den Ort. Damit liesse sich das Internet nicht steuern, denn kein Router kann sich Milliarden einzelne Geräte merken.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th></th><th>MAC-Adresse</th><th>IP-Adresse (IPv4)</th></tr></thead>
+    <tbody>
+      <tr><td data-l=""><strong>Länge</strong></td><td data-l="MAC">48 Bit (6 Byte)</td><td data-l="IP">32 Bit (4 Byte), bei IPv6 128 Bit</td></tr>
+      <tr><td data-l=""><strong>Schreibweise</strong></td><td data-l="MAC">hexadezimal: <code>00-00-5E-00-53-20</code></td><td data-l="IP">dezimal: <code>192.168.1.20</code></td></tr>
+      <tr><td data-l=""><strong>Aufbau</strong></td><td data-l="MAC">Hersteller + Gerätenummer (flach)</td><td data-l="IP">Netzteil + Geräteteil (hierarchisch)</td></tr>
+      <tr><td data-l=""><strong>Wer vergibt sie?</strong></td><td data-l="MAC">der Hersteller (oder das Gerät zufällig)</td><td data-l="IP">das Netz: Router per DHCP, Provider, Admin</td></tr>
+      <tr><td data-l=""><strong>Ändert sich, wenn …</strong></td><td data-l="MAC">kaum je; ausser bei privater WLAN-Adresse</td><td data-l="IP">du in ein anderes Netz wechselst</td></tr>
+      <tr><td data-l=""><strong>Reichweite</strong></td><td data-l="MAC">nur im lokalen Netz, bis zum nächsten Router</td><td data-l="IP">vom Absender bis zum Ziel, weltweit</td></tr>
+      <tr><td data-l=""><strong>Wer liest sie?</strong></td><td data-l="MAC">Switch, Netzwerkkarte</td><td data-l="IP">Router</td></tr>
+      <tr><td data-l=""><strong>Schicht</strong></td><td data-l="MAC">Netzzugang (Ethernet, WLAN)</td><td data-l="IP">Internet</td></tr>
+      <tr><td data-l=""><strong>Alltag</strong></td><td data-l="MAC">Fahrgestellnummer, Name an der Wohnungstür</td><td data-l="IP">Postadresse mit Postleitzahl</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band alt" id="wann"><div class="wrap">
+  <h2>Wann braucht man was?</h2>
+  <p>Jedes Paket trägt beide Adressen, aber in zwei Umschlägen: Aussen steht der <strong>Ethernet-Rahmen</strong> mit den MAC-Adressen, innen das <strong>IP-Paket</strong> mit den IP-Adressen. Verfolge Schritt für Schritt, welche Adresse sich wo ändert.</p>
+  <div class="scen" role="group" aria-label="Szenario wählen">
+    <button type="button" data-s="lan">Drucken im eigenen Netz</button>
+    <button type="button" data-s="wan">Webseite im Internet</button>
+  </div>
+  <div class="net" id="net"></div>
+  <div class="simg">
+    <div class="panel" aria-live="polite">
+      <div class="stepno" id="sno"></div>
+      <h3 id="sti"></h3>
+      <p id="stx"></p>
+      <div id="frame"></div>
+      <div class="ctl">
+        <button class="btn" type="button" id="sprev">← Zurück</button>
+        <button class="btn pri" type="button" id="snext">Weiter →</button>
+        <button class="btn" type="button" id="sreset">Von vorn</button>
+      </div>
+    </div>
+    <div>
+      <h3>ARP-Tabelle des Laptops</h3>
+      <p class="small">Hier merkt sich der Laptop, welche MAC-Adresse zu welcher IP-Adresse in seinem Netz gehört.</p>
+      <table class="arpt"><thead><tr><th>IP-Adresse</th><th>MAC-Adresse</th></tr></thead><tbody id="arpt"></tbody></table>
+    </div>
+  </div>
+  <h3 style="margin-top:22px">Spurensuche</h3>
+  <p class="small">Jeder Abschnitt, den das Datenpaket zurücklegt. Gelb: anders als im Abschnitt davor.</p>
+  <div class="scroll"><table class="log"><thead><tr><th>Abschnitt</th><th>Ziel-MAC</th><th>Absender-MAC</th><th>Absender-IP</th><th>Ziel-IP</th></tr></thead><tbody id="log"></tbody></table></div>
+  <p class="merk">Die Ziel-IP bleibt auf dem ganzen Weg gleich. Die MAC-Adressen werden bei jedem Router neu geschrieben, denn sie gelten immer nur für einen Abschnitt.</p>
+</div></section>
+
+<section class="band" id="direkt"><div class="wrap dec">
+  <h2>Direkt oder über den Router?</h2>
+  <p>Bevor ein Gerät etwas verschickt, entscheidet es mit der Subnetzmaske: Liegt das Ziel in meinem Netz? Dann holt es per ARP die MAC-Adresse des Ziels und schickt direkt. Sonst holt es die MAC-Adresse des Routers (Standardgateway) und gibt ihm das Paket.</p>
+  <div class="inrow">
+    <div class="field"><label for="d-ip">Meine IP-Adresse</label><input id="d-ip" value="192.168.1.20" autocomplete="off" inputmode="decimal"></div>
+    <div class="field"><label for="d-mask">Subnetzmaske</label><select id="d-mask"><option>255.255.255.0</option><option>255.255.0.0</option><option>255.0.0.0</option></select></div>
+    <div class="field"><label for="d-to">Ziel-IP-Adresse</label><input id="d-to" value="192.168.1.30" autocomplete="off" inputmode="decimal"></div>
+  </div>
+  <div class="ex-b"><button class="btn" type="button" data-t="192.168.1.30">Drucker</button><button class="btn" type="button" data-t="192.168.1.1">Router</button><button class="btn" type="button" data-t="203.0.113.10">Webserver</button><button class="btn" type="button" data-t="192.168.2.5">Nachbarnetz</button></div>
+  <div class="netc" id="netc"></div>
+  <div class="verdict" id="verd" aria-live="polite"></div>
+</div></section>
+
+<section class="band alt" id="zuordnen"><div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px">
+    <h2>Zuordnen: MAC, IP oder beide?</h2>
+    <div><span class="score" id="sscore"></span> <button class="btn" id="sreset2" type="button">Neu starten</button></div>
+  </div>
+  <p>Welche Adresse ist in dieser Situation entscheidend?</p>
+  <div class="sorts" id="sorts"></div>
+</div></section>
+
+<section class="band" id="uebungen"><div class="wrap">
+  <h2>Praktische Übungen</h2>
+  <p>Jetzt untersuchst du dein eigenes Gerät. Wähle aus, womit du arbeitest. Deine Eingaben bleiben nur in deinem Browser.</p>
+  <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
+    <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
+    <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
+  </div>
+  <div id="exs"></div>
+</div></section>
+
+<section class="band alt" id="quiz"><div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px">
+    <h2>Teste dein Wissen</h2>
+    <div><span class="score" id="score"></span> <button class="btn" id="qreset" type="button">Neu starten</button></div>
+  </div>
+  <div id="qs"></div>
+</div></section>
+
+<section class="band" id="glossar"><div class="wrap">
+  <h2>Glossar</h2>
+  <p>Alle Fachbegriffe dieser Seite mit Erklärung und Alltagsvergleich. Im Text kannst du jeden gepunktet unterstrichenen Begriff antippen.</p>
+  <div class="field" style="margin-bottom:16px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. ARP" autocomplete="off"></div>
+  <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
+</div></section>
+<footer>Die MAC-Adressen 00-00-5E-00-53-xx und die IP-Adressen 198.51.100.x und 203.0.113.x sind für Beispiele reserviert. Die Adressen 192.168.x.x sind private Adressen, wie sie in fast jedem Heimnetz vorkommen.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ST={};try{ST=JSON.parse(localStorage.getItem('macip-v1'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('macip-v1',JSON.stringify(ST))}catch(e){}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- Begriffe ---------- */
+const G=[
+ {k:'ARP',m:'ARP(?:-Anfrage|-Antwort|-Tabelle)?',d:'Address Resolution Protocol. Ein Gerät fragt damit im lokalen Netz: «Wer hat diese IP-Adresse?» Das Gerät mit dieser IP antwortet mit seiner MAC-Adresse. Die Antworten merkt es sich in der ARP-Tabelle.',v:'Im Treppenhaus rufen: «Wer wohnt in Wohnung 30?» und an der richtigen Tür klingeln.'},
+ {k:'Bit und Byte',m:'Bits?|Bytes?',d:'Ein Bit ist die kleinste Informationseinheit: 0 oder 1. Acht Bit ergeben ein Byte.',v:'Ein Bit ist wie ein Lichtschalter: an oder aus.'},
+ {k:'Broadcast',m:'Broadcast(?:-Adresse)?',d:'Nachricht an alle Geräte im lokalen Netz. Die Broadcast-MAC-Adresse ist FF-FF-FF-FF-FF-FF, also lauter Einsen.',v:'Eine Durchsage über die Lautsprecher im ganzen Schulhaus.'},
+ {k:'DHCP',m:'DHCP',d:'Dynamic Host Configuration Protocol. Damit verteilt der Router automatisch IP-Adressen an Geräte, die sich verbinden. Er erkennt die Geräte an ihrer MAC-Adresse.',v:'Die Rezeption im Hotel, die dir beim Einchecken eine Zimmernummer gibt.'},
+ {k:'Ethernet-Rahmen',m:'Ethernet-Rahmens?|Rahmens?',d:'Der äussere Umschlag eines Pakets im lokalen Netz. Er enthält Ziel-MAC und Absender-MAC und gilt nur für einen Abschnitt bis zum nächsten Router. Auf Englisch heisst er Frame.',v:'Der Lieferschein, den ein Kurier für eine Etappe ausfüllt.'},
+ {k:'Ethernet',m:'Ethernet',d:'Verbreitete Technik für Netzwerke mit Kabel. WLAN funktioniert für die Adressierung gleich und benutzt ebenfalls MAC-Adressen.',v:'Die Strasse, auf der die Pakete im Haus fahren.'},
+ {k:'Gruppenadresse (Multicast)',m:'Gruppenadressen?|Multicast',d:'MAC-Adresse, die nicht ein einzelnes Gerät meint, sondern eine Gruppe. Erkennbar daran, dass im ersten Byte Bit 0 gesetzt ist (zweite Hex-Ziffer ungerade).',v:'Eine Klassen-Chatgruppe statt einer Nachricht an eine Person.'},
+ {k:'Hexadezimal',m:'Hexadezimal(?:-Ziffern?)?|Hex-Ziffern?',d:'Zahlensystem mit 16 Ziffern: 0 bis 9 und A bis F. Eine Hex-Ziffer steht für genau 4 Bit, zwei Hex-Ziffern für ein Byte. Darum schreibt man MAC-Adressen so.',v:'Wie Zählen mit 16 Fingern statt mit 10.'},
+ {k:'IEEE',m:'IEEE',d:'Internationaler Verband von Ingenieur:innen, der Netzwerk-Standards wie Ethernet und WLAN festlegt und die Hersteller-Kennungen (OUI) verkauft.',v:'Die Stelle, die Autokennzeichen-Kürzel an die Kantone vergibt.'},
+ {k:'IP-Adresse',m:'IP-Adressen?|IP',d:'Adresse eines Geräts im Netz nach dem Internet Protocol. IPv4 hat 32 Bit (vier Zahlen von 0 bis 255), IPv6 hat 128 Bit. Sie besteht aus Netzteil und Geräteteil und wird vom Netz vergeben.',v:'Die Postadresse, an der ein Gerät gerade wohnt.'},
+ {k:'IP-Paket',m:'IP-Pakete?s?',d:'Der innere Umschlag: Er enthält Absender-IP, Ziel-IP und die eigentlichen Daten. Er bleibt auf dem ganzen Weg erhalten, nur der äussere Ethernet-Rahmen wird ausgetauscht.',v:'Der Brief mit der Endadresse, der unterwegs in immer neue Postsäcke kommt.'},
+ {k:'Lokal verwaltet',m:'lokal verwaltet',d:'MAC-Adresse, die nicht vom Hersteller stammt, sondern vom Gerät selbst oder von einer Administratorin festgelegt wurde. Bit 1 im ersten Byte ist dann 1.',v:'Ein selbst gemachtes Namensschild statt des Firmenausweises.'},
+ {k:'Lokales Netz (LAN)',m:'lokalen Netze?s?|LAN',d:'Netz in einem Gebäude, etwa zu Hause oder im Schulhaus. Alle Geräte darin erreichen sich direkt über Switches, ohne Router.',v:'Das Treppenhaus eines Hauses: Hier erreichen sich alle Bewohner direkt.'},
+ {k:'MAC-Adresse',m:'MAC-Adressen?|MAC',d:'Hardware-Adresse einer Netzwerkkarte: 48 Bit, als 12 Hex-Ziffern geschrieben. Die ersten 3 Byte nennen den Hersteller (OUI), die letzten 3 das Gerät. Sie gilt nur im lokalen Netz. MAC steht für Media Access Control.',v:'Die Fahrgestellnummer eines Autos.'},
+ {k:'NAT',m:'NAT',d:'Network Address Translation. Der Heimrouter ersetzt die private Absender-IP durch seine externe IP-Adresse und merkt sich, welche Antwort zu welchem Gerät gehört.',v:'Der Hauswart, der alle Post unter der Hausadresse verschickt.'},
+ {k:'Netzwerkkarte',m:'Netzwerkkarten?',d:'Bauteil, das ein Gerät mit dem Netz verbindet, per Kabel oder WLAN. Jede Netzwerkkarte hat eine eigene MAC-Adresse; ein Laptop mit Kabel- und WLAN-Anschluss hat also zwei.',v:'Der Briefkasten eines Geräts.'},
+ {k:'OUI',m:'OUI',d:'Organizationally Unique Identifier: die ersten drei Byte einer MAC-Adresse. Sie zeigen, welcher Hersteller die Netzwerkkarte gebaut hat. Grosse Hersteller besitzen viele OUIs.',v:'Die ersten Ziffern einer Artikelnummer, die die Firma verraten.'},
+ {k:'Paket',m:'Pakete?n?',d:'Kleine Dateneinheit, in die grosse Daten zerlegt werden. Es trägt Adressen und eine Nummer.',v:'Ein einzelnes Puzzleteil, das per Post verschickt wird.'},
+ {k:'Private WLAN-Adresse',m:'[Pp]rivaten? WLAN-Adressen?',d:'Zufällige MAC-Adresse, die ein Gerät statt der eingebauten in einem WLAN benutzt. Sie ist lokal verwaltet: Die zweite Hex-Ziffer ist 2, 6, A oder E. So können fremde WLANs dich nicht wiedererkennen. Windows nennt das «Zufällige Hardwareadressen».',v:'Ein Pseudonym, das du in jedem Laden anders angibst.'},
+ {k:'Router',m:'Routers?|Router',d:'Gerät, das Netze verbindet. Es liest die Ziel-IP, wählt den nächsten Abschnitt und packt das Paket in einen neuen Ethernet-Rahmen mit neuen MAC-Adressen.',v:'Ein Postverteilzentrum, das jeden Brief in den richtigen Lastwagen umlädt.'},
+ {k:'Schicht',m:'Schichten|Schicht',d:'Teil des Schichtenmodells. MAC-Adressen gehören zur Netzzugangsschicht, IP-Adressen zur Internetschicht.',v:'Die Abteilungen einer Firma: Jede macht ihren Teil.'},
+ {k:'Standardgateway',m:'Standardgateways?',d:'Der Router, an den ein Gerät alles schickt, was nicht im eigenen Netz liegt. Im Heimnetz meist 192.168.1.1 oder ähnlich.',v:'Die Haustür, durch die alles nach draussen geht.'},
+ {k:'Subnetzmaske',m:'Subnetzmasken?|Teilnetzmaske',d:'Gibt an, welcher Teil der IP-Adresse das Netz bezeichnet. Bei 255.255.255.0 gehören die ersten drei Zahlen zum Netz, die letzte zum Gerät.',v:'Postleitzahl und Strasse gegenüber der Hausnummer.'},
+ {k:'Switch',m:'Switch(?:es)?',d:'Verteiler im lokalen Netz. Er liest nur die Ziel-MAC und leitet den Rahmen an den richtigen Anschluss. IP-Adressen interessieren ihn nicht.',v:'Der Briefverteiler im Eingang eines Hauses.'},
+ {k:'Webserver',m:'Webservers?',d:'Rechner, der Webseiten ausliefert, wenn ein Browser sie anfragt.',v:'Die Bibliothek, die dir das gewünschte Buch heraussucht.'},
+ {k:'WLAN',m:'WLAN',d:'Drahtloses lokales Netz über Funk. Auch hier werden Geräte über MAC-Adressen angesprochen.',v:'Ein LAN ohne Kabel.'}];
+const GRE=new RegExp('(^|[^\\wÄÖÜäöü@./:-])('+G.map((g,i)=>`(?<g${i}>${g.m})`).join('|')+')(?![\\wÄÖÜäöü-])');
+const SKIP='svg,code,pre,button,input,select,label,h1,h2,h3,summary,th,nav,.gt,.term,.ipad,.big,.pill,.merk,.frame,.log,.arpt,.netc,.verdict,.hexs,.bytes,.bitrow,.fact b,.devsw,.stepno,#gl,.tip,script,style,a,footer';
+function terms(root){
+ const seen=new Set(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),list=[];
+ while(walk.nextNode())list.push(walk.currentNode);
+ list.forEach(n=>{let node=n;
+  for(;;){const m=GRE.exec(node.nodeValue);if(!m)break;const gi=+Object.keys(m.groups).find(k=>m.groups[k]!==undefined).slice(1);
+   const st=m.index+m[1].length,ln=m[2].length;
+   if(seen.has(gi)){node=node.splitText(st+ln);continue}
+   seen.add(gi);const w=node.splitText(st),rest=w.splitText(ln);
+   const b=document.createElement('button');b.type='button';b.className='gt';b.dataset.g=gi;b.textContent=w.nodeValue;b.setAttribute('aria-haspopup','dialog');w.replaceWith(b);node=rest}});
+}
+const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.appendChild(tip);
+let tipFor=null;
+function openTip(b){
+ const g=G[+b.dataset.g];tipFor=b;
+ tip.innerHTML=`<b></b><p></p><p class="tv"><span>Vergleich:</span> </p><button type="button" class="tx" aria-label="Schliessen">✕</button>`;
+ tip.querySelector('b').textContent=g.k;tip.querySelector('p').textContent=g.d;tip.querySelector('.tv').append(g.v);
+ tip.hidden=false;const r=b.getBoundingClientRect(),W=Math.min(340,innerWidth-24);tip.style.width=W+'px';
+ let x=Math.min(Math.max(12,r.left),innerWidth-W-12),y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px';
+ const h=tip.offsetHeight;if(y+h>innerHeight-8&&r.top-h-8>0)tip.style.top=(r.top-h-8)+'px';
+ tip.querySelector('.tx').onclick=closeTip;
+}
+function closeTip(){tip.hidden=true;if(tipFor)tipFor.focus();tipFor=null}
+document.addEventListener('click',e=>{const b=e.target.closest('.gt');if(b){e.stopPropagation();tipFor===b&&!tip.hidden?closeTip():openTip(b);return}if(!tip.hidden&&!tip.contains(e.target))closeTip()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden)closeTip()});
+addEventListener('scroll',()=>{if(!tip.hidden){tip.hidden=true;tipFor=null}},{passive:true});
+function rGl(){
+ const q=($('#glq').value||'').trim().toLowerCase();
+ const L=G.filter(g=>!q||(g.k+' '+g.d+' '+g.v).toLowerCase().includes(q)).sort((a,b)=>a.k.localeCompare(b.k,'de'));
+ const gl=$('#gl');gl.innerHTML='';
+ L.forEach(g=>{const c=document.createElement('div');c.className='gcard';c.innerHTML='<h3></h3><p></p><p class="tv"><span>Vergleich:</span> </p>';c.querySelector('h3').textContent=g.k;c.querySelector('p').textContent=g.d;c.querySelector('.tv').append(g.v);gl.appendChild(c)});
+ $('#glnone').hidden=L.length>0;
+}
+$('#glq').addEventListener('input',rGl);rGl();
+
+/* ---------- MAC-Zerleger ---------- */
+const HEX='0123456789ABCDEF';
+function parseMac(s){
+ const h=String(s||'').toUpperCase().replace(/[\s:.\-]/g,'');
+ if(!/^[0-9A-F]{12}$/.test(h))return null;
+ return h.match(/../g);
+}
+function info(b){
+ const b0=parseInt(b[0],16),all=b.join(''),bc=all==='FFFFFFFFFFFF',grp=!!(b0&1),loc=!!(b0&2);
+ return{b0,bc,grp,loc,oui:b.slice(0,3).join('-'),doc:b.slice(0,3).join('')==='00005E'};
+}
+const hexs=$('#hexs');
+hexs.innerHTML=[...HEX].map((c,i)=>`<div class="hx" data-h="${c}"><b>${c}</b><span>${i.toString(2).padStart(4,'0')}</span></div>`).join('');
+let selByte=0;
+function rMac(){
+ const v=$('#macq').value,b=parseMac(v),err=$('#macerr'),out=$('#macout');
+ if(!b){err.textContent=v.trim()?'✗ Das ist keine gültige MAC-Adresse: Es braucht genau 12 Hex-Ziffern (0–9, A–F), zum Beispiel 00-00-5E-00-53-20.':'Gib eine MAC-Adresse ein.';out.hidden=true;$$('.hx').forEach(x=>x.classList.remove('on'));return}
+ err.textContent='';out.hidden=false;
+ const I=info(b);
+ $('#bytes').innerHTML=b.map((x,i)=>`<button type="button" class="byte ${i<3?'oui':'nic'}" data-i="${i}" aria-pressed="${i===selByte}"><span class="h">${x}</span><span class="n">Byte ${i+1}</span></button>`).join('');
+ $$('.byte').forEach(bt=>bt.onclick=()=>{selByte=+bt.dataset.i;rMac()});
+ const sb=b[selByte];$$('.hx').forEach(x=>x.classList.toggle('on',sb.includes(x.dataset.h)));
+ $('#b0h').textContent=b[0];
+ const bits=I.b0.toString(2).padStart(8,'0');
+ $('#bitrow').innerHTML=[...bits].map((c,i)=>{const p=7-i;return`<div class="bit ${p===1?'lo':p===0?'ig':''}" title="Bit ${p}">${c}</div>`}).join('')+
+  `<span class="small" style="align-self:center;margin-left:8px"><span class="pill" style="--c:var(--nord15)">Bit 1: lokal</span> <span class="pill" style="--c:var(--nord12)">Bit 0: Gruppe</span></span>`;
+ const F=[];
+ if(I.bc)F.push(['Art','Broadcast: an alle','Lauter Einsen. Diese Ziel-Adresse bedeutet «an alle Geräte im lokalen Netz». Ein Gerät hat sie nie als eigene Adresse.']);
+ else F.push(['Bit 0 = '+(I.grp?'1':'0'),I.grp?'Gruppenadresse':'Einzeladresse (Unicast)',I.grp?'Gemeint ist eine Gruppe von Geräten, nicht ein einzelnes. Erkennbar an einer ungeraden zweiten Hex-Ziffer.':'Gemeint ist genau eine Netzwerkkarte. So sieht jede normale Geräteadresse aus.']);
+ if(!I.bc)F.push(['Bit 1 = '+(I.loc?'1':'0'),I.loc?'Lokal verwaltet':'Weltweit eindeutig',I.loc?'Die Adresse kommt nicht vom Hersteller. Meist hat das Gerät sie zufällig erzeugt, zum Beispiel als private WLAN-Adresse. Die ersten drei Byte verraten dann keinen Hersteller.':'Die Adresse hat der Hersteller vergeben. Es gibt sie auf der ganzen Welt nur einmal.']);
+ if(!I.bc&&!I.loc&&!I.grp)F.push(['Hersteller',I.doc?'IANA, für Beispiele reserviert':'OUI '+I.oui,I.doc?'00-00-5E gehört der IANA. Der Bereich 00-00-5E-00-53-xx ist extra für Beispiele in Lehrmitteln reserviert.':'Welche Firma dahintersteckt, findest du im <a href="https://regauth.standards.ieee.org/standards-ra-web/pub/view.html#registries" target="_blank" rel="noopener">Verzeichnis der IEEE</a>: Suche nach '+b.slice(0,3).join('')+'.']);
+ $('#facts').innerHTML=F.map(f=>`<div class="fact"><span class="k">${f[0]}</span><b>${f[1]}</b>${f[2]}</div>`).join('');
+}
+$('#macq').addEventListener('input',rMac);
+$$('[data-m]').forEach(b=>b.onclick=()=>{$('#macq').value=b.dataset.m;selByte=0;rMac()});
+$('#macrnd').onclick=()=>{const b=[...Array(6)].map(()=>Math.floor(Math.random()*256));$('#macq').value=b.map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join('-');selByte=0;rMac()};
+rMac();
+
+/* ---------- Simulation ---------- */
+const P='00-00-5E-00-53-',BC='FF-FF-FF-FF-FF-FF';
+const M={pc:P+'20',pr:P+'30',rtL:P+'01',rtW:P+'71',i1:P+'A1',i2:P+'A2',z1:P+'B1',z2:P+'B2',sv:P+'C0'};
+const IP={pc:'192.168.1.20',pr:'192.168.1.30',rt:'192.168.1.1',rtW:'198.51.100.7',sv:'203.0.113.10'};
+const NODES={
+ pc:{x:85,y:120,n:'Laptop',s:IP.pc,c:'--nord14',ic:'M-20,-14h40v24h-40zM-27,15h54'},
+ sw:{x:250,y:120,n:'Switch',s:'',c:'--nord8',ic:'M-25,-10h50v20h-50zM-15,0h3M-5,0h3M5,0h3M15,0h3'},
+ pr:{x:250,y:270,n:'Drucker',s:IP.pr,c:'--nord12',ic:'M-12,-18h24v10h-24zM-21,-8h42v17h-42zM-12,3h24v14h-24z'},
+ rt:{x:415,y:120,n:'Router',s:IP.rt,c:'--nord13',ic:'M0,-17a17,17 0 1,0 0.01,0zM-10,-4h18M3,-9l6,5-6,5M10,5h-18M-3,0l-6,5 6,5'},
+ isp:{x:600,y:120,n:'Router',s:'Provider',c:'--nord13',ic:'M0,-17a17,17 0 1,0 0.01,0zM-10,-4h18M3,-9l6,5-6,5M10,5h-18M-3,0l-6,5 6,5'},
+ rz:{x:770,y:120,n:'Router',s:'Rechenzentrum',c:'--nord13',ic:'M0,-17a17,17 0 1,0 0.01,0zM-10,-4h18M3,-9l6,5-6,5M10,5h-18M-3,0l-6,5 6,5'},
+ srv:{x:925,y:120,n:'Webserver',s:IP.sv,c:'--nord15',ic:'M-16,-19h32v11h-32zM-16,-5h32v11h-32zM-16,9h32v10h-32zM-10,-13h3M-10,1h3'}};
+const LINES=[['pc','sw'],['sw','pr'],['sw','rt'],['rt','isp'],['isp','rz'],['rz','srv']];
+const SC={
+ lan:[
+  {t:'Der Laptop will drucken',x:'Du druckst auf dem Drucker mit der IP-Adresse 192.168.1.30. Die MAC-Adresse des Druckers kennt der Laptop noch nicht. Zuerst prüft er mit der Subnetzmaske 255.255.255.0: Beginnen beide Adressen mit 192.168.1? Ja. Der Drucker ist im eigenen Netz, der Laptop darf direkt an ihn schicken.',act:['pc','pr']},
+  {t:'ARP-Anfrage an alle',x:'Um die MAC-Adresse zu erfahren, ruft der Laptop ins ganze Netz: «Wer hat 192.168.1.30?» Als Ziel-MAC nimmt er FF-FF-FF-FF-FF-FF, die Broadcast-Adresse. Der Switch verteilt diesen Rahmen an alle Anschlüsse.',paths:[['pc','sw','pr'],['pc','sw','rt']],f:{dm:BC,sm:M.pc},arp:'Wer hat 192.168.1.30? Antwort an 192.168.1.20'},
+  {t:'ARP-Antwort vom Drucker',x:'Nur der Drucker erkennt seine IP-Adresse und antwortet direkt dem Laptop. Der Router ignoriert die Frage. Der Laptop speichert die Antwort in seiner ARP-Tabelle, damit er nicht jedes Mal fragen muss.',paths:[['pr','sw','pc']],f:{dm:M.pc,sm:M.pr},arp:'192.168.1.30 hat '+M.pr,add:[IP.pr,M.pr]},
+  {t:'Die Druckdaten werden geschickt',x:'Aussen steht jetzt die MAC-Adresse des Druckers, innen seine IP-Adresse. Der Switch schaut nur auf die Ziel-MAC und leitet den Rahmen genau an den Anschluss des Druckers. Einen Router braucht es nicht.',paths:[['pc','sw','pr']],f:{dm:M.pr,sm:M.pc,si:IP.pc,di:IP.pr},data:'Druckauftrag',log:'Laptop → Drucker'},
+  {t:'Fazit: im eigenen Netz',x:'Im lokalen Netz gibt es nur einen Abschnitt. Die IP-Adresse braucht der Laptop, um zu entscheiden, dass das Ziel im eigenen Netz liegt, und um per ARP nach der MAC-Adresse zu fragen. Zugestellt wird der Rahmen dann anhand der MAC-Adresse.',act:['pc','sw','pr']}],
+ wan:[
+  {t:'Der Laptop will eine Webseite',x:'Du rufst www.beispiel.ch auf. Der DNS-Server hat die IP-Adresse 203.0.113.10 schon geliefert. Der Laptop prüft mit der Subnetzmaske: 203.0.113.10 beginnt nicht mit 192.168.1, liegt also nicht im eigenen Netz. Darum muss das Paket über den Router, das Standardgateway 192.168.1.1.',act:['pc','srv']},
+  {t:'ARP-Anfrage: Wer ist der Router?',x:'Wichtig: Der Laptop fragt nicht nach der MAC-Adresse des Webservers, die könnte er gar nicht erreichen. Er fragt per Broadcast nach der MAC-Adresse des Routers: «Wer hat 192.168.1.1?»',paths:[['pc','sw','rt'],['pc','sw','pr']],f:{dm:BC,sm:M.pc},arp:'Wer hat 192.168.1.1? Antwort an 192.168.1.20'},
+  {t:'ARP-Antwort vom Router',x:'Der Router antwortet mit der MAC-Adresse seines Anschlusses im Heimnetz. Jeder Anschluss eines Routers hat eine eigene MAC-Adresse.',paths:[['rt','sw','pc']],f:{dm:M.pc,sm:M.rtL},arp:'192.168.1.1 hat '+M.rtL,add:[IP.rt,M.rtL]},
+  {t:'Abschnitt 1: Laptop → Router',x:'Hier steckt der Trick: Die Ziel-MAC gehört dem Router, die Ziel-IP dem Webserver. Der Switch liest nur die MAC-Adresse und bringt den Rahmen zum Router.',paths:[['pc','sw','rt']],f:{dm:M.rtL,sm:M.pc,si:IP.pc,di:IP.sv},data:'Anfrage: Gib mir die Startseite',log:'Laptop → Router'},
+  {t:'Abschnitt 2: Router → Provider',x:'Der Router packt den Ethernet-Rahmen aus und liest die Ziel-IP: Das muss ins Internet. Er steckt das IP-Paket in einen neuen Rahmen. Absender-MAC ist sein Anschluss zum Provider, Ziel-MAC der Router des Providers. Zusätzlich ersetzt er per NAT die private Absender-IP durch seine externe IP-Adresse.',paths:[['rt','isp']],f:{dm:M.i1,sm:M.rtW,si:IP.rtW,di:IP.sv},data:'Anfrage: Gib mir die Startseite',log:'Router → Provider'},
+  {t:'Abschnitt 3: quer durchs Internet',x:'Jeder weitere Router macht dasselbe: Rahmen auspacken, Ziel-IP lesen, Weg wählen, neuen Rahmen mit neuen MAC-Adressen bauen. In Wirklichkeit sind es oft 10 bis 20 Router, hier steht einer für alle.',paths:[['isp','rz']],f:{dm:M.z1,sm:M.i2,si:IP.rtW,di:IP.sv},data:'Anfrage: Gib mir die Startseite',log:'Provider → Router RZ'},
+  {t:'Abschnitt 4: Router → Webserver',x:'Der letzte Router sieht an der Ziel-IP: Der Webserver ist in meinem eigenen Netz. Er kennt dessen MAC-Adresse aus seiner ARP-Tabelle und liefert direkt.',paths:[['rz','srv']],f:{dm:M.sv,sm:M.z2,si:IP.rtW,di:IP.sv},data:'Anfrage: Gib mir die Startseite',log:'Router RZ → Webserver'},
+  {t:'Fazit: über das Internet',x:'Schau dir die Spurensuche an: Die Ziel-IP 203.0.113.10 stand auf allen vier Abschnitten. Die MAC-Adressen waren jedes Mal andere. Die Absender-IP hat sich nur einmal geändert, beim NAT im Heimrouter. Die Antwort des Webservers reist auf demselben Prinzip zurück.',act:['pc','sw','rt','isp','rz','srv']}]};
+let scen=ST.scen==='lan'?'lan':'wan',si=0,anim=0;
+const net=$('#net'),NS='http://www.w3.org/2000/svg';
+function drawNet(){
+ const used=new Set(SC[scen].flatMap(s=>(s.paths||[]).flat().concat(s.act||[])));
+ let h=`<svg viewBox="0 0 1000 370" role="img" aria-label="Netzplan: Laptop, Switch, Drucker und Router im Heimnetz, dahinter Router im Internet und der Webserver">`;
+ h+=`<rect x="12" y="14" width="490" height="344" rx="22" fill="var(--nord8)" fill-opacity=".12" stroke="var(--nord8)" stroke-dasharray="8 6"/><text class="zone" x="32" y="44">Heimnetz 192.168.1.x</text>`;
+ h+=`<rect x="520" y="14" width="468" height="230" rx="22" fill="var(--nord14)" fill-opacity=".12" stroke="var(--nord14)" stroke-dasharray="8 6"/><text class="zone" x="540" y="44">Internet</text>`;
+ LINES.forEach(([a,b])=>{const A=NODES[a],B=NODES[b];h+=`<line class="ln" id="l-${a}-${b}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`});
+ h+=`<text class="sm" x="685" y="106" text-anchor="middle">· · ·</text>`;
+ for(const k in NODES){const n=NODES[k];
+  h+=`<g class="nd${used.has(k)?'':' dim'}" id="n-${k}" transform="translate(${n.x},${n.y})"><rect class="hl" x="-46" y="-40" width="92" height="80" rx="20" fill="none"/><rect x="-38" y="-32" width="76" height="64" rx="16" fill="var(${n.c})"/><path d="${n.ic}" fill="none" stroke="var(--nord0)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text y="62" text-anchor="middle">${n.n}</text>${n.s?`<text class="sm" y="84" text-anchor="middle">${n.s}</text>`:''}</g>`}
+ h+=`<g id="dots"></g></svg>`;
+ net.innerHTML=h;
+ net.querySelectorAll('.nd .hl').forEach(r=>{r.setAttribute('stroke','var(--nord10)');r.setAttribute('stroke-width','0')});
+}
+function lineId(a,b){return net.querySelector(`#l-${a}-${b}`)||net.querySelector(`#l-${b}-${a}`)}
+function animate(paths){
+ cancelAnimationFrame(anim);const g=net.querySelector('#dots');g.innerHTML='';
+ const dots=paths.map(()=>{const c=document.createElementNS(NS,'circle');c.setAttribute('r','13');c.setAttribute('fill','var(--nord13)');c.setAttribute('stroke','var(--nord0)');c.setAttribute('stroke-width','3');g.appendChild(c);return c});
+ const pts=paths.map(p=>p.map(k=>NODES[k]));
+ const D=RM.matches?0:900*Math.max(...paths.map(p=>p.length-1)),t0=performance.now();
+ const place=(c,P,f)=>{const seg=P.length-1,u=Math.min(f*seg,seg-1e-9),i=Math.floor(u),r=u-i;c.setAttribute('cx',P[i].x+(P[i+1].x-P[i].x)*r);c.setAttribute('cy',P[i].y+(P[i+1].y-P[i].y)*r)};
+ const step=now=>{const f=D?Math.min(1,(now-t0)/D):1;const e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;dots.forEach((c,i)=>place(c,pts[i],e));if(f<1)anim=requestAnimationFrame(step)};
+ anim=requestAnimationFrame(step);
+}
+const fl=(lab,val,chg)=>`<div class="fl${chg?' chg':''}"><span>${lab}</span><code>${val}</code></div>`;
+function prevFrame(i){for(let j=i-1;j>=0;j--){const s=SC[scen][j];if(s.log)return s.f}return null}
+function rSim(){
+ const S=SC[scen],s=S[si];
+ $$('.scen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===scen));
+ $('#sno').textContent=`Schritt ${si+1} von ${S.length}`;$('#sti').textContent=s.t;
+ const stx=$('#stx');stx.textContent=s.x;terms(stx);
+ const act=new Set(s.act||(s.paths?[s.paths[0][0],...s.paths.map(p=>p[p.length-1])]:[]));
+ net.querySelectorAll('.nd').forEach(n=>n.querySelector('.hl').setAttribute('stroke-width',act.has(n.id.slice(2))?'6':'0'));
+ net.querySelectorAll('.ln').forEach(l=>l.classList.remove('on'));
+ (s.paths||[]).forEach(p=>{for(let i=1;i<p.length;i++){const l=lineId(p[i-1],p[i]);if(l)l.classList.add('on')}});
+ if(s.paths)animate(s.paths);else{cancelAnimationFrame(anim);net.querySelector('#dots').innerHTML=''}
+ let fh='';
+ if(s.f){const pf=s.log?prevFrame(si):null,c=k=>pf&&pf[k]!==s.f[k];
+  fh=`<div class="frame"><div class="t">Ethernet-Rahmen (aussen) <small>gilt nur für diesen Abschnitt</small></div><div class="flds">${fl('Ziel-MAC',s.f.dm,c('dm'))}${fl('Absender-MAC',s.f.sm,c('sm'))}</div>`;
+  if(s.arp)fh+=`<div class="inner arp"><div class="t">ARP-Nachricht (innen)</div><div class="msgx">${esc(s.arp)}</div></div>`;
+  else fh+=`<div class="inner"><div class="t">IP-Paket (innen) <small>gilt vom Absender bis zum Ziel</small></div><div class="flds">${fl('Absender-IP',s.f.si,c('si'))}${fl('Ziel-IP',s.f.di,c('di'))}</div><div class="data">Daten: ${esc(s.data)}</div></div>`;
+  fh+='</div>'}
+ $('#frame').innerHTML=fh;
+ // Spurensuche
+ const rows=S.slice(0,si+1).filter(x=>x.log);let prev=null;
+ $('#log').innerHTML=rows.length?rows.map((r,i)=>{const F=r.f,cells=['dm','sm','si','di'].map(k=>`<td class="${prev&&prev[k]!==F[k]?'chg':''}">${F[k]}</td>`).join('');prev=F;return`<tr class="${i===rows.length-1&&S[si].log?'cur':''}"><td>${r.log}</td>${cells}</tr>`}).join(''):`<tr><td colspan="5" class="small" style="font-family:var(--font)">Noch kein Datenpaket unterwegs.</td></tr>`;
+ const arps=S.slice(0,si+1).filter(x=>x.add);
+ $('#arpt').innerHTML=arps.length?arps.map(a=>`<tr class="${a===s?'new':''}"><td>${a.add[0]}</td><td>${a.add[1]}</td></tr>`).join(''):`<tr><td colspan="2" style="font-family:var(--font)" class="small">noch leer</td></tr>`;
+ $('#sprev').disabled=si===0;$('#snext').disabled=si===S.length-1;
+}
+$$('.scen button').forEach(b=>b.onclick=()=>{scen=b.dataset.s;ST.scen=scen;save();si=0;drawNet();rSim()});
+$('#sprev').onclick=()=>{if(si>0){si--;rSim()}};
+$('#snext').onclick=()=>{if(si<SC[scen].length-1){si++;rSim()}};
+$('#sreset').onclick=()=>{si=0;rSim()};
+drawNet();rSim();
+
+/* ---------- Entscheider ---------- */
+const pIP=s=>{const p=String(s).trim().split('.');if(p.length!==4||p.some(x=>!/^\d{1,3}$/.test(x)||+x>255))return null;return p.map(Number)};
+function rDec(){
+ const a=pIP($('#d-ip').value),mk=pIP($('#d-mask').value),t=pIP($('#d-to').value),v=$('#verd'),nc=$('#netc');
+ v.className='verdict';
+ if(!a||!t){nc.innerHTML='';v.classList.add('e');v.textContent='✗ Bitte gib zwei gültige IPv4-Adressen ein: vier Zahlen von 0 bis 255, getrennt durch Punkte.';return}
+ const net=mk.map(m=>m===255),same=a.every((x,i)=>!net[i]||x===t[i]);
+ const row=(lb,arr,cmp)=>`<span class="lb">${lb}</span>`+arr.map((x,i)=>`<span class="o ${net[i]?(cmp&&a[i]!==t[i]?'bad':'n'):''}">${x}</span>`).join('');
+ nc.innerHTML=row('Meine IP',a)+row('Ziel-IP',t,true)+`<span class="lb">Maske</span>`+mk.map((x,i)=>`<span class="o ${net[i]?'n':''}">${x}</span>`).join('');
+ const T=t.join('.');
+ if(a.join('.')===T){v.textContent='Das ist deine eigene Adresse. Das Paket muss gar nicht aufs Netz.';return}
+ if(same){v.textContent=`✓ Gleiches Netz: Die blau markierten Netzteile stimmen überein. Der Laptop fragt per ARP nach der MAC-Adresse von ${T} und schickt direkt. Ziel-MAC = MAC von ${T}, Ziel-IP = ${T}.`}
+ else{v.classList.add('r');v.textContent=`↗ Anderes Netz: Im rot markierten Netzteil unterscheiden sich die Adressen. Der Laptop schickt das Paket an den Router. Ziel-MAC = MAC des Routers (Standardgateway), Ziel-IP = ${T}.`}
+}
+['#d-ip','#d-mask','#d-to'].forEach(s=>$(s).addEventListener('input',rDec));
+$$('[data-t]').forEach(b=>b.onclick=()=>{$('#d-to').value=b.dataset.t;rDec()});
+rDec();
+
+/* ---------- Zuordnen ---------- */
+const SO=[
+ {q:'Ein Switch leitet einen Rahmen an den richtigen Anschluss weiter.',a:'mac',w:'Der Switch kennt nur MAC-Adressen. Er merkt sich, hinter welchem Anschluss welche MAC-Adresse sitzt.'},
+ {q:'Ein Router in Zürich entscheidet, ob ein Paket Richtung Frankfurt oder Mailand weitergeht.',a:'ip',w:'Router wählen den Weg anhand der Ziel-IP. Nur ihr Netzteil verrät, wo das Ziel ungefähr liegt.'},
+ {q:'Der Webserver von beispiel.ch sieht, von wo er aufgerufen wurde.',a:'ip',w:'Beim Webserver kommt nur die IP-Adresse an, bei NAT die externe deines Routers. Deine MAC-Adresse endet schon beim ersten Router.'},
+ {q:'Das Schul-WLAN lässt nur Geräte zu, die vorher registriert wurden.',a:'mac',w:'Der WLAN-Zugangspunkt sieht die MAC-Adresse direkt (MAC-Filter). Mit einer privaten WLAN-Adresse kann das darum scheitern.'},
+ {q:'Der Router gibt deinem Laptop jeden Tag wieder dieselbe IP-Adresse.',a:'both',w:'Der Router erkennt den Laptop an seiner MAC-Adresse und teilt ihm per DHCP immer dieselbe IP-Adresse zu.'},
+ {q:'Du testest mit ping 8.8.8.8, ob das Internet erreichbar ist.',a:'ip',w:'Ping richtet sich an eine IP-Adresse, auch über viele Router hinweg. Die MAC-Adressen unterwegs regeln die Geräte selbst.'},
+ {q:'Der Laptop findet heraus, welches Gerät im Heimnetz 192.168.1.30 hat.',a:'both',w:'Das ist ARP: Es nimmt eine IP-Adresse und liefert die passende MAC-Adresse. Es verbindet also beide.'},
+ {q:'Ein Streamingdienst merkt, dass du gerade im Ausland bist.',a:'ip',w:'Öffentliche IP-Adressen sind Providern in bestimmten Ländern zugeteilt. Daran erkennt der Dienst ungefähr deinen Standort.'},
+ {q:'Du weckst einen ausgeschalteten PC im gleichen Netz auf (Wake-on-LAN).',a:'mac',w:'Ein ausgeschalteter PC hat keine aktive IP-Adresse. Das Weckpaket ist an seine MAC-Adresse gerichtet, die Netzwerkkarte lauscht darauf.'}];
+const LBL={mac:'MAC',ip:'IP',both:'beide'};
+ST.so=ST.so||{};
+function rSo(){
+ const el=$('#sorts');el.innerHTML='';let ok=0,done=0;
+ SO.forEach((s,i)=>{const pick=ST.so[i],c=document.createElement('div');c.className='sort';
+  c.innerHTML=`<p>${esc(s.q)}</p><div class="ch" role="group" aria-label="Antwort">${Object.keys(LBL).map(k=>`<button type="button" data-k="${k}" ${pick?'disabled':''} class="${pick?(k===s.a?'ok':k===pick?'no':''):''}">${k===s.a&&pick?'✓ ':k===pick&&pick!==s.a?'✗ ':''}${LBL[k]}</button>`).join('')}</div>${pick?`<p class="why"><strong>${pick===s.a?'Richtig.':'Nicht ganz: '+LBL[s.a]+'.'}</strong> ${esc(s.w)}</p>`:''}`;
+  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{ST.so[i]=b.dataset.k;save();rSo()});
+  if(pick){done++;if(pick===s.a)ok++}el.appendChild(c)});
+ $('#sscore').textContent=`${ok} / ${SO.length}`;
+}
+$('#sreset2').onclick=()=>{ST.so={};save();rSo()};
+rSo();
+
+/* ---------- Übungen ---------- */
+const T=(title,lines)=>`<div class="term"><div class="bar"><span>${title}</span><span>Beispielausgabe</span></div><pre>${lines}</pre></div>`;
+const PAD=(nav,groups)=>`<div class="ipad"><div class="nav"><span>‹ Zurück</span><b>${nav}</b><span></span></div>${groups.map(g=>`<div class="grp">${g[0]}</div><div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
+const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`;
+const EX=[
+ {t:'Deine MAC-Adresse finden',
+  win:{s:['Drücke die Windows-Taste, tippe <b>cmd</b> und öffne die <b>Eingabeaufforderung</b>.','Tippe <code>getmac /v</code> und drücke Enter.','Suche die Zeile deines WLAN- oder Ethernet-Adapters. Die MAC-Adresse steht unter <b>Physische Adresse</b>.','Alternative: <code>ipconfig /all</code> zeigt sie ebenfalls als «Physische Adresse».'],
+   o:T('Eingabeaufforderung',pr('getmac /v')+`\n\nVerbindungsname  Netzwerkadapter   Physische Adresse\n================ ================= =================\nWLAN             Intel(R) Wi-Fi 6  ${hl('00-00-5E-00-53-20')}\nEthernet         Realtek USB GbE   Medium getrennt`)},
+  ipad:{s:['Öffne <b>Einstellungen › Allgemein › Info</b>.','Scrolle nach unten zur Zeile <b>WLAN-Adresse</b>. Das ist die fest eingebaute MAC-Adresse deines iPads.','Apple trennt die Bytes mit Doppelpunkten. Du kannst sie genau so eintragen.'],
+   o:PAD('Info',[['',[['Name','iPad von Mia'],['iPadOS-Version','18.1'],['Modellname','iPad'],['WLAN-Adresse','00:00:5E:00:53:20',1],['Bluetooth','00:00:5E:00:53:21']]]])},
+  f:[{id:'u1',l:'Deine MAC-Adresse',k:'mac'}],
+  sol:'Steht beim Bit 1 «weltweit eindeutig», kannst du die ersten sechs Hex-Ziffern im <a href="https://regauth.standards.ieee.org/standards-ra-web/pub/view.html#registries" target="_blank" rel="noopener">IEEE-Verzeichnis</a> suchen und herausfinden, wer deine Netzwerkkarte gebaut hat. Die Beispieladresse 00-00-5E-00-53-20 gehört zum Bereich der IANA, der für Lehrmittel reserviert ist.'},
+ {t:'Private WLAN-Adresse entdecken',
+  win:{s:['Öffne <b>Einstellungen › Netzwerk und Internet › WLAN</b>.','Schau bei <b>Zufällige Hardwareadressen</b>, ob die Funktion eingeschaltet ist.','Öffne die <b>Eigenschaften</b> deines WLAN-Netzes. Ganz unten steht <b>Physische Adresse (MAC)</b>: Das ist die Adresse, die dieses WLAN von dir sieht.'],
+   o:PAD('WLAN',[['Einstellungen',[['Zufällige Hardwareadressen','Ein',1]]],['Eigenschaften: Schul-WLAN',[['IPv4-Adresse','192.168.1.20'],['Physische Adresse (MAC)','7A-3F-91-0C-5B-E2',1]]]])},
+  ipad:{s:['Öffne <b>Einstellungen › WLAN</b> und tippe beim verbundenen Netz auf das <b>ⓘ</b>.','Schau bei <b>Private WLAN-Adresse</b>: Steht dort «Fest» oder «Rotierend», benutzt das iPad in diesem Netz eine erfundene Adresse. In älteren Versionen ist es ein Schalter.','Darunter steht die <b>WLAN-Adresse</b>, die dieses Netz von dir sieht.'],
+   o:PAD('Schul-WLAN',[['',[['Private WLAN-Adresse','Fest',1],['WLAN-Adresse','7A:3F:91:0C:5B:E2',1]]],['IPV4-ADRESSE',[['IP-Adresse','192.168.1.20'],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1']]]])},
+  f:[{id:'u2',l:'Adresse, die das WLAN sieht',k:'mac',cmp:'u1'}],
+  sol:'Ist die private Adresse eingeschaltet, unterscheidet sie sich von Übung 1. Ihre zweite Hex-Ziffer ist 2, 6, A oder E, und der Zerleger meldet «lokal verwaltet». Das schützt deine Privatsphäre: Fremde WLANs können dich nicht über die MAC-Adresse wiedererkennen. Nachteil: Ein MAC-Filter im Schul-WLAN erkennt dein Gerät dann nicht.'},
+ {t:'Die MAC-Adresse deines Routers finden',
+  win:{s:['Tippe <code>ipconfig</code> und notiere das <b>Standardgateway</b>. Das ist dein Router.','Tippe <code>arp -a</code>. Das ist die ARP-Tabelle deines Computers.','Suche die Zeile mit der IP-Adresse des Standardgateways. Daneben steht unter <b>Physische Adresse</b> die MAC-Adresse des Routers.','Findest du auch ff-ff-ff-ff-ff-ff? Probiere diese Adresse im MAC-Zerleger aus.'],
+   o:T('Eingabeaufforderung',pr('arp -a')+`\n\nSchnittstelle: 192.168.1.20 --- 0x7\n  Internetadresse    Physische Adresse   Typ\n  ${hl('192.168.1.1        00-00-5e-00-53-01')}   dynamisch\n  192.168.1.30       00-00-5e-00-53-30   dynamisch\n  192.168.1.255      ff-ff-ff-ff-ff-ff   statisch\n  224.0.0.251        01-00-5e-00-00-fb   statisch`)},
+  ipad:{s:['Die IP-Adresse deines Routers findest du unter <b>Einstellungen › WLAN › ⓘ</b>, Zeile <b>Router</b>.','Eine ARP-Tabelle zeigt das iPad nicht an, und Apps dürfen die MAC-Adressen anderer Geräte normalerweise nicht auslesen.','Lies die MAC-Adresse des Routers deshalb aus der Beispielausgabe eines Windows-Computers rechts ab.'],
+   o:T('Windows: arp -a',pr('arp -a')+`\n\nSchnittstelle: 192.168.1.20 --- 0x7\n  Internetadresse    Physische Adresse   Typ\n  ${hl('192.168.1.1        00-00-5e-00-53-01')}   dynamisch\n  192.168.1.30       00-00-5e-00-53-30   dynamisch\n  192.168.1.255      ff-ff-ff-ff-ff-ff   statisch\n  224.0.0.251        01-00-5e-00-00-fb   statisch`)},
+  f:[{id:'u3',l:'IP-Adresse des Routers',k:'ip'},{id:'u4',l:'MAC-Adresse des Routers',k:'mac'}],
+  sol:'In der Beispielausgabe hat der Router 192.168.1.1 die MAC-Adresse 00-00-5e-00-53-01. Die Zeile 192.168.1.255 mit ff-ff-ff-ff-ff-ff ist die Broadcast-Adresse, 224.0.0.251 mit 01-00-5e-00-00-fb eine Gruppenadresse (Bit 0 ist 1). Kleinbuchstaben sind übrigens gleichwertig: ff und FF ist dasselbe.'},
+ {t:'Direkt oder über den Router? Mit deinen Adressen',
+  win:{s:['Tippe <code>ipconfig</code> und notiere <b>IPv4-Adresse</b> und <b>Subnetzmaske</b>.','Trage beides oben im <a href="#direkt">Entscheider</a> ein.','Prüfe drei Ziele: dein Standardgateway, <code>8.8.8.8</code> und die IP-Adresse eines Geräts neben dir im gleichen WLAN.'],
+   o:T('Eingabeaufforderung',pr('ipconfig')+`\n\nDrahtlos-LAN-Adapter WLAN:\n\n   IPv4-Adresse  . . . . . . . . . . : ${hl('192.168.1.20')}\n   Subnetzmaske  . . . . . . . . . . : ${hl('255.255.255.0')}\n   Standardgateway . . . . . . . . . : 192.168.1.1`)},
+  ipad:{s:['Öffne <b>Einstellungen › WLAN › ⓘ</b> und notiere <b>IP-Adresse</b> und <b>Teilnetzmaske</b>.','Trage beides oben im <a href="#direkt">Entscheider</a> ein.','Prüfe drei Ziele: deinen Router, <code>8.8.8.8</code> und die IP-Adresse eines Geräts neben dir im gleichen WLAN.'],
+   o:PAD('Schul-WLAN',[['IPV4-ADRESSE',[['IP-Adresse','192.168.1.20',1],['Teilnetzmaske','255.255.255.0',1],['Router','192.168.1.1']]]])},
+  f:[{id:'u5',l:'Deine IP-Adresse',k:'ip'}],
+  sol:'Router und das Gerät neben dir sind im gleichen Netz: Dein Gerät holt per ARP deren MAC-Adresse und schickt direkt. 8.8.8.8 liegt in einem anderen Netz: Das Paket geht mit der MAC-Adresse des Routers als Ziel-MAC hinaus, die Ziel-IP bleibt 8.8.8.8.'}];
+ST.u=ST.u||{};
+let dev=ST.dev==='ipad'?'ipad':'win';
+function fb(f){
+ const v=(ST.u[f.id]||'').trim();if(!v)return'';
+ if(f.k==='ip'){return pIP(v)?'✓ Gültige IPv4-Adresse.'+(/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v)?' Sie ist privat, also nur in deinem lokalen Netz gültig.':''):'✗ Eine IPv4-Adresse hat vier Zahlen von 0 bis 255, getrennt durch Punkte.'}
+ const b=parseMac(v);if(!b)return'✗ Das ist keine gültige MAC-Adresse: Es braucht 12 Hex-Ziffern.';
+ const I=info(b);let s=I.bc?'Das ist die Broadcast-Adresse, nicht die eines Geräts.':`✓ Gültig. Hersteller-Kennung ${I.oui}, ${I.loc?'lokal verwaltet (zufällig erzeugt)':'weltweit eindeutig (vom Hersteller)'}${I.grp?', Gruppenadresse':''}.`;
+ if(f.cmp){const o=parseMac(ST.u[f.cmp]||'');if(o)s+=o.join('')===b.join('')?' Gleich wie in Übung 1: keine private Adresse in diesem Netz.':' Anders als in Übung 1: Dein Gerät benutzt hier eine private Adresse.'}
+ return s;
+}
+function rEx(){
+ $$('#uedev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dev));
+ const el=$('#exs');el.innerHTML='';
+ EX.forEach((e,i)=>{const d=e[dev],x=document.createElement('div');x.className='ex';
+  x.innerHTML=`<h3><span class="exn">${i+1}</span>${e.t}</h3><div class="exg"><div><ol>${d.s.map(s=>`<li>${s}</li>`).join('')}</ol>${e.f.map(f=>`<div class="field" style="margin-bottom:10px"><label for="${f.id}">${f.l}</label><input id="${f.id}" autocomplete="off" spellcheck="false" value="${esc(ST.u[f.id]||'')}"><div class="ckres" id="${f.id}-fb" aria-live="polite">${fb(f)}</div></div>`).join('')}<details><summary>Lösung und Erklärung</summary><p style="margin:10px 0 0">${e.sol}</p></details></div><div>${d.o}</div></div>`;
+  el.appendChild(x);
+  e.f.forEach(f=>{const inp=x.querySelector('#'+f.id);inp.addEventListener('input',()=>{ST.u[f.id]=inp.value;save();x.querySelector('#'+f.id+'-fb').textContent=fb(f);if(f.id==='u1'){const o=$('#u2-fb');if(o)o.textContent=fb(EX[1].f[0])}})});
+ });
+ terms(el);
+}
+$$('#uedev button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;ST.dev=dev;save();rEx()});
+rEx();
+
+/* ---------- Quiz ---------- */
+const Q=[
+ {q:'Wie viele Bit hat eine MAC-Adresse?',o:['32','48','64','128'],a:1,w:'48 Bit = 6 Byte = 12 Hex-Ziffern. 32 Bit hat eine IPv4-Adresse, 128 Bit eine IPv6-Adresse.'},
+ {q:'Was verraten die ersten drei Byte einer weltweit eindeutigen MAC-Adresse?',o:['Das Land','Den Hersteller','Das Netz, in dem das Gerät steht','Den Gerätetyp'],a:1,w:'Die ersten drei Byte sind die OUI, die Hersteller-Kennung. Die MAC-Adresse enthält keine Ortsangabe.'},
+ {q:'Ein Paket reist vom Laptop zu einem Webserver in den USA. Was bleibt auf dem ganzen Weg gleich?',o:['Die Ziel-MAC','Die Absender-MAC','Die Ziel-IP','Alle Adressen'],a:2,w:'Die Ziel-IP gilt vom Absender bis zum Ziel. Die MAC-Adressen gelten nur für einen Abschnitt und werden bei jedem Router neu geschrieben.'},
+ {q:'Der Laptop schickt ein Paket an einen Webserver im Internet. Welche Ziel-MAC steht im ersten Ethernet-Rahmen?',o:['Die MAC des Webservers','Die MAC des Routers','FF-FF-FF-FF-FF-FF','Keine, im Internet braucht es keine MAC'],a:1,w:'Der Webserver ist nicht im eigenen Netz. Also geht der Rahmen an den Router (Standardgateway). Die Ziel-IP ist trotzdem die des Webservers.'},
+ {q:'Wozu dient ARP?',o:['Es vergibt IP-Adressen','Es übersetzt Namen wie beispiel.ch in IP-Adressen','Es findet zu einer IP-Adresse im lokalen Netz die MAC-Adresse','Es verschlüsselt den Datenverkehr'],a:2,w:'ARP fragt «Wer hat 192.168.1.1?» und bekommt die MAC-Adresse zurück. IP-Adressen verteilt DHCP, Namen übersetzt DNS.'},
+ {q:'Welche Aussage zu 7A-3F-91-0C-5B-E2 stimmt?',o:['Sie ist lokal verwaltet, zum Beispiel eine private WLAN-Adresse','Sie ist eine Broadcast-Adresse','Sie stammt sicher von Apple','Sie ist ungültig, weil sie Buchstaben enthält'],a:0,w:'Die zweite Hex-Ziffer ist A, also 1010 im Binärsystem: Bit 1 ist gesetzt, die Adresse ist lokal verwaltet. Bit 0 ist 0, also eine Einzeladresse.'},
+ {q:'Warum reichen MAC-Adressen nicht, um Pakete durchs Internet zu leiten?',o:['Sie sind zu kurz','Sie enthalten keine Ortsangabe, Router müssten jedes Gerät einzeln kennen','Sie ändern sich jede Minute','Sie sind geheim'],a:1,w:'MAC-Adressen sind flach. IP-Adressen haben einen Netzteil wie eine Postleitzahl, so muss ein Router nur Richtungen zu Netzen kennen.'},
+ {q:'Anhand welcher Adresse leitet ein Switch einen Rahmen weiter?',o:['Ziel-IP','Ziel-MAC','Absender-IP','Port-Nummer'],a:1,w:'Ein Switch arbeitet im lokalen Netz und kennt nur MAC-Adressen. IP-Adressen liest erst der Router.'},
+ {q:'Dein Laptop wechselt vom WLAN zu Hause ins Schul-WLAN. Was ändert sich sicher?',o:['Die eingebaute MAC-Adresse','Die IP-Adresse','Beide','Keine'],a:1,w:'Die IP-Adresse vergibt das jeweilige Netz, also bekommst du eine neue. Die eingebaute MAC-Adresse bleibt; eine private WLAN-Adresse kann je nach Netz anders sein.'}];
+ST.q=ST.q||{};
+function rQ(){
+ const el=$('#qs');el.innerHTML='';let ok=0;
+ Q.forEach((q,i)=>{const p=ST.q[i],d=document.createElement('div');d.className='q';
+  d.innerHTML=`<h3>${i+1}. ${esc(q.q)}</h3><div class="opts">${q.o.map((o,j)=>`<button type="button" class="opt ${p!==undefined?(j===q.a?'ok':j===p?'no':''):''}" data-j="${j}" ${p!==undefined?'disabled':''}>${p!==undefined&&j===q.a?'✓ ':p!==undefined&&j===p?'✗ ':''}${esc(o)}</button>`).join('')}</div>${p!==undefined?`<p class="fb"><strong>${p===q.a?'Richtig.':'Leider falsch.'}</strong> ${esc(q.w)}</p>`:''}`;
+  d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ST.q[i]=+b.dataset.j;save();rQ()});
+  if(p===q.a)ok++;el.appendChild(d)});
+ $('#score').textContent=`${ok} / ${Q.length}`;
+}
+$('#qreset').onclick=()=>{ST.q={};save();rQ()};
+rQ();
+
+/* Begriffe in den Kapiteln */
+$$('section').forEach(s=>{if(!['quiz','glossar','uebungen'].includes(s.id))terms(s)});
+}
+</script>
+</body>
+</html>
