@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<!-- Entscheidungen:
+  Einsatztyp: Lernmaterial Informatik (Folgeseite zu «Einführung Netzwerke und Internet»)
+  Zielgruppe: Schüler:innen, Selbststudium (Projektstandard)
+  Gerät: gemischt (Desktop, iPad, Handy)
+  Sprache: Deutsch, Schweizer Rechtschreibung
+  Interaktivität: voll
+    - Paket-Simulator: Netz mit Heimrouter und 7 Routern, drei Ziele; Paket reist Router für Router,
+      jeder Router schlägt in seiner Routingtabelle nach und senkt die TTL
+    - Leitungen antippen: normal → Stau (5-fache Zeit) → unterbrochen → normal; Tabellen werden sofort neu berechnet
+      (vereinfachtes Routingprotokoll, kürzeste Zeit gewinnt), geänderte Zeilen sind markiert
+    - Router antippen zeigt seine Routingtabelle; Modus «an jedem Router anhalten»; Start-TTL wählbar
+    - Fehler einbauen: falsche Routen in Basel und Bern erzeugen eine Schleife, TTL läuft ab
+    - Traceroute im Simulator: Pakete mit TTL 1, 2, 3 … und Liste der Antworten
+    - Aufträge im Simulator werden automatisch abgehakt
+    - Routingtabelle lesen: beliebige Ziel-IP eingeben, passende Zeilen und genauester Treffer werden gezeigt; Übung «Wohin?»
+    - Quiz mit sofortiger Rückmeldung und Begründung
+  Praktische Übungen: 3 Übungen mit Umschalter Windows/iPad (route print, tracert, ping -i; iPad über Einstellungen und App «Network Analyzer»),
+    Eingaben mit Rückmeldung, Beispielausgaben, Lösungen einblendbar
+  Begriffe: antippbar (Popover mit Erklärung und Alltagsvergleich), Glossar mit Suche
+  Datenhaltung: pro Browser (Gerätewahl, Aufträge, Übungen, Quiz)
+  Vereinfachungen: NAT und Rückweg weggelassen; Router-Adressen 10.x.0.1 wie in Provider-Netzen; Zeiten erfunden, aber in realistischer Grössenordnung
+  Beispieladressen: Ziele aus den Dokumentationsbereichen (RFC 5737)
+  Design: nur Variante «Klar» (Projektstandard), CSS-Grundlage aus den bestehenden Seiten übernommen
+-->
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing: Wie Pakete ihren Weg finden</title>
+<meta name="claude:search" content="Interaktive Lernseite zu Routing für Schüler:innen: Paket-Simulator, in dem ein Paket Router für Router zum Ziel reist, mit Routingtabellen, Stau und unterbrochenen Leitungen, TTL und Traceroute. Helles Nord-Design mit Übungen für Windows und iPad, Quiz und Glossar.">
+<meta name="description" content="Interaktive Lernseite zu Routing: Paket-Simulator mit Routingtabellen, TTL und Traceroute, mit Übungen für Windows und iPad.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,400;0,600;1,400&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* VOICE everyday: Lernmaterial für Schüler:innen, klar und neugierig
+   IDEA ein Paket reist wie ein Wanderer von Wegweiser zu Wegweiser: Kein Router kennt den ganzen Weg, jeder nur den nächsten Schritt
+   PICTURE Netzkarte mit Städten als Routern, ein Briefumschlag mit TTL-Zähler wandert darüber; daneben die Routingtabelle des aktuellen Routers
+   COLOUR Nord: Router gelb (nord13), Ziele violett/grün/orange, Stau nord12, unterbrochen nord11, aktueller Weg nord10
+   TYPE Open Sans 700/600/400 + Google Sans Code für Adressen, TTL und Zeiten
+   LAYOUT Titel, Inhaltsleiste, Kapitel in Bändern; Simulator volle Breite mit Seitenleiste, darunter Aufträge und Fahrtenbuch */
+:root{
+--nord0:#2E3440;--nord1:#3B4252;--nord2:#434C5E;--nord3:#4C566A;--nord4:#D8DEE9;--nord5:#E5E9F0;--nord6:#ECEFF4;
+--nord7:#8FBCBB;--nord8:#88C0D0;--nord9:#81A1C1;--nord10:#5E81AC;--nord11:#BF616A;--nord12:#D08770;--nord13:#EBCB8B;--nord14:#A3BE8C;--nord15:#B48EAD;
+color-scheme:light dark;
+--figink:var(--text);
+--font:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"Google Sans Code",ui-monospace,"Cascadia Code",Consolas,"SF Mono",monospace;
+--r:18px;
+--bg:var(--nord6);--surface:var(--nord5);--surface2:var(--nord4);--text:var(--nord0);--muted:var(--nord3);--accent:var(--nord10);--line:var(--nord9);--figbg:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--line:var(--nord9);--figbg:var(--nord1);}}
+:root[data-theme=dark]{color-scheme:dark;--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--line:var(--nord9);--figbg:var(--nord1);}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--font);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:underline}
+code,kbd,samp,pre{font-family:var(--mono)}
+code{font-size:.9em;background:var(--surface);padding:.05em .35em;border-radius:4px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 1em;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.band.alt{background:var(--surface)}
+header.top{padding:24px max(5vw,16px) 16px}
+.lead{color:var(--muted);font-size:18px;margin:0}
+nav.toc{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--surface2);background:var(--bg)}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5;flex-wrap:wrap}}
+nav.toc a{flex:none;text-decoration:none;color:var(--text);padding:6px 12px;border-radius:999px;background:var(--surface);font-size:15px}
+nav.toc a:hover{background:var(--surface2)}
+.btn{border:1px solid var(--surface2);background:var(--bg);min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--nord10);border-color:var(--nord10);color:var(--nord6)}
+.btn[aria-pressed=true]{background:var(--nord11);border-color:var(--nord11);color:var(--nord6)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible,.chip:focus-visible{outline:3px solid var(--nord13);outline-offset:2px}
+.small{font-size:15px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border-radius:var(--r);padding:16px 18px;border-left:6px solid var(--nord15);background:color-mix(in srgb,var(--nord15) 14%,var(--bg))}
+.box.info{border-color:var(--nord8);background:color-mix(in srgb,var(--nord8) 14%,var(--bg))}
+.box b:first-child{display:block;margin-bottom:4px}
+.merk{font-size:clamp(19px,2.4vw,23px);font-weight:600;line-height:1.4;padding:18px 20px;border-radius:var(--r);background:color-mix(in srgb,var(--nord15) 18%,var(--bg));border-left:8px solid var(--nord15);margin:22px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--surface2);vertical-align:top}
+th{font-weight:600}
+.field{display:flex;flex-direction:column;gap:6px;max-width:360px}
+.field label{font-weight:600}
+.field input,.field select{font:16px var(--mono);padding:10px 12px;border:1px solid var(--nord3);border-radius:8px;background:var(--bg)}
+/* Wegweiser-Schritte */
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:18px}
+.job{background:var(--figbg);border:1px solid var(--surface2);border-radius:var(--r);padding:16px}
+.job .n{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--nord13);color:var(--nord0);font:700 16px var(--mono);margin-bottom:8px}
+.job h3{font-size:18px;margin-bottom:4px}
+.job p{margin:0;font-size:16px}
+.sign{background:var(--figbg);border:1px solid var(--surface2);border-radius:var(--r);padding:8px}
+.sign svg{display:block;width:100%;height:auto}
+.sign text{fill:var(--nord0);font:600 15px var(--font)}
+.sign text.f{fill:var(--figink)}
+/* Simulator */
+.simg{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:18px;align-items:start}
+@media(max-width:980px){.simg{grid-template-columns:minmax(0,1fr)}}
+.net{background:var(--figbg);border:1px solid var(--surface2);border-radius:var(--r);overflow:hidden;position:relative}
+.net svg{display:block;width:100%;height:auto}
+@media(max-width:640px){.net{overflow-x:auto}.net svg{min-width:640px}}
+.net text{fill:var(--figink);font:600 21px var(--font)}
+.net text.ip{font:16px var(--mono);opacity:.8}
+.net text.cost{font:600 18px var(--mono);fill:var(--figink)}
+.net .lk{stroke:var(--nord9);stroke-width:5;stroke-linecap:round}
+.net .lk.acc{stroke:var(--nord4);stroke-width:4}
+.net .lk.stau{stroke:var(--nord12);stroke-width:7;stroke-dasharray:3 10}
+.net .lk.weg{stroke:var(--nord11);stroke-width:4;stroke-dasharray:10 9;opacity:.75}
+.net .lk.used{stroke:var(--nord10);stroke-width:8}
+.net .lk.used.stau{stroke:var(--nord12)}
+.net .lk.flash{stroke:var(--nord14)}
+@media (prefers-reduced-motion:no-preference){.net .lk{transition:stroke .4s,stroke-width .2s}}
+.net .hit{stroke:#000;stroke-opacity:0;stroke-width:34;cursor:pointer;pointer-events:stroke}
+.net .hit:focus-visible{stroke:var(--nord13);stroke-opacity:.5;outline:none}
+.net .cbg{fill:var(--figbg);stroke:var(--surface2);stroke-width:2}
+.net .cbg.stau{fill:var(--nord12);stroke:var(--nord12)}
+.net .cbg.weg{fill:var(--nord11);stroke:var(--nord11)}
+.net .rt{cursor:pointer}
+.net .rt circle.body{fill:var(--nord13);stroke:var(--nord0);stroke-width:2}
+.net .rt.home circle.body{fill:var(--nord14)}
+.net .ring{fill:none;stroke:var(--nord10);stroke-width:0}
+.net .rt.insp .ring{stroke-width:5;stroke-dasharray:6 6}
+.net .rt.cur .ring,.net .hs.cur .ring{stroke-width:7;stroke-dasharray:none}
+.net .rt:focus-visible{outline:none}.net .rt:focus-visible .ring{stroke:var(--nord13);stroke-width:6}
+.net .bad circle.body{fill:var(--nord11)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--surface2)}
+.legend i{display:inline-block;width:26px;height:0;border-top:5px solid var(--nord9);vertical-align:middle;margin-right:6px;border-radius:3px}
+.legend i.s{border-top:5px dotted var(--nord12)}.legend i.w{border-top:4px dashed var(--nord11)}.legend i.u{border-top:6px solid var(--nord10)}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--surface);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.band.alt .panel{background:var(--bg)}
+.panel h3{margin:0;font-size:19px}
+.panel p{margin:0;font-size:16px}
+.stepno{font:600 14px var(--mono);color:var(--muted)}
+.pkt{display:flex;flex-wrap:wrap;gap:6px}
+.pf{background:var(--figbg);border:1px solid var(--surface2);border-radius:8px;padding:4px 10px;font-size:13px}
+.pf span{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.pf code{background:none;padding:0;font-size:15px;font-weight:600}
+.pf.ttl{background:var(--nord13);border-color:var(--nord13);color:var(--nord0)}
+.pf.ttl span{color:var(--nord0)}
+.pf.ttl.zero{background:var(--nord11);border-color:var(--nord11);color:var(--nord6)}
+.pf.ttl.zero span{color:var(--nord6)}
+.res{border-radius:12px;padding:10px 12px;font-weight:600;font-size:16px;border-left:6px solid var(--nord14);background:color-mix(in srgb,var(--nord14) 22%,var(--bg))}
+.res.bad{border-color:var(--nord11);background:color-mix(in srgb,var(--nord11) 16%,var(--bg))}
+.rtab table{font-size:15px}
+.rtab td,.rtab th{padding:6px 8px}
+.rtab td.m{font-family:var(--mono);white-space:nowrap}
+.rtab tr.hit td{background:color-mix(in srgb,var(--nord10) 22%,var(--bg));font-weight:600}
+.rtab tr.new td:last-child::after{content:" neu";font:600 11px var(--font);background:var(--nord13);color:var(--nord0);border-radius:4px;padding:1px 5px;margin-left:4px}
+.rtab tr.none td{color:var(--muted);font-style:italic}
+.rtab tr.fault td{background:color-mix(in srgb,var(--nord11) 20%,var(--bg))}
+.rtab .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rtab .hd select{font:15px var(--font);padding:6px 8px;border-radius:8px;border:1px solid var(--nord3);background:var(--bg);min-height:40px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:16px 0 0}
+.dests{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--surface2);background:var(--bg);min-height:44px;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+.chip i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.chip[aria-pressed=true]{border-color:var(--nord10);background:color-mix(in srgb,var(--nord10) 15%,var(--bg))}
+.ctrl .lbl{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.ctrl select{font:16px var(--mono);padding:8px 10px;border-radius:8px;border:1px solid var(--nord3);background:var(--bg);min-height:44px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--nord10)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.simlow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;margin-top:20px;align-items:start}
+@media(max-width:900px){.simlow{grid-template-columns:minmax(0,1fr)}}
+.missions{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.missions li{display:flex;gap:10px;align-items:flex-start;background:var(--figbg);border:1px solid var(--surface2);border-radius:12px;padding:8px 12px;font-size:16px}
+.missions li b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--nord9);font:600 13px var(--mono);margin-top:1px}
+.missions li.ok b{background:var(--nord14);border-color:var(--nord14);color:var(--nord0)}
+.missions li.ok{border-color:var(--nord14)}
+.log table{font-size:15px}
+.log td,.log th{padding:6px 8px}
+.log td.m{font-family:var(--mono);white-space:nowrap}
+.log tr.x td{color:var(--nord11);font-weight:600}
+.log tr.ok td{color:color-mix(in srgb,var(--nord14) 40%,var(--text));font-weight:600}
+/* Routingtabelle lesen */
+.lpm{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.lpm{grid-template-columns:minmax(0,1fr)}}
+.lt td.m{font-family:var(--mono);white-space:nowrap}
+.lt tr.yes td{background:color-mix(in srgb,var(--nord14) 22%,var(--bg))}
+.lt tr.win td{background:color-mix(in srgb,var(--nord10) 28%,var(--bg));font-weight:700}
+.lt td.mk{font-weight:700;white-space:nowrap}
+.verdict{border-radius:var(--r);padding:14px 16px;font-weight:600;border-left:6px solid var(--nord10);background:color-mix(in srgb,var(--nord10) 14%,var(--bg));margin-top:12px}
+.verdict.e{border-color:var(--nord11);background:color-mix(in srgb,var(--nord11) 15%,var(--bg))}
+.ex-b{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.ex-b .btn{min-height:40px;padding:6px 14px;font-size:15px}
+.sorts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:14px}
+.sort{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.sort p{margin:0;font-weight:600}
+.sort .ch{display:flex;gap:6px;flex-wrap:wrap}
+.sort .ch button{flex:1 1 70px;min-height:44px;border-radius:10px;border:1px solid var(--surface2);background:var(--surface);cursor:pointer;font-weight:600}
+.sort .ch button.ok{background:color-mix(in srgb,var(--nord14) 45%,var(--bg));border-color:var(--nord14)}
+.sort .ch button.no{background:color-mix(in srgb,var(--nord11) 30%,var(--bg));border-color:var(--nord11)}
+.sort .why{font-size:15px;margin:0;font-weight:400}
+.score{font:600 20px var(--mono)}
+/* TTL / Traceroute */
+.probes{display:grid;gap:10px;margin:16px 0}
+.probe{display:grid;grid-template-columns:7.5em repeat(4,minmax(0,1fr));gap:6px;align-items:center}
+.probe>span:first-child{font:600 14px var(--mono)}
+.probe .hp{border-radius:10px;padding:8px 6px;text-align:center;font-size:14px;font-weight:600;background:var(--surface);border:1px solid var(--surface2)}
+.band.alt .probe .hp{background:var(--bg)}
+.probe .hp.pass{background:color-mix(in srgb,var(--nord9) 30%,var(--bg))}
+.probe .hp.die{background:var(--nord11);border-color:var(--nord11);color:var(--nord6)}
+.probe .hp.dst{background:var(--nord14);border-color:var(--nord14);color:var(--nord0)}
+.probe .hp.no{opacity:.3}
+@media(max-width:560px){.probe{grid-template-columns:repeat(4,minmax(0,1fr))}.probe>span:first-child{grid-column:1/-1}.probe .hp{font-size:12px;padding:6px 2px}}
+/* Begriffe */
+.gt{all:unset;cursor:help;text-decoration:underline dotted 2px;text-decoration-color:var(--accent);text-underline-offset:3px}
+.gt:hover{background:color-mix(in srgb,var(--nord8) 25%,transparent);border-radius:3px}
+.gt:focus-visible{outline:3px solid var(--nord13);outline-offset:1px;border-radius:3px}
+.tip{position:fixed;z-index:50;background:var(--bg);color:var(--text);border:1px solid var(--surface2);border-left:6px solid var(--nord8);border-radius:12px;padding:12px 40px 12px 14px;box-shadow:0 8px 24px rgba(46,52,64,.25);font-size:15px;line-height:1.5}
+.tip b{display:block;font-size:17px;margin-bottom:4px}
+.tip p{margin:0 0 6px}
+.tv span{font-weight:600}
+.tx{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:6px;background:var(--surface);cursor:pointer}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.gcard{background:var(--surface);border-radius:var(--r);padding:14px 16px;border-top:4px solid var(--nord13)}
+.gcard h3{font-size:18px;margin-bottom:6px}
+.gcard p{font-size:15px;margin:0 0 6px}
+.gcard .tv{color:var(--muted)}
+/* Übungen */
+.devsw{display:inline-flex;gap:4px;background:var(--surface2);padding:4px;border-radius:999px;margin:4px 0 18px}
+.devsw button{border:0;background:none;min-height:44px;padding:8px 18px;border-radius:999px;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+.devsw button[aria-pressed=true]{background:var(--nord10);color:var(--nord6)}
+.devsw svg{width:20px;height:20px}
+.ex{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:20px;margin-bottom:18px}
+.ex>h3{display:flex;gap:12px;align-items:center;font-size:22px}
+.exn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--mono);background:var(--nord13);color:var(--nord0)}
+.exg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media(max-width:820px){.exg{grid-template-columns:minmax(0,1fr)}}
+.ex ol{margin:0 0 12px;padding-left:1.3em}
+.ex li{margin-bottom:6px}
+.ex details{margin-top:12px}
+.term{background:var(--nord0);color:var(--nord6);border-radius:10px;overflow:hidden;border:1px solid var(--nord2)}
+.term .bar{background:var(--nord1);padding:6px 12px;font:13px var(--font);color:var(--nord4);display:flex;justify-content:space-between;gap:8px}
+.term pre{margin:0;padding:12px 14px;font:13px/1.5 var(--mono);overflow-x:auto}
+.term .hl{background:var(--nord13);color:var(--nord0);border-radius:3px;padding:0 2px}
+.term .pr{color:var(--nord8)}
+.ipad{background:var(--nord5);color:var(--nord0);border:10px solid var(--nord1);border-radius:26px;padding:12px 14px;font:15px var(--font)}
+.ipad .nav{display:flex;justify-content:space-between;color:var(--nord10);font-weight:600;margin-bottom:10px}
+.ipad .nav b{color:var(--nord0)}
+.ipad .grp{font-size:12px;color:var(--nord3);margin:10px 4px 4px}
+.ipad .rows{background:var(--nord6);border-radius:10px}
+.ipad .row{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--nord4)}
+.ipad .row:last-child{border-bottom:0}
+.ipad .row span:last-child{color:var(--nord3);font-family:var(--mono);font-size:14px;text-align:right}
+.ipad .row.hl{background:color-mix(in srgb,var(--nord13) 55%,var(--nord6))}
+.ipad .row.hl span:last-child{color:var(--nord0);font-weight:600}
+.inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:10px 0}
+.inrow .field input{width:100%}
+.ckres{font-size:15px;margin-top:4px}
+/* Quiz */
+.q{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.q h3{font-size:18px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--surface2);background:var(--surface);cursor:pointer}
+.opt.ok{background:color-mix(in srgb,var(--nord14) 35%,var(--bg));border-color:var(--nord14)}
+.opt.no{background:color-mix(in srgb,var(--nord11) 25%,var(--bg));border-color:var(--nord11)}
+.fb{margin-top:10px;font-size:16px}
+details{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <p style="margin:0 0 8px"><a href="index.html">← Übersicht</a></p>
+  <h1>Routing: Wie Pakete ihren Weg finden</h1>
+  <p class="lead">Kein Router kennt den ganzen Weg durchs Internet. Trotzdem kommt jedes Paket an. Hier schickst du selbst Pakete los, kappst Leitungen und schaust den Routern beim Entscheiden zu.</p>
+</header>
+<nav class="toc" aria-label="Inhalt">
+  <a href="#idee">Die Idee</a><a href="#simulator">Paket-Simulator</a><a href="#tabelle">Routingtabelle lesen</a><a href="#ttl">TTL und Traceroute</a><a href="#uebungen">Übungen</a><a href="#quiz">Quiz</a><a href="#glossar">Glossar</a>
+</nav>
+
+<section class="band" id="idee"><div class="wrap">
+  <h2>Von Wegweiser zu Wegweiser</h2>
+  <div class="two">
+    <div>
+      <p>Stell dir vor, du wanderst ohne Karte von Zürich nach Paris. An jeder Kreuzung steht ein Wegweiser: «Paris → links». Du musst den ganzen Weg nicht kennen. Es reicht, an jeder Kreuzung dem richtigen Schild zu folgen.</p>
+      <p>Genau so reist ein Paket durchs Internet. Die Kreuzungen sind Router, die Wegweiser stehen in ihrer Routingtabelle. Jeder Router schaut nur auf die Ziel-IP des Pakets und entscheidet: An welchen Nachbarn gebe ich es weiter? Diesen Nachbarn nennt man den nächsten Hop.</p>
+      <p>Die Wegweiser stellen die Router selbst auf: Sie erzählen sich über ein Routingprotokoll laufend, welche Netze sie wie schnell erreichen. Fällt eine Leitung aus, werden die Schilder innert Sekunden umgestellt.</p>
+    </div>
+    <div class="sign"><svg viewBox="0 0 460 260" role="img" aria-label="Eine Kreuzung mit Wegweiser: Paris links, Mailand rechts, alles andere geradeaus">
+      <rect width="460" height="260" fill="var(--nord14)" fill-opacity=".12"/>
+      <path d="M0 200 H460 M230 260 V0" stroke="var(--nord4)" stroke-width="44" fill="none"/>
+      <path d="M0 200 H460 M230 260 V0" stroke="var(--figbg)" stroke-width="3" stroke-dasharray="14 12" fill="none"/>
+      <rect x="236" y="54" width="10" height="150" fill="var(--nord3)"/>
+      <path d="M120 60 H236 V92 H120 L100 76Z" fill="var(--nord13)" stroke="var(--nord0)" stroke-width="2"/><text x="128" y="82">Paris</text>
+      <path d="M246 100 H362 L382 116 L362 132 H246Z" fill="var(--nord13)" stroke="var(--nord0)" stroke-width="2"/><text x="256" y="122">Mailand</text>
+      <path d="M246 140 H362 L382 156 L362 172 H246Z" fill="var(--nord8)" stroke="var(--nord0)" stroke-width="2"/><text x="256" y="162">alles andere</text>
+      <g transform="translate(330 214)"><rect x="-18" y="-13" width="36" height="26" rx="3" fill="var(--nord15)" stroke="var(--nord0)" stroke-width="2"/><path d="M-18 -13 L0 2 L18 -13" fill="none" stroke="var(--nord0)" stroke-width="2"/></g>
+      <text class="f" x="306" y="250" style="font-size:13px">Paket nach Paris</text>
+    </svg></div>
+  </div>
+  <h3 style="margin-top:22px">Was ein Router mit jedem Paket macht</h3>
+  <div class="jobs">
+    <div class="job"><span class="n">1</span><h3>Annehmen</h3><p>Ein Paket kommt über eine Leitung an.</p></div>
+    <div class="job"><span class="n">2</span><h3>Ziel lesen</h3><p>Der Router liest nur die Ziel-IP. Den Inhalt schaut er nicht an.</p></div>
+    <div class="job"><span class="n">3</span><h3>Nachschlagen</h3><p>In der Routingtabelle sucht er die Zeile, die am genauesten zum Ziel passt.</p></div>
+    <div class="job"><span class="n">4</span><h3>TTL senken, weiter</h3><p>Er zieht 1 von der TTL ab. Ist sie noch nicht 0, schickt er das Paket zum nächsten Hop.</p></div>
+  </div>
+  <p class="merk">Kein Router kennt den ganzen Weg. Jeder kennt nur den nächsten Schritt, und das reicht.</p>
+</div></section>
+
+<section class="band alt" id="simulator"><div class="wrap">
+  <h2>Paket-Simulator</h2>
+  <p>Wähle ein Ziel und schicke ein Paket los. Tippe auf eine <strong>Leitung</strong>, um dort einen Stau zu erzeugen; tippst du nochmals, ist sie unterbrochen. Tippe auf einen <strong>Router</strong>, um seine Routingtabelle zu sehen. Die Zahlen auf den Leitungen sind die Zeit, die ein Paket für diese Strecke braucht.</p>
+  <div class="simg">
+    <div class="net" id="net"></div>
+    <div class="side">
+      <div class="panel" aria-live="polite">
+        <div class="stepno" id="pno">Bereit</div>
+        <h3 id="pti">Wohin soll das Paket?</h3>
+        <p id="ptx"></p>
+        <div class="pkt" id="pkt"></div>
+        <div id="pres"></div>
+      </div>
+      <div class="panel rtab">
+        <div class="hd"><h3>Routingtabelle</h3><select id="insp" aria-label="Router wählen"></select></div>
+        <div class="scroll" id="rtab"></div>
+        <p class="small" id="rnote"></p>
+      </div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div><span class="lbl" id="dl">Ziel</span><div class="dests" role="group" aria-labelledby="dl" id="dests"></div></div>
+    <div><label class="lbl" for="ttlsel">Start-TTL</label><select id="ttlsel"><option>1</option><option>2</option><option>3</option><option>5</option><option selected>8</option><option>16</option><option>64</option></select></div>
+    <label class="chk"><input type="checkbox" id="stepm" checked>An jedem Router anhalten</label>
+  </div>
+  <div class="ctrl" style="margin-top:10px">
+    <div class="btns">
+      <button class="btn pri" type="button" id="send">Paket senden</button>
+      <button class="btn pri" type="button" id="next" disabled>Weiter →</button>
+      <button class="btn" type="button" id="trace">Traceroute starten</button>
+      <button class="btn" type="button" id="fault" aria-pressed="false">Fehler einbauen</button>
+      <button class="btn" type="button" id="fix">Alles reparieren</button>
+    </div>
+  </div>
+  <div class="simlow">
+    <div>
+      <h3>Aufträge <span class="score" id="mscore"></span></h3>
+      <ol class="missions" id="missions"></ol>
+    </div>
+    <div class="log">
+      <h3 id="logt">Fahrtenbuch</h3>
+      <div class="scroll"><table><thead id="logh"></thead><tbody id="logb"></tbody></table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="tabelle"><div class="wrap">
+  <h2>Eine Routingtabelle lesen</h2>
+  <div class="lpm">
+    <div>
+      <p>Ein Router im Internet hat keine Zeile für jedes einzelne Gerät, sondern eine Zeile für ganze Netze. Die Zahl nach dem Schrägstrich sagt, wie viele Bit der IP-Adresse zum Netz gehören:</p>
+      <ul>
+        <li><code>/24</code>: die ersten drei Zahlen müssen stimmen (wie Postleitzahl und Strasse)</li>
+        <li><code>/16</code>: die ersten zwei Zahlen müssen stimmen (wie nur die Postleitzahl)</li>
+        <li><code>/0</code>: nichts muss stimmen. Diese Zeile passt auf jedes Ziel. Sie heisst Standardroute.</li>
+      </ul>
+      <p>Passen mehrere Zeilen, gewinnt die <strong>genaueste</strong>, also die mit der grössten Zahl nach dem Schrägstrich. Die Standardroute kommt nur zum Zug, wenn sonst nichts passt.</p>
+      <div class="box info"><b>Alltag</b>Auf der Post gilt: Ein Fach «Bern, Bundesgasse» schlägt das Fach «Bern» und das schlägt den Sack «Ausland und Rest».</div>
+    </div>
+    <div>
+      <h3>Routingtabelle von Router Zürich</h3>
+      <div class="field" style="max-width:none"><label for="lq">Ziel-IP eingeben</label><input id="lq" value="10.20.30.5" autocomplete="off" inputmode="decimal" spellcheck="false"></div>
+      <div class="ex-b"><button class="btn" type="button" data-l="10.20.30.5">10.20.30.5</button><button class="btn" type="button" data-l="10.20.7.1">10.20.7.1</button><button class="btn" type="button" data-l="203.0.113.10">203.0.113.10</button><button class="btn" type="button" data-l="8.8.8.8">8.8.8.8</button></div>
+      <div class="scroll"><table class="lt"><thead><tr><th>Ziel-Netz</th><th>Nächster Hop</th><th>passt?</th></tr></thead><tbody id="lt"></tbody></table></div>
+      <div class="verdict" id="lv" aria-live="polite"></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;margin-top:28px">
+    <h3 style="margin:0">Wohin schickt Zürich das Paket?</h3>
+    <div><span class="score" id="wscore"></span> <button class="btn" id="wreset" type="button">Neu starten</button></div>
+  </div>
+  <p class="small">Benutze die Tabelle oben. Ausprobieren im Eingabefeld ist erlaubt.</p>
+  <div class="sorts" id="wohin"></div>
+</div></section>
+
+<section class="band alt" id="ttl"><div class="wrap">
+  <h2>TTL: das Verfallsdatum eines Pakets</h2>
+  <div class="two">
+    <div>
+      <p>Was passiert, wenn zwei Router falsch eingestellt sind und sich ein Paket gegenseitig zuschieben? Ohne Bremse würde es ewig im Kreis fahren und Leitungen verstopfen. Darum trägt jedes Paket eine Zahl: die TTL (Time To Live).</p>
+      <p>Jeder Router zieht 1 ab. Erreicht die TTL 0, wirft der Router das Paket weg und schickt dem Absender eine kurze Nachricht: «Zeit abgelaufen». Windows startet mit TTL 128, Linux und Apple-Geräte mit 64. Im Simulator kannst du kleinere Werte wählen.</p>
+      <div class="box"><b>Alltag</b>Wie ein Ticket für 64 Haltestellen: Bei jeder Haltestelle wird es einmal entwertet. Ist es voll, musst du aussteigen, egal wo du bist.</div>
+      <p style="margin-top:16px">Probier es im <a href="#simulator">Simulator</a> aus: Drücke «Fehler einbauen» und schicke ein Paket zum Webserver.</p>
+    </div>
+    <div>
+      <h3>Der Traceroute-Trick</h3>
+      <p>Traceroute nutzt die TTL absichtlich: Es schickt zuerst ein Paket mit TTL 1. Der erste Router setzt sie auf 0, wirft das Paket weg und meldet sich: So kennt man Router 1. Dann TTL 2, TTL 3 und so weiter, bis das Ziel antwortet.</p>
+      <div class="probes" aria-label="Traceroute in drei Schritten">
+        <div class="probe"><span>TTL 1</span><span class="hp die">Router 1 ✕</span><span class="hp no">Router 2</span><span class="hp no">Router 3</span><span class="hp no">Ziel</span></div>
+        <div class="probe"><span>TTL 2</span><span class="hp pass">Router 1</span><span class="hp die">Router 2 ✕</span><span class="hp no">Router 3</span><span class="hp no">Ziel</span></div>
+        <div class="probe"><span>TTL 3</span><span class="hp pass">Router 1</span><span class="hp pass">Router 2</span><span class="hp die">Router 3 ✕</span><span class="hp no">Ziel</span></div>
+        <div class="probe"><span>TTL 4</span><span class="hp pass">Router 1</span><span class="hp pass">Router 2</span><span class="hp pass">Router 3</span><span class="hp dst">Ziel ✓</span></div>
+      </div>
+      <p class="small">✕ heisst: Hier wurde die TTL 0, dieser Router hat «Zeit abgelaufen» zurückgeschickt und damit verraten, wer er ist.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="uebungen"><div class="wrap">
+  <h2>Praktische Übungen</h2>
+  <p>Jetzt schaust du dir die Wege deiner eigenen Pakete an. Wähle aus, womit du arbeitest. Deine Eingaben bleiben nur in deinem Browser.</p>
+  <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
+    <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
+    <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
+  </div>
+  <div id="exs"></div>
+  <div class="box info"><b>Wenn etwas nicht geht</b>Manche Schulnetze blockieren Traceroute oder Ping. Dann siehst du Sterne <code>*</code> und «Zeitüberschreitung der Anforderung». Das heisst nur, dass ein Router nicht antworten will; das Paket kann trotzdem weitergekommen sein. Arbeite in diesem Fall mit den Beispielausgaben.</div>
+</div></section>
+
+<section class="band alt" id="quiz"><div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px">
+    <h2>Teste dein Wissen</h2>
+    <div><span class="score" id="score"></span> <button class="btn" id="qreset" type="button">Neu starten</button></div>
+  </div>
+  <div id="qs"></div>
+</div></section>
+
+<section class="band" id="glossar"><div class="wrap">
+  <h2>Glossar</h2>
+  <p>Alle Fachbegriffe dieser Seite mit Erklärung und Alltagsvergleich. Im Text kannst du jeden gepunktet unterstrichenen Begriff antippen.</p>
+  <div class="field" style="margin-bottom:16px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. TTL" autocomplete="off"></div>
+  <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
+</div></section>
+<footer>Die Ziel-Adressen 192.0.2.x, 198.51.100.x und 203.0.113.x sind für Beispiele reserviert. Die Router-Adressen 10.x.x.x sind private Adressen, wie sie in Provider-Netzen oft vorkommen. Die Zeiten im Simulator sind erfunden, liegen aber in einer realistischen Grössenordnung. Vereinfacht: Der Rückweg und die Adressübersetzung (NAT) im Heimrouter sind weggelassen.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ST={};try{ST=JSON.parse(localStorage.getItem('routing-v1'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('routing-v1',JSON.stringify(ST))}catch(e){}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- Begriffe ---------- */
+const G=[
+ {k:'Router',m:'Routers?|Routern',d:'Gerät, das Netze verbindet. Es liest die Ziel-IP eines Pakets, schlägt in seiner Routingtabelle nach und gibt das Paket an den nächsten Hop weiter.',v:'Eine Kreuzung mit Wegweiser.'},
+ {k:'Routing',m:'Routing',d:'Das Finden des Wegs für Pakete durch ein Netz aus vielen Routern. Jeder Router entscheidet nur über den nächsten Schritt.',v:'Wandern von Wegweiser zu Wegweiser.'},
+ {k:'Routingtabelle',m:'Routingtabellen?',d:'Liste in jedem Router: Für jedes Ziel-Netz steht dort, an welchen Nachbarn (nächster Hop) ein Paket geht. Dazu oft eine Standardroute für alles andere.',v:'Die Schilder an einer Kreuzung.'},
+ {k:'Nächster Hop',m:'nächste[nr]? Hop',d:'Der direkte Nachbar-Router, an den ein Router ein Paket als Nächstes weitergibt. Auf Englisch Next Hop.',v:'Die nächste Kreuzung, zu der dich das Schild schickt.'},
+ {k:'Hop',m:'Hops?',d:'Ein Sprung von einem Router zum nächsten. Die Anzahl Hops sagt, über wie viele Router ein Paket gereist ist.',v:'Eine Haltestelle auf einer Zugfahrt.'},
+ {k:'TTL',m:'TTL',d:'Time To Live: Zahl im Paket, die jeder Router um 1 senkt. Bei 0 wird das Paket verworfen und der Absender bekommt «Zeit abgelaufen». So kreisen Pakete nie ewig.',v:'Ein Ticket, das bei jeder Haltestelle entwertet wird.'},
+ {k:'Standardroute',m:'Standardrouten?',d:'Zeile 0.0.0.0/0 in einer Routingtabelle. Sie passt auf jedes Ziel und wird benutzt, wenn keine genauere Zeile passt. Im Heimnetz zeigt sie auf den Router (Standardgateway).',v:'Das Schild «alle anderen Richtungen».'},
+ {k:'Standardgateway',m:'Standardgateways?',d:'Der Router, an den ein Gerät alles schickt, was nicht im eigenen Netz liegt. Auf dem iPad heisst er einfach «Router».',v:'Die Haustür, durch die alles nach draussen geht.'},
+ {k:'Routingprotokoll',m:'Routingprotokolle?s?',d:'Regeln, mit denen Router sich gegenseitig mitteilen, welche Netze sie wie gut erreichen. Daraus berechnet jeder Router seine Tabelle. Beispiele: OSPF im Netz eines Providers, BGP zwischen Providern.',v:'Nachbarn, die sich gegenseitig Baustellen und Umleitungen melden.'},
+ {k:'Traceroute',m:'Traceroute|tracert',d:'Programm, das alle Router auf dem Weg zu einem Ziel anzeigt. Es schickt Pakete mit TTL 1, 2, 3 … und sammelt die «Zeit abgelaufen»-Meldungen. Unter Windows heisst es tracert.',v:'Die Liste aller Haltestellen einer Zugfahrt.'},
+ {k:'Ping',m:'[Pp]ing',d:'Programm, das ein kleines Testpaket an ein Ziel schickt und misst, wie lange die Antwort braucht.',v:'Ein Echo in den Bergen: rufen und horchen.'},
+ {k:'ICMP',m:'ICMP',d:'Internet Control Message Protocol: kurze Kontrollnachrichten im Internet, zum Beispiel «Zeit abgelaufen», «Ziel nicht erreichbar» oder die Antwort auf Ping.',v:'Die Zettel, die die Post zurückschickt: «Empfänger unbekannt».'},
+ {k:'Paket',m:'Pakete?n?s?',d:'Kleine Dateneinheit, in die grosse Daten zerlegt werden. Jedes trägt Absender-IP, Ziel-IP und TTL und reist für sich allein.',v:'Ein einzelner Brief mit Adresse.'},
+ {k:'IP-Adresse',m:'IP-Adressen?|Ziel-IP|IP',d:'Adresse eines Geräts im Netz. Der vordere Teil nennt das Netz, der hintere das Gerät. Router schauen nur auf den Netzteil der Ziel-IP.',v:'Postadresse mit Postleitzahl.'},
+ {k:'Netz (Präfix)',m:'Ziel-Netze?s?|Netzteil',d:'Alle IP-Adressen mit gleichem Anfang. 203.0.113.0/24 heisst: alle Adressen, die mit 203.0.113 beginnen. Die Zahl nach dem Schrägstrich gibt an, wie viele Bit zum Netz gehören.',v:'Alle Häuser mit derselben Postleitzahl.'},
+ {k:'Provider',m:'Providers?',d:'Firma, die dir den Internetanschluss liefert und Router im ganzen Land betreibt, zum Beispiel Swisscom, Sunrise oder Salt.',v:'Das Verkehrsunternehmen, dem das Streckennetz gehört.'},
+ {k:'Latenz',m:'Latenz|Millisekunden?',d:'Die Zeit, die ein Paket für eine Strecke braucht, gemessen in Millisekunden (ms). 1000 ms sind eine Sekunde.',v:'Die Fahrzeit zwischen zwei Haltestellen.'},
+ {k:'Schleife',m:'Schleifen?',d:'Fehler, bei dem Router sich ein Paket im Kreis zuschieben. Die TTL sorgt dafür, dass es nach einer Weile verworfen wird.',v:'Ein Kreisel, aus dem man nicht mehr herausfindet.'},
+ {k:'Heimrouter',m:'Heimrouters?',d:'Der Router bei dir zu Hause oder im Schulhaus. Er verbindet das lokale Netz mit dem Netz des Providers und hat meist nur eine Standardroute nach draussen.',v:'Die Haustür, die direkt auf die Strasse führt.'}];
+const GRE=new RegExp('(^|[^\\wÄÖÜäöü@./:-])('+G.map((g,i)=>`(?<g${i}>${g.m})`).join('|')+')(?![\\wÄÖÜäöü-])');
+const SKIP='strong,.verdict,.sort,svg,code,pre,button,input,select,label,h1,h2,h3,summary,th,td,nav,.gt,.term,.ipad,.merk,.pkt,.res,.stepno,.probe,.devsw,#gl,.tip,script,style,a,footer,.score';
+function terms(root){
+ const seen=new Set(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),list=[];
+ while(walk.nextNode())list.push(walk.currentNode);
+ list.forEach(n=>{let node=n;
+  for(;;){const m=GRE.exec(node.nodeValue);if(!m)break;const gi=+Object.keys(m.groups).find(k=>m.groups[k]!==undefined).slice(1);
+   const st=m.index+m[1].length,ln=m[2].length;
+   if(seen.has(gi)){node=node.splitText(st+ln);continue}
+   seen.add(gi);const w=node.splitText(st),rest=w.splitText(ln);
+   const b=document.createElement('button');b.type='button';b.className='gt';b.dataset.g=gi;b.textContent=w.nodeValue;b.setAttribute('aria-haspopup','dialog');w.replaceWith(b);node=rest}});
+}
+const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.appendChild(tip);
+let tipFor=null;
+function openTip(b){
+ const g=G[+b.dataset.g];tipFor=b;
+ tip.innerHTML=`<b></b><p></p><p class="tv"><span>Vergleich:</span> </p><button type="button" class="tx" aria-label="Schliessen">✕</button>`;
+ tip.querySelector('b').textContent=g.k;tip.querySelector('p').textContent=g.d;tip.querySelector('.tv').append(g.v);
+ tip.hidden=false;const r=b.getBoundingClientRect(),W=Math.min(340,innerWidth-24);tip.style.width=W+'px';
+ let x=Math.min(Math.max(12,r.left),innerWidth-W-12),y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px';
+ const h=tip.offsetHeight;if(y+h>innerHeight-8&&r.top-h-8>0)tip.style.top=(r.top-h-8)+'px';
+ tip.querySelector('.tx').onclick=closeTip;tip.querySelector('.tx').focus({preventScroll:true});
+}
+function closeTip(){tip.hidden=true;if(tipFor)tipFor.focus({preventScroll:true});tipFor=null}
+document.addEventListener('click',e=>{const b=e.target.closest('.gt');if(b){e.stopPropagation();tipFor===b&&!tip.hidden?closeTip():openTip(b);return}if(!tip.hidden&&!tip.contains(e.target))closeTip()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden)closeTip()});
+addEventListener('scroll',()=>{if(!tip.hidden){tip.hidden=true;tipFor=null}},{passive:true});
+function rGl(){
+ const q=($('#glq').value||'').trim().toLowerCase();
+ const L=G.filter(g=>!q||(g.k+' '+g.d+' '+g.v).toLowerCase().includes(q)).sort((a,b)=>a.k.localeCompare(b.k,'de'));
+ const gl=$('#gl');gl.innerHTML='';
+ L.forEach(g=>{const c=document.createElement('div');c.className='gcard';c.innerHTML='<h3></h3><p></p><p class="tv"><span>Vergleich:</span> </p>';c.querySelector('h3').textContent=g.k;c.querySelector('p').textContent=g.d;c.querySelector('.tv').append(g.v);gl.appendChild(c)});
+ $('#glnone').hidden=L.length>0;
+}
+$('#glq').addEventListener('input',rGl);rGl();
+
+/* ---------- Netz ---------- */
+const RT={
+ hr:{n:'Heimrouter',ip:'192.168.1.1',x:190,y:270,home:1},
+ zh:{n:'Zürich',ip:'10.1.0.1',x:330,y:270},
+ bs:{n:'Basel',ip:'10.2.0.1',x:490,y:130},
+ be:{n:'Bern',ip:'10.3.0.1',x:490,y:410},
+ fr:{n:'Frankfurt',ip:'10.4.0.1',x:680,y:130},
+ mi:{n:'Mailand',ip:'10.5.0.1',x:680,y:410},
+ lo:{n:'London',ip:'10.6.0.1',x:870,y:130},
+ pa:{n:'Paris',ip:'10.7.0.1',x:870,y:410}};
+const HS={
+ pc:{n:'Laptop',ip:'192.168.1.20',x:60,y:270,at:'hr',c:'--nord8'},
+ web:{n:'Webserver',ip:'203.0.113.10',net:'203.0.113.0/24',x:1010,y:410,at:'pa',c:'--nord15'},
+ vid:{n:'Videodienst',ip:'192.0.2.80',net:'192.0.2.0/24',x:1010,y:130,at:'lo',c:'--nord14'},
+ game:{n:'Spielserver',ip:'198.51.100.20',net:'198.51.100.0/24',x:680,y:540,at:'mi',c:'--nord12'}};
+const DEST=['web','vid','game'];
+const LK=[['zh','bs',4],['zh','be',3],['bs','be',3],['bs','fr',6],['be','mi',5],['bs','mi',9],['fr','mi',7],['fr','lo',8],['fr','pa',7],['mi','pa',10],['lo','pa',5]].map(([a,b,c])=>({a,b,c,id:a+'-'+b}));
+const ACC=[['pc','hr',1],['hr','zh',8],['lo','vid',1],['pa','web',1],['mi','game',1]];
+const LS={};LK.forEach(l=>LS[l.id]=(ST.ls&&ST.ls[l.id])||'ok');
+let fault=!!ST.fault;
+const lkOf=(a,b)=>LK.find(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));
+const costL=(l,st)=>{const s=(st||LS)[l.id];return s==='weg'?Infinity:s==='stau'?l.c*5:l.c};
+function costAB(a,b){const l=lkOf(a,b);if(l)return costL(l);const x=ACC.find(x=>(x[0]===a&&x[1]===b)||(x[0]===b&&x[1]===a));return x?x[2]:Infinity}
+function dijkstra(src,st){
+ const D={},P={},Q=new Set(Object.keys(RT).filter(k=>k!=='hr'));Q.forEach(k=>D[k]=Infinity);D[src]=0;
+ while(Q.size){let u=null;Q.forEach(k=>{if(u===null||D[k]<D[u])u=k});if(D[u]===Infinity)break;Q.delete(u);
+  LK.forEach(l=>{const v=l.a===u?l.b:l.b===u?l.a:null;if(!v||!Q.has(v))return;const d=D[u]+costL(l,st);if(d<D[v]){D[v]=d;P[v]=u}})}
+ return{D,P};
+}
+function route(r,dk,st,noFault){
+ const d=HS[dk];
+ if(r==='hr')return{nh:'zh',def:1};
+ if(d.at===r)return{nh:'direct',cost:1};
+ if(fault&&!noFault&&dk==='web'&&(r==='bs'||r==='be')){const nh=r==='bs'?'be':'bs';const l=lkOf(r,nh);return costL(l,st)===Infinity?{nh:null}:{nh,cost:l.c,fault:1}}
+ const {D,P}=dijkstra(r,st);if(D[d.at]===Infinity)return{nh:null};
+ let v=d.at;while(P[v]!==r)v=P[v];return{nh:v,cost:D[d.at]+1};
+}
+let TAB={},OLD={};
+function calc(){OLD=TAB;TAB={};for(const r in RT){TAB[r]={};DEST.forEach(dk=>TAB[r][dk]=route(r,dk))}}
+function defaultPath(dk){const st={};LK.forEach(l=>st[l.id]='ok');const p=['hr'];let r='zh';p.push(r);for(let i=0;i<12;i++){const x=route(r,dk,st,true);if(x.nh==='direct'||!x.nh)break;r=x.nh;p.push(r)}return p.join()}
+
+/* ---------- Zeichnen ---------- */
+const net=$('#net'),NS='http://www.w3.org/2000/svg';
+const RICON='M-13,-5h20M3,-10l6,5-6,5M13,5h-20M-3,0l-6,5 6,5';
+const HICON={pc:'M-18,-13h36v22h-36zM-24,13h48',web:'M-14,-17h28v10h-28zM-14,-4h28v10h-28zM-14,9h28v8h-28z',vid:'M-16,-12h32v24h-32zM-5,-6l10,6-10,6z',game:'M-18,-8h36a6,6 0 0 1 0,16h-36a6,6 0 0 1 0,-16zM-11,-3v6M-14,0h6M10,-2h.1M14,2h.1'};
+let insp=ST.insp&&RT[ST.insp]?ST.insp:'zh',cur=null,dest=DEST.includes(ST.dest)?ST.dest:'web',used=new Set();
+function drawNet(){
+ let h=`<svg viewBox="0 0 1080 600" role="img" aria-label="Netzkarte: Laptop und Heimrouter links, Router in Zürich, Basel, Bern, Frankfurt, Mailand, London und Paris, rechts Webserver, Videodienst und Spielserver">`;
+ h+=`<rect x="14" y="150" width="236" height="200" rx="22" fill="var(--nord8)" fill-opacity=".12" stroke="var(--nord8)" stroke-dasharray="8 6"/><text x="30" y="178" style="font-size:17px;opacity:.75">Heimnetz</text>`;
+ ACC.forEach(([a,b])=>{const A=RT[a]||HS[a],B=RT[b]||HS[b];h+=`<line class="lk acc" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`});
+ LK.forEach(l=>{const A=RT[l.a],B=RT[l.b];h+=`<line class="lk" id="l-${l.id}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`});
+ LK.forEach(l=>{const A=RT[l.a],B=RT[l.b];h+=`<line class="hit" data-l="${l.id}" tabindex="0" role="button" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"><title>Leitung ${RT[l.a].n}–${RT[l.b].n}</title></line>`});
+ LK.forEach(l=>{const A=RT[l.a],B=RT[l.b],mx=(A.x+B.x)/2,my=(A.y+B.y)/2;h+=`<g id="c-${l.id}" pointer-events="none" transform="translate(${mx},${my})"><rect class="cbg" x="-36" y="-17" width="72" height="34" rx="17"/><text class="cost" text-anchor="middle" y="6"></text></g>`});
+ for(const k in HS){const n=HS[k];h+=`<g class="hs" id="n-${k}" transform="translate(${n.x},${n.y})"><rect class="ring" x="-44" y="-36" width="88" height="72" rx="20"/><rect x="-36" y="-28" width="72" height="56" rx="14" fill="var(${n.c})" stroke="var(--nord0)" stroke-width="2"/><path d="${HICON[k]}" fill="none" stroke="var(--nord0)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+
+  (k==='game'?`<text x="50" y="-2">${n.n}</text><text class="ip" x="50" y="20">${n.ip}</text>`:k==='pc'?`<text y="-48" text-anchor="middle">${n.n}</text><text class="ip" y="54" text-anchor="middle">${n.ip}</text>`:`<text y="${n.y<300?-48:56}" text-anchor="middle">${n.n}</text><text class="ip" y="${n.y<300?-72:78}" text-anchor="middle">${n.ip}</text>`)+`</g>`}
+ for(const k in RT){const n=RT[k],up=n.y<200;h+=`<g class="rt${n.home?' home':''}" id="n-${k}" data-r="${k}" tabindex="0" role="button" aria-label="Routingtabelle von ${n.n} zeigen" transform="translate(${n.x},${n.y})"><circle class="ring" r="40"/><circle class="body" r="30"/><path d="${RICON}" fill="none" stroke="var(--nord0)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text y="${up?-46:56}" text-anchor="middle">${n.n}</text><text class="ip" y="${up?-70:78}" text-anchor="middle">${n.ip}</text></g>`}
+ h+=`<g id="pk" style="display:none" pointer-events="none"><rect x="-22" y="-16" width="44" height="32" rx="4" fill="var(--nord15)" stroke="var(--nord0)" stroke-width="2.5"/><path d="M-22 -16 L0 3 L22 -16" fill="none" stroke="var(--nord0)" stroke-width="2.5"/><circle cx="22" cy="-16" r="15" fill="var(--nord13)" stroke="var(--nord0)" stroke-width="2"/><text id="pkt-t" x="22" y="-10" text-anchor="middle" style="font:700 16px var(--mono);fill:var(--nord0)"></text></g>`;
+ h+=`</svg><div class="legend"><span><i></i>Leitung</span><span><i class="s"></i>Stau</span><span><i class="w"></i>unterbrochen</span><span><i class="u"></i>Weg des Pakets</span></div>`;
+ net.innerHTML=h;
+ net.querySelectorAll('.hit').forEach(x=>{const f=()=>cycle(x.dataset.l);x.addEventListener('click',f);x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+ net.querySelectorAll('.rt').forEach(x=>{const f=()=>{insp=x.dataset.r;ST.insp=insp;save();rTab()};x.addEventListener('click',f);x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+}
+function rLinks(){
+ LK.forEach(l=>{const s=LS[l.id],ln=net.querySelector('#l-'+l.id),c=net.querySelector('#c-'+l.id);
+  ln.setAttribute('class','lk'+(s!=='ok'?' '+s:'')+(used.has(l.id)?' used':''));
+  c.querySelector('rect').setAttribute('class','cbg'+(s!=='ok'?' '+s:''));
+  c.querySelector('text').textContent=s==='weg'?'✕':s==='stau'?(l.c*5)+' ms':l.c+' ms';
+  c.querySelector('text').style.fill=s==='weg'?'#fff':s==='stau'?'var(--nord0)':'';
+  net.querySelector(`.hit[data-l="${l.id}"]`).setAttribute('aria-label',`Leitung ${RT[l.a].n}–${RT[l.b].n}: ${s==='weg'?'unterbrochen':s==='stau'?'Stau, '+l.c*5+' ms':l.c+' ms'}. Antippen zum Ändern.`)});
+ net.querySelectorAll('.rt,.hs').forEach(g=>{const k=g.id.slice(2);g.classList.toggle('insp',k===insp);g.classList.toggle('cur',k===cur)});
+}
+function flash(){if(RM.matches)return;net.querySelectorAll('.lk:not(.acc)').forEach(l=>l.classList.add('flash'));setTimeout(()=>net.querySelectorAll('.lk.flash').forEach(l=>l.classList.remove('flash')),600)}
+function cycle(id){
+ LS[id]=LS[id]==='ok'?'stau':LS[id]==='stau'?'weg':'ok';ST.ls={...LS};save();
+ calc();flash();rLinks();rTab(true);
+ const l=LK.find(x=>x.id===id);
+ if(!busy)setPanel('Leitung geändert',`${RT[l.a].n}–${RT[l.b].n}: ${LS[id]==='weg'?'unterbrochen':LS[id]==='stau'?'Stau, jetzt '+l.c*5+' ms':'wieder normal, '+l.c+' ms'}`,'Die Router haben es über das Routingprotokoll sofort erfahren und ihre Tabellen neu berechnet. Geänderte Zeilen sind mit «neu» markiert.');
+}
+/* Routingtabelle */
+const insel=$('#insp');insel.innerHTML=Object.keys(RT).map(k=>`<option value="${k}">${RT[k].n}</option>`).join('');
+insel.onchange=()=>{insp=insel.value;ST.insp=insp;save();rTab()};
+let hitRow=null;
+function rTab(markNew){
+ insel.value=insp;rLinks();
+ const r=insp,T=TAB[r];let h='<table><thead><tr><th>Ziel-Netz</th><th>Nächster Hop</th><th>Zeit</th></tr></thead><tbody>';
+ if(r==='hr'){
+  h+=`<tr${hitRow==='lan'?' class="hit"':''}><td class="m">192.168.1.0/24</td><td>direkt (Heimnetz)</td><td class="m">–</td></tr>`;
+  h+=`<tr${hitRow==='def'?' class="hit"':''}><td class="m">0.0.0.0/0</td><td>Zürich</td><td class="m">–</td></tr>`;
+ }else DEST.forEach(dk=>{const x=T[dk],o=OLD[r]&&OLD[r][dk],nw=markNew&&o&&(o.nh!==x.nh||o.cost!==x.cost);
+  const cls=[hitRow===dk?'hit':'',nw?'new':'',x.nh?'':'none',x.fault?'fault':''].filter(Boolean).join(' ');
+  h+=`<tr class="${cls}"><td class="m">${HS[dk].net}</td><td>${x.nh==='direct'?'direkt: '+HS[dk].n:x.nh?RT[x.nh].n+(x.fault?' (falsch!)':''):'kein Weg'}</td><td class="m">${x.nh&&!x.fault?x.cost+' ms':'–'}</td></tr>`});
+ h+='</tbody></table>';
+ $('#rtab').innerHTML=h;
+ $('#rnote').textContent=r==='hr'?'Der Heimrouter kennt nur sein eigenes Netz. Alles andere schickt er mit der Standardroute 0.0.0.0/0 zum Provider nach Zürich.':fault&&(r==='bs'||r==='be')?'Hier hat jemand eine Route von Hand falsch eingetragen. Sie zeigt auf den Nachbarn, der wieder zurückzeigt.':'Die Zeit ist die schnellste Gesamtzeit bis zum Ziel. Das Routingprotokoll hat sie aus den Leitungszeiten berechnet.';
+}
+
+/* ---------- Paket unterwegs ---------- */
+const pk=()=>net.querySelector('#pk');
+let busy=false,run=0,waitRes=null,hops=[],trRows=[],mode='send';
+function place(x,y){pk().setAttribute('transform',`translate(${x},${y})`)}
+async function move(a,b,cost,fast,id){
+ const A=RT[a]||HS[a],B=RT[b]||HS[b];
+ const D=RM.matches?0:Math.min(2600,(fast?120+cost*12:380+cost*45));const t0=performance.now();
+ while(true){if(id!==run)throw'stop';const f=D?Math.min(1,(performance.now()-t0)/D):1,e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;place(A.x+(B.x-A.x)*e,A.y+(B.y-A.y)*e);if(f>=1)break;await new Promise(r=>requestAnimationFrame(r))}
+}
+async function pause(fast,id){
+ if(id!==run)throw'stop';
+ if(fast){await sleep(RM.matches?60:160)}
+ else if($('#stepm').checked){$('#next').disabled=false;await new Promise(r=>waitRes=r);$('#next').disabled=true}
+ else await sleep(850);
+ if(id!==run)throw'stop';
+}
+function setPanel(no,ti,tx,pf,res){
+ $('#pno').textContent=no;$('#pti').textContent=ti;const p=$('#ptx');p.textContent=tx;terms(p);
+ $('#pkt').innerHTML=pf||'';$('#pres').innerHTML=res||'';
+}
+const pfx=(ttl,zero)=>`<div class="pf"><span>Ziel-IP</span><code>${HS[dest].ip}</code></div><div class="pf ttl${zero?' zero':''}"><span>TTL</span><code>${ttl}</code></div>`;
+async function travel(ttl0,fast,id){
+ const d=HS[dest];let ttl=ttl0,t=0,path=['hr'];used=new Set();cur='pc';hops=fast?hops:[];
+ const P=pk();P.style.display='';place(HS.pc.x,HS.pc.y);$('#pkt-t').textContent=ttl;rLinks();
+ if(!fast){setPanel('Start: Laptop',`Paket an ${d.n}`,`Der Laptop vergleicht: Liegt ${d.ip} im eigenen Netz 192.168.1.0/24? Nein. Also schickt er das Paket an sein Standardgateway, den Heimrouter.`,pfx(ttl));rLog();await pause(false,id)}
+ await move('pc','hr',1,fast,id);t+=1;
+ let r='hr';
+ for(;;){
+  cur=r;insp=r;ttl--;$('#pkt-t').textContent=ttl;
+  const x=r==='hr'?{nh:'zh',def:1}:TAB[r][dest];hitRow=r==='hr'?'def':dest;
+  if(!fast){hops.push({r,ttl,t,res:ttl===0?'x':''});}
+  rTab();
+  if(ttl<=0){
+   const res=`TTL ist 0: ${RT[r].n} verwirft das Paket und schickt dem Laptop «Zeit abgelaufen».`;
+   if(!fast){setPanel(`Router ${RT[r].n}`,'TTL abgelaufen',`Die TTL war 1, ${RT[r].n} hat sie auf 0 gesenkt. Das Paket darf nicht weiter. ${fault&&(r==='bs'||r==='be')&&dest==='web'?'Es ist zwischen Basel und Bern im Kreis gefahren: eine Schleife.':''}`,pfx(0,1),`<div class="res bad">✕ ${res}</div>`);rLog()}
+   net.querySelector('#n-'+r).classList.add('bad');
+   return{type:'ttl',r,t,path,loop:fault&&dest==='web'&&(r==='bs'||r==='be')}}
+  if(!x.nh){
+   if(!fast){setPanel(`Router ${RT[r].n}`,'Kein Weg zum Ziel',`In der Routingtabelle von ${RT[r].n} gibt es keinen Weg zu ${d.net}: Alle Leitungen dorthin sind unterbrochen.`,pfx(ttl),`<div class="res bad">✕ ${RT[r].n} verwirft das Paket und schickt dem Laptop «Ziel nicht erreichbar».</div>`);hops[hops.length-1].res='u';rLog()}
+   net.querySelector('#n-'+r).classList.add('bad');
+   return{type:'unreach',r,t,path}}
+  if(!fast){
+   const tx=r==='hr'?`Der Heimrouter senkt die TTL auf ${ttl}. Für ${d.ip} hat er keine eigene Zeile, also gilt die Standardroute 0.0.0.0/0: weiter zum Provider in Zürich.`:
+    x.nh==='direct'?`TTL jetzt ${ttl}. ${d.ip} gehört zum Netz ${d.net}, und das ist direkt an ${RT[r].n} angeschlossen. Der Router übergibt das Paket dem ${d.n}.`:
+    `TTL jetzt ${ttl}. ${d.ip} passt zur Zeile ${d.net}. Laut Tabelle ist der nächste Hop ${RT[x.nh].n}${x.fault?'. Diese Zeile ist aber falsch eingetragen!':` (noch ${x.cost-1} ms bis zum Ziel)`}.`;
+   setPanel(`Router ${RT[r].n} · Hop ${hops.length}`,`${RT[r].n} schlägt nach`,tx,pfx(ttl));rLog();
+   await pause(false,id)}
+  if(x.nh==='direct'){await move(r,dest,1,fast,id);t+=1;cur=dest;rLinks();
+   if(!fast){setPanel('Angekommen',`${d.n} hat das Paket`,`Das Paket ist über ${hops.length} Router gereist. Kein Router kannte den ganzen Weg, jeder nur den nächsten Hop.`,pfx(ttl),`<div class="res">✓ Angekommen nach ${hops.length} Hops und ${t} ms.</div>`);hops.push({r:dest,ttl,t,res:'ok'});rLog()}
+   return{type:'ok',t,path,ttl}}
+  const c=costAB(r,x.nh),l=lkOf(r,x.nh);if(l)used.add(l.id);
+  await move(r,x.nh,c,fast,id);t+=c;r=x.nh;path.push(r);
+  if(hops.length>70)return{type:'ttl',r,t,path};
+ }
+}
+function clearBad(){net.querySelectorAll('.bad').forEach(n=>n.classList.remove('bad'))}
+async function send(){
+ const id=++run;busy=true;mode='send';clearBad();hitRow=null;waitRes&&waitRes();
+ try{const res=await travel(+$("#ttlsel").value,false,id);done(res)}catch(e){if(e!=='stop')throw e}
+ if(id===run){busy=false;$('#next').disabled=true}
+}
+async function trace(){
+ const id=++run;busy=true;mode='trace';trRows=[];clearBad();waitRes&&waitRes();$('#next').disabled=true;rLog();
+ setPanel('Traceroute',`Traceroute zu ${HS[dest].n}`,'Es geht los mit TTL 1. Jedes Paket fährt einen Router weiter als das vorherige, bis das Ziel antwortet.','');
+ try{
+  for(let ttl=1;ttl<=12;ttl++){
+   clearBad();const res=await travel(ttl,true,id);
+   if(res.type==='ttl'){trRows.push({ttl,r:res.r,t:res.t*2})}
+   else if(res.type==='ok'){trRows.push({ttl,r:dest,t:res.t*2,ok:1})}
+   else{trRows.push({ttl,r:res.r,t:res.t*2,un:1})}
+   rLog();setPanel('Traceroute',`TTL ${ttl}: Antwort von ${(RT[trRows.at(-1).r]||HS[trRows.at(-1).r]).n}`,res.type==='ok'?'Das Ziel hat geantwortet. Traceroute ist fertig. Die Zeit ist hin und zurück gemessen.':res.type==='unreach'?'Ab hier gibt es keinen Weg mehr. Traceroute bricht ab.':`Das Paket mit TTL ${ttl} ist bei ${RT[res.r].n} abgelaufen. ${RT[res.r].n} hat sich mit «Zeit abgelaufen» gemeldet.`,'');
+   await sleep(RM.matches?100:550);if(id!==run)throw'stop';
+   if(res.type!=='ttl'){if(res.type==='ok')mission('m7');break}
+   if(ttl===12){setPanel('Traceroute','Abgebrochen nach 12 Versuchen','Das Ziel hat nicht geantwortet. Schau die Liste an: Wiederholen sich Router? Dann fahren die Pakete im Kreis.','')}
+  }
+ }catch(e){if(e!=='stop')throw e}
+ if(id===run)busy=false;
+}
+function rLog(){
+ if(mode==='trace'){
+  $('#logt').textContent='Traceroute-Liste';
+  $('#logh').innerHTML='<tr><th>TTL</th><th>Antwort von</th><th>IP-Adresse</th><th>Zeit</th></tr>';
+  $('#logb').innerHTML=trRows.length?trRows.map(x=>{const n=RT[x.r]||HS[x.r];return`<tr class="${x.ok?'ok':x.un?'x':''}"><td class="m">${x.ttl}</td><td>${n.n}${x.ok?' ✓':x.un?' (kein Weg)':''}</td><td class="m">${n.ip}</td><td class="m">${x.t} ms</td></tr>`}).join(''):'<tr><td colspan="4" class="small">Noch keine Antwort.</td></tr>';
+ }else{
+  $('#logt').textContent='Fahrtenbuch';
+  $('#logh').innerHTML='<tr><th>Hop</th><th>Station</th><th>TTL danach</th><th>Zeit bisher</th></tr>';
+  $('#logb').innerHTML=hops.length?hops.map((x,i)=>`<tr class="${x.res==='ok'?'ok':x.res?'x':''}"><td class="m">${x.res==='ok'?'Ziel':i+1}</td><td>${(RT[x.r]||HS[x.r]).n}${x.res==='x'?' ✕ TTL 0':x.res==='u'?' ✕ kein Weg':''}</td><td class="m">${x.ttl}</td><td class="m">${x.t} ms</td></tr>`).join(''):'<tr><td colspan="4" class="small">Noch kein Paket unterwegs.</td></tr>';
+ }
+}
+/* Aufträge */
+const MS=[
+ {id:'m1',t:'Schicke ein Paket zum Webserver.'},
+ {id:'m2',t:'Unterbrich eine Leitung auf dem Weg und schicke nochmals: Das Paket nimmt einen Umweg.'},
+ {id:'m3',t:'Erzeuge einen Stau, sodass ein Paket lieber einen anderen Weg nimmt.'},
+ {id:'m4',t:'Stelle die Start-TTL so klein ein, dass das Paket unterwegs abläuft.'},
+ {id:'m5',t:'Mach den Spielserver unerreichbar und schicke ein Paket hin.'},
+ {id:'m6',t:'Drücke «Fehler einbauen» und schicke ein Paket zum Webserver. Was passiert?'},
+ {id:'m7',t:'Starte eine Traceroute, die bis zum Ziel kommt.'}];
+ST.m=ST.m||{};
+function mission(id){if(!ST.m[id]){ST.m[id]=1;save()}rMs()}
+function rMs(){$('#missions').innerHTML=MS.map((m,i)=>`<li class="${ST.m[m.id]?'ok':''}"><b>${ST.m[m.id]?'✓':i+1}</b><span>${m.t}</span></li>`).join('');$('#mscore').textContent=`${MS.filter(m=>ST.m[m.id]).length} / ${MS.length}`;terms($('#missions'))}
+function done(res){
+ if(res.type==='ok'){
+  if(dest==='web')mission('m1');
+  const changed=res.path.join()!==defaultPath(dest);
+  if(changed&&Object.values(LS).includes('weg'))mission('m2');
+  if(changed&&Object.values(LS).includes('stau'))mission('m3');
+ }else if(res.type==='ttl'){if(res.loop)mission('m6');else mission('m4')}
+ else if(res.type==='unreach'&&dest==='game')mission('m5');
+}
+/* Bedienung */
+$('#dests').innerHTML=DEST.map(k=>`<button type="button" class="chip" data-d="${k}"><i style="background:var(${HS[k].c})"></i>${HS[k].n}</button>`).join('');
+function rDest(){$$('#dests .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dest))}
+$$('#dests .chip').forEach(b=>b.onclick=()=>{dest=b.dataset.d;ST.dest=dest;save();rDest();if(!busy)idle()});
+$('#send').onclick=send;
+$('#trace').onclick=trace;
+$('#next').onclick=()=>{if(waitRes){const r=waitRes;waitRes=null;r()}};
+$('#fault').onclick=()=>{fault=!fault;ST.fault=fault;save();$('#fault').setAttribute('aria-pressed',fault);$('#fault').textContent=fault?'Fehler entfernen':'Fehler einbauen';calc();if(fault){insp='bs';ST.insp='bs'}rTab(true);
+ if(!busy)setPanel('Fehler eingebaut',fault?'Falsche Routen in Basel und Bern':'Fehler entfernt',fault?'Jemand hat in Basel von Hand eingetragen: «203.0.113.0/24 → Bern». Und in Bern: «203.0.113.0/24 → Basel». Schick ein Paket zum Webserver und beobachte die TTL.':'Basel und Bern benutzen wieder die Routen aus dem Routingprotokoll.')};
+$('#fix').onclick=()=>{run++;busy=false;waitRes=null;LK.forEach(l=>LS[l.id]='ok');ST.ls={};fault=false;ST.fault=false;save();$('#fault').setAttribute('aria-pressed','false');$('#fault').textContent='Fehler einbauen';calc();OLD=TAB;used=new Set();cur=null;hitRow=null;clearBad();pk().style.display='none';$('#next').disabled=true;hops=[];trRows=[];mode='send';rLog();rTab();idle()};
+function idle(){setPanel('Bereit',`Ziel: ${HS[dest].n}`,`Drücke «Paket senden». Das Paket geht an ${HS[dest].ip}. Tippe vorher auf Leitungen, um Stau oder Unterbrüche zu erzeugen.`,'')}
+$('#fault').setAttribute('aria-pressed',fault);$('#fault').textContent=fault?'Fehler entfernen':'Fehler einbauen';
+drawNet();calc();OLD=TAB;rDest();rTab();rLog();rMs();idle();
+
+/* ---------- Routingtabelle lesen ---------- */
+const LT=[{n:[10,20,0,0],p:16,h:'Bern'},{n:[10,20,30,0],p:24,h:'Basel'},{n:[203,0,113,0],p:24,h:'Genf'},{n:[0,0,0,0],p:0,h:'Frankfurt'}];
+const pIP=s=>{const p=String(s).trim().split('.');if(p.length!==4||p.some(x=>!/^\d{1,3}$/.test(x)||+x>255))return null;return p.map(Number)};
+const matches=(ip,r)=>ip.slice(0,r.p/8).every((x,i)=>x===r.n[i]);
+function lookup(ip){let w=null;LT.forEach(r=>{if(matches(ip,r)&&(!w||r.p>w.p))w=r});return w}
+function rLt(){
+ const ip=pIP($('#lq').value),v=$('#lv');v.className='verdict';
+ const w=ip&&lookup(ip);
+ $('#lt').innerHTML=LT.map(r=>{const ok=ip&&matches(ip,r);return`<tr class="${r===w?'win':ok?'yes':''}"><td class="m">${r.n.join('.')}/${r.p}</td><td>${r.h}${r.p===0?' (Standardroute)':''}</td><td class="mk">${!ip?'':r===w?'✓ gewinnt':ok?'✓ passt':'✗'}</td></tr>`}).join('');
+ if(!ip){v.classList.add('e');v.textContent='✗ Bitte gib eine gültige IPv4-Adresse ein: vier Zahlen von 0 bis 255, getrennt durch Punkte.';return}
+ const all=LT.filter(r=>matches(ip,r));
+ v.textContent=w.p===0?`Nur die Standardroute passt. Das Paket geht nach ${w.h}.`:all.length>2?`${all.length} Zeilen passen. Die genaueste ist ${w.n.join('.')}/${w.p}: Das Paket geht nach ${w.h}.`:`Die Zeile ${w.n.join('.')}/${w.p} passt genauer als die Standardroute. Das Paket geht nach ${w.h}.`;
+}
+$('#lq').addEventListener('input',rLt);$$('[data-l]').forEach(b=>b.onclick=()=>{$('#lq').value=b.dataset.l;rLt()});rLt();
+const WO=[
+ {ip:'10.20.30.7',w:'Es passen 10.20.0.0/16, 10.20.30.0/24 und die Standardroute. /24 ist am genauesten.'},
+ {ip:'10.20.99.1',w:'10.20.30.0/24 passt nicht, weil die dritte Zahl 99 ist. 10.20.0.0/16 passt und ist genauer als die Standardroute.'},
+ {ip:'203.0.113.50',w:'Die ersten drei Zahlen stimmen mit 203.0.113.0/24 überein.'},
+ {ip:'8.8.8.8',w:'Keine Zeile passt ausser der Standardroute 0.0.0.0/0.'},
+ {ip:'10.21.30.7',w:'Vorsicht: 10.21 ist nicht 10.20. Weder /16 noch /24 passen, also gilt die Standardroute.'},
+ {ip:'203.0.114.1',w:'203.0.114 ist nicht 203.0.113. Es bleibt die Standardroute.'}];
+const HOPS=['Bern','Basel','Genf','Frankfurt'];ST.wo=ST.wo||{};
+function rWo(){
+ const el=$('#wohin');el.innerHTML='';let ok=0;
+ WO.forEach((s,i)=>{const a=lookup(pIP(s.ip)).h,pick=ST.wo[i],c=document.createElement('div');c.className='sort';
+  c.innerHTML=`<p>Ziel-IP <code>${s.ip}</code></p><div class="ch" role="group" aria-label="Nächster Hop">${HOPS.map(k=>`<button type="button" data-k="${k}" ${pick?'disabled':''} class="${pick?(k===a?'ok':k===pick?'no':''):''}">${pick&&k===a?'✓ ':pick&&k===pick?'✗ ':''}${k}</button>`).join('')}</div>${pick?`<p class="why"><strong>${pick===a?'Richtig.':'Nicht ganz: '+a+'.'}</strong> ${esc(s.w)}</p>`:''}`;
+  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{ST.wo[i]=b.dataset.k;save();rWo()});
+  if(pick===a)ok++;el.appendChild(c)});
+ $('#wscore').textContent=`${ok} / ${WO.length}`;
+}
+$('#wreset').onclick=()=>{ST.wo={};save();rWo()};rWo();
+
+/* ---------- Übungen ---------- */
+const T=(title,lines)=>`<div class="term"><div class="bar"><span>${title}</span><span>Beispielausgabe</span></div><pre>${lines}</pre></div>`;
+const PAD=(nav,groups)=>`<div class="ipad"><div class="nav"><span>‹ Zurück</span><b>${nav}</b><span></span></div>${groups.map(g=>`<div class="grp">${g[0]}</div><div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
+const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`;
+const TR=pr('tracert -d www.beispiel.ch')+`\n\nRoutenverfolgung zu www.beispiel.ch [203.0.113.10]\nüber maximal 30 Hops:\n\n  1     2 ms     1 ms     1 ms  ${hl('192.168.1.1')}\n  2     9 ms     8 ms     9 ms  10.1.0.1\n  3    11 ms    10 ms    10 ms  10.2.0.1\n  4     *        *        *     Zeitüberschreitung der Anforderung.\n  5    17 ms    16 ms    17 ms  10.4.0.1\n  6    24 ms    23 ms    24 ms  10.7.0.1\n  7    ${hl('25 ms')}    24 ms    24 ms  ${hl('203.0.113.10')}\n\nAblaufverfolgung beendet.`;
+const EX=[
+ {t:'Die Routingtabelle deines Geräts',
+  win:{s:['Drücke die Windows-Taste, tippe <b>cmd</b> und öffne die <b>Eingabeaufforderung</b>.','Tippe <code>route print -4</code> und drücke Enter.','Suche unter <b>Aktive Routen</b> die Zeile mit Netzwerkziel <code>0.0.0.0</code> und Netzwerkmaske <code>0.0.0.0</code>. Das ist die Standardroute.','In der Spalte <b>Gateway</b> steht, wohin dein Computer alles schickt, was nicht im eigenen Netz liegt.'],
+   o:T('Eingabeaufforderung',pr('route print -4')+`\n\nIPv4-Routentabelle\n=====================================================================\nAktive Routen:\n     Netzwerkziel    Netzwerkmaske        Gateway   Schnittstelle Metrik\n${hl('          0.0.0.0          0.0.0.0    192.168.1.1')}    192.168.1.20     50\n        127.0.0.0        255.0.0.0   Auf Verbindung      127.0.0.1    331\n      192.168.1.0    255.255.255.0   Auf Verbindung   192.168.1.20    306\n     192.168.1.20  255.255.255.255   Auf Verbindung   192.168.1.20    306`)},
+  ipad:{s:['Öffne <b>Einstellungen › WLAN</b> und tippe beim verbundenen Netz auf das <b>ⓘ</b>.','Unter <b>IPv4-Adresse</b> steht die Zeile <b>Router</b>. Das ist das Standardgateway: Dorthin schickt dein iPad alles, was nicht im eigenen Netz liegt.','Eine ganze Routingtabelle zeigt das iPad nicht an. Schau dir rechts an, wie sie bei Windows aussieht, und vergleiche.'],
+   o:PAD('Schul-WLAN',[['IPV4-ADRESSE',[['IP konfigurieren','Automatisch'],['IP-Adresse','192.168.1.20'],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1',1]]]])},
+  f:[{id:'u1',l:'Dein Standardgateway',k:'ip'}],
+  sol:'Die Zeile 0.0.0.0/0.0.0.0 ist die Standardroute, genau wie beim Heimrouter im Simulator: Sie passt auf jedes Ziel. Die Zeile 192.168.1.0 mit «Auf Verbindung» ist dein eigenes Netz, dorthin schickt der Computer direkt. Dein Gerät ist also selbst ein kleiner Router mit einer sehr kurzen Tabelle.'},
+ {t:'Traceroute: Hops zählen',
+  win:{s:['Tippe <code>tracert -d www.wikipedia.org</code>. Das <code>-d</code> macht es schneller, weil keine Namen nachgeschlagen werden.','Warte, bis «Ablaufverfolgung beendet» erscheint. Jede Zeile ist ein Hop. Die drei Zeiten stammen von drei Versuchen.','Wiederhole es mit einem weit entfernten Ziel, zum Beispiel <code>tracert -d www.abc.net.au</code> (Australien).'],
+   o:T('Eingabeaufforderung',TR)},
+  ipad:{s:['Installiere eine Netzwerk-App wie <b>«Network Analyzer»</b> aus dem App Store (oder frag deine Lehrperson).','Wähle <b>Traceroute</b>, gib <code>www.wikipedia.org</code> ein und starte.','Wiederhole es mit einem weit entfernten Ziel, zum Beispiel <code>www.abc.net.au</code> (Australien).'],
+   o:PAD('Traceroute: www.beispiel.ch',[['',[['1','192.168.1.1 · 1 ms'],['2','10.1.0.1 · 8 ms'],['3','10.2.0.1 · 10 ms'],['4','* * *'],['5','10.4.0.1 · 16 ms'],['6','10.7.0.1 · 23 ms'],['7','203.0.113.10 · 24 ms',1]]]])},
+  f:[{id:'u2',l:'Hops bis wikipedia.org',k:'n'},{id:'u3',l:'Hops bis abc.net.au',k:'n',cmp:'u2'}],
+  sol:'Zu einem nahen Ziel brauchst du oft 8 bis 15 Hops, nach Australien eher 15 bis 25. Die Zeit springt dort, wo das Paket ein Meer überquert: Licht braucht im Glasfaserkabel für 10 000 km etwa 50 ms, hin und zurück also 100 ms. Zeilen mit * sind Router, die auf Traceroute nicht antworten wollen. Der erste Hop ist immer dein Standardgateway aus Übung 1.'},
+ {t:'Die TTL absichtlich ablaufen lassen',
+  win:{s:['Tippe <code>ping -n 1 -i 1 8.8.8.8</code>. <code>-i 1</code> setzt die TTL auf 1, <code>-n 1</code> schickt nur ein Paket.','Lies die Antwort: «Gültigkeitsdauer bei der Übertragung überschritten» heisst «TTL abgelaufen». Davor steht, welcher Router sich gemeldet hat.','Probiere <code>-i 2</code> und <code>-i 3</code>. Du machst damit von Hand, was Traceroute automatisch tut.'],
+   o:T('Eingabeaufforderung',pr('ping -n 1 -i 1 8.8.8.8')+`\n\nPing wird ausgeführt für 8.8.8.8 mit 32 Bytes Daten:\nAntwort von ${hl('192.168.1.1')}: ${hl('Gültigkeitsdauer bei der Übertragung überschritten.')}\n\n`+pr('ping -n 1 -i 2 8.8.8.8')+`\n\nPing wird ausgeführt für 8.8.8.8 mit 32 Bytes Daten:\nAntwort von 10.1.0.1: Gültigkeitsdauer bei der Übertragung überschritten.`)},
+  ipad:{s:['Auf dem iPad kannst du die TTL nicht direkt einstellen. Nimm den <a href="#simulator">Simulator</a>: Stelle die Start-TTL auf <b>1</b> und schicke ein Paket.','Wer meldet sich? Stelle dann TTL 2 und 3 ein.','Vergleiche mit der ersten Zeile deiner Traceroute aus Übung 2: Es ist derselbe Router.'],
+   o:PAD('Traceroute: 8.8.8.8',[['',[['1','192.168.1.1 · 2 ms',1],['2','10.1.0.1 · 9 ms'],['3','…','']]]])},
+  f:[{id:'u4',l:'Wer antwortet bei TTL 1?',k:'ip',cmp:'u1'}],
+  sol:'Bei TTL 1 meldet sich immer der erste Router auf dem Weg, also dein Standardgateway. Er senkt die TTL von 1 auf 0, verwirft das Paket und schickt eine ICMP-Nachricht «Zeit abgelaufen» zurück. Genau so findet Traceroute jeden Router auf dem Weg.'}];
+ST.u=ST.u||{};
+let dev=ST.dev==='ipad'?'ipad':'win';
+function fb(f){
+ const v=(ST.u[f.id]||'').trim();if(!v)return'';
+ if(f.k==='n'){const n=+v;if(!/^\d+$/.test(v)||n<1||n>30)return'✗ Gib eine ganze Zahl von 1 bis 30 ein.';let s=`✓ ${n} Hops.`;
+  if(f.cmp){const o=+(ST.u[f.cmp]||0);if(o)s+=n>o?` ${n-o} mehr als zu Wikipedia: Je weiter weg, desto mehr Router liegen meistens dazwischen.`:n===o?' Gleich viele wie zu Wikipedia. Das kommt vor, wenn grosse Firmen Kopien ihrer Seiten nah bei dir haben.':' Weniger als zu Wikipedia. Grosse Dienste stehen oft ganz nah bei deinem Provider; die Anzahl Hops sagt wenig über die Entfernung.'}
+  return s}
+ if(!pIP(v))return'✗ Eine IPv4-Adresse hat vier Zahlen von 0 bis 255, getrennt durch Punkte.';
+ let s='✓ Gültige IPv4-Adresse.'+(/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v)?' Sie ist privat: ein Router in deinem lokalen Netz.':'');
+ if(f.cmp){const o=(ST.u[f.cmp]||'').trim();if(o)s+=o===v?' Gleich wie dein Standardgateway aus Übung 1. Genau so soll es sein.':' Anders als dein Standardgateway aus Übung 1. Prüfe nochmals, oder du bist in einem Netz mit mehreren Routern.'}
+ return s;
+}
+function rEx(){
+ $$('#uedev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dev));
+ const el=$('#exs');el.innerHTML='';
+ EX.forEach((e,i)=>{const d=e[dev],x=document.createElement('div');x.className='ex';
+  x.innerHTML=`<h3><span class="exn">${i+1}</span>${e.t}</h3><div class="exg"><div><ol>${d.s.map(s=>`<li>${s}</li>`).join('')}</ol><div class="inrow">${e.f.map(f=>`<div class="field"><label for="${f.id}">${f.l}</label><input id="${f.id}" autocomplete="off" spellcheck="false" inputmode="${f.k==='n'?'numeric':'decimal'}" value="${esc(ST.u[f.id]||'')}"><div class="ckres" id="${f.id}-fb" aria-live="polite">${fb(f)}</div></div>`).join('')}</div><details><summary>Lösung und Erklärung</summary><p style="margin:10px 0 0">${e.sol}</p></details></div><div>${d.o}</div></div>`;
+  el.appendChild(x);
+  e.f.forEach(f=>{const inp=x.querySelector('#'+f.id);inp.addEventListener('input',()=>{ST.u[f.id]=inp.value;save();EX.flatMap(z=>z.f).forEach(g=>{const o=$('#'+g.id+'-fb');if(o)o.textContent=fb(g)})})});
+ });
+ terms(el);
+}
+$$('#uedev button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;ST.dev=dev;save();rEx()});
+rEx();
+
+/* ---------- Quiz ---------- */
+const Q=[
+ {q:'Was weiss ein einzelner Router über den Weg eines Pakets?',o:['Den ganzen Weg bis zum Ziel','Nur, an welchen Nachbarn er das Paket weitergibt','Nichts, er schickt Pakete zufällig weiter','Nur die MAC-Adresse des Ziels'],a:1,w:'Jeder Router kennt nur den nächsten Hop für ein Ziel-Netz. Den ganzen Weg kennt niemand, er entsteht Schritt für Schritt.'},
+ {q:'Ein Router bekommt ein Paket mit TTL 1. Was passiert?',o:['Er schickt es normal weiter','Er setzt die TTL wieder auf 64','Er senkt sie auf 0, verwirft das Paket und meldet «Zeit abgelaufen»','Er schickt es an den Absender zurück'],a:2,w:'Jeder Router zieht 1 ab. Wird die TTL 0, darf das Paket nicht weiter. Der Absender bekommt eine ICMP-Nachricht.'},
+ {q:'Wozu gibt es die TTL?',o:['Damit Pakete schneller ankommen','Damit Pakete bei einem Fehler nicht ewig im Kreis fahren','Damit der Router weiss, wie gross das Paket ist','Damit das Paket verschlüsselt wird'],a:1,w:'Bei einer Schleife würden Pakete ohne TTL endlos kreisen und das Netz verstopfen.'},
+ {q:'Eine Leitung zwischen zwei Routern fällt aus. Was passiert mit neuen Paketen?',o:['Sie gehen alle verloren, bis die Leitung repariert ist','Die Router teilen sich das mit und schicken die Pakete über einen anderen Weg','Der Absender muss den Weg selbst neu wählen','Die Pakete warten vor der Leitung'],a:1,w:'Über das Routingprotokoll erfahren die Router vom Ausfall und berechnen ihre Tabellen neu. Gibt es einen anderen Weg, nehmen die Pakete ihn.'},
+ {q:'Was bedeutet die Zeile 0.0.0.0/0 in einer Routingtabelle?',o:['Das Paket wird verworfen','Diese Zeile gilt nur für den Router selbst','Standardroute: passt auf jedes Ziel und gilt, wenn nichts Genaueres passt','Das Netz ist kaputt'],a:2,w:'/0 heisst: Kein Bit muss übereinstimmen. Darum passt die Zeile immer, gewinnt aber nur, wenn keine genauere passt.'},
+ {q:'Ziel 10.20.30.5. Die Tabelle hat 10.20.0.0/16 → Bern und 10.20.30.0/24 → Basel. Wohin geht das Paket?',o:['Bern','Basel','An beide','An die Standardroute'],a:1,w:'Beide Zeilen passen, aber /24 ist genauer als /16. Die genaueste Zeile gewinnt.'},
+ {q:'Wie findet Traceroute heraus, welche Router auf dem Weg liegen?',o:['Es fragt jeden Router nach seiner Routingtabelle','Es schickt Pakete mit TTL 1, 2, 3 … und sammelt die «Zeit abgelaufen»-Meldungen','Es liest die Adressen aus dem DNS','Es misst nur die Zeit bis zum Ziel'],a:1,w:'Das Paket mit TTL 1 stirbt beim ersten Router, das mit TTL 2 beim zweiten und so weiter. Jeder meldet sich dabei mit seiner Adresse.'},
+ {q:'Was ändert sich an einem Paket unterwegs bei jedem Router?',o:['Die Ziel-IP','Die TTL','Der Inhalt','Nichts'],a:1,w:'Die Ziel-IP bleibt gleich, sonst käme das Paket nie an. Die TTL wird bei jedem Router um 1 kleiner.'},
+ {q:'Zwei Pakete derselben Datei werden kurz nacheinander verschickt. Können sie verschiedene Wege nehmen?',o:['Nein, alle Pakete einer Datei nehmen immer denselben Weg','Ja, jedes Paket wird einzeln geroutet, zum Beispiel wenn sich dazwischen eine Tabelle ändert','Nur, wenn sie verschiedene Ziel-IPs haben','Nur bei WLAN'],a:1,w:'Jeder Router entscheidet für jedes Paket neu. Ändert sich eine Tabelle, kann das nächste Paket anders fahren. Am Ziel werden die Pakete wieder sortiert.'}];
+ST.q=ST.q||{};
+function rQ(){
+ const el=$('#qs');el.innerHTML='';let ok=0;
+ Q.forEach((q,i)=>{const p=ST.q[i],d=document.createElement('div');d.className='q';
+  d.innerHTML=`<h3>${i+1}. ${esc(q.q)}</h3><div class="opts">${q.o.map((o,j)=>`<button type="button" class="opt ${p!==undefined?(j===q.a?'ok':j===p?'no':''):''}" data-j="${j}" ${p!==undefined?'disabled':''}>${p!==undefined&&j===q.a?'✓ ':p!==undefined&&j===p?'✗ ':''}${esc(o)}</button>`).join('')}</div>${p!==undefined?`<p class="fb"><strong>${p===q.a?'Richtig.':'Leider falsch.'}</strong> ${esc(q.w)}</p>`:''}`;
+  d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ST.q[i]=+b.dataset.j;save();rQ()});
+  if(p===q.a)ok++;el.appendChild(d)});
+ $('#score').textContent=`${ok} / ${Q.length}`;
+}
+$('#qreset').onclick=()=>{ST.q={};save();rQ()};
+rQ();
+
+/* Begriffe in den Kapiteln */
+$$('section').forEach(s=>{if(!['quiz','glossar','uebungen','simulator'].includes(s.id))terms(s)});
+terms($('#simulator > .wrap > p'));
+}
+</script>
+</body>
+</html>
