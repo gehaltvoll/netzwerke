@@ -507,7 +507,7 @@ const RT={
  zh:{n:'Zürich',ip:'10.1.0.1',x:330,y:270},
  bs:{n:'Basel',ip:'10.2.0.1',x:490,y:130},
  be:{n:'Bern',ip:'10.3.0.1',x:490,y:410},
- fr:{n:'Frankfurt',ip:'10.4.0.1',x:680,y:130},
+ fr:{n:'Genf',ip:'10.4.0.1',x:680,y:130},
  mi:{n:'Mailand',ip:'10.5.0.1',x:680,y:410},
  lo:{n:'London',ip:'10.6.0.1',x:870,y:130},
  pa:{n:'Paris',ip:'10.7.0.1',x:870,y:410}};
@@ -548,7 +548,7 @@ const RICON='M-13,-5h20M3,-10l6,5-6,5M13,5h-20M-3,0l-6,5 6,5';
 const HICON={pc:'M-18,-13h36v22h-36zM-24,13h48',web:'M-14,-17h28v10h-28zM-14,-4h28v10h-28zM-14,9h28v8h-28z',vid:'M-16,-12h32v24h-32zM-5,-6l10,6-10,6z',game:'M-18,-8h36a6,6 0 0 1 0,16h-36a6,6 0 0 1 0,-16zM-11,-3v6M-14,0h6M10,-2h.1M14,2h.1'};
 let insp=ST.insp&&RT[ST.insp]?ST.insp:'zh',cur=null,dest=DEST.includes(ST.dest)?ST.dest:'web',used=new Set();
 function drawNet(){
- let h=`<svg viewBox="0 0 1080 600" role="img" aria-label="Netzkarte: Laptop und Heimrouter links, Router in Zürich, Basel, Bern, Frankfurt, Mailand, London und Paris, rechts Webserver, Videodienst und Spielserver">`;
+ let h=`<svg viewBox="0 0 1080 600" role="img" aria-label="Netzkarte: Laptop und Heimrouter links, Router in Zürich, Basel, Bern, Genf, Mailand, London und Paris, rechts Webserver, Videodienst und Spielserver">`;
  h+=`<rect x="14" y="150" width="236" height="200" rx="22" fill="var(--nord8)" fill-opacity=".12" stroke="var(--nord8)" stroke-dasharray="8 6"/><text x="30" y="178" style="font-size:17px;opacity:.75">Heimnetz</text>`;
  ACC.forEach(([a,b])=>{const A=RT[a]||HS[a],B=RT[b]||HS[b];h+=`<line class="lk acc" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`});
  LK.forEach(l=>{const A=RT[l.a],B=RT[l.b];h+=`<line class="lk" id="l-${l.id}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`});
@@ -722,7 +722,7 @@ $('#fault').setAttribute('aria-pressed',fault);$('#fault').textContent=fault?'Fe
 drawNet();calc();OLD=TAB;rDest();rTab();rLog();rMs();idle();
 
 /* ---------- Routingtabelle lesen ---------- */
-const LT=[{n:[10,20,0,0],p:16,h:'Bern'},{n:[10,20,30,0],p:24,h:'Basel'},{n:[203,0,113,0],p:24,h:'Genf'},{n:[0,0,0,0],p:0,h:'Frankfurt'}];
+const LT=[{n:[10,20,0,0],p:16,h:'Bern'},{n:[10,20,30,0],p:24,h:'Basel'},{n:[203,0,113,0],p:24,h:'Genf'},{n:[0,0,0,0],p:0,h:'Zürich'}];
 const pIP=s=>{const p=String(s).trim().split('.');if(p.length!==4||p.some(x=>!/^\d{1,3}$/.test(x)||+x>255))return null;return p.map(Number)};
 const matches=(ip,r)=>ip.slice(0,r.p/8).every((x,i)=>x===r.n[i]);
 function lookup(ip){let w=null;LT.forEach(r=>{if(matches(ip,r)&&(!w||r.p>w.p))w=r});return w}
@@ -742,7 +742,7 @@ const WO=[
  {ip:'8.8.8.8',w:'Keine Zeile passt ausser der Standardroute 0.0.0.0/0.'},
  {ip:'10.21.30.7',w:'Vorsicht: 10.21 ist nicht 10.20. Weder /16 noch /24 passen, also gilt die Standardroute.'},
  {ip:'203.0.114.1',w:'203.0.114 ist nicht 203.0.113. Es bleibt die Standardroute.'}];
-const HOPS=['Bern','Basel','Genf','Frankfurt'];ST.wo=ST.wo||{};
+const HOPS=['Bern','Basel','Genf','Zürich'];ST.wo=ST.wo||{};
 function rWo(){
  const el=$('#wohin');el.innerHTML='';let ok=0;
  WO.forEach((s,i)=>{const a=lookup(pIP(s.ip)).h,pick=ST.wo[i],c=document.createElement('div');c.className='sort';
