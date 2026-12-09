@@ -649,6 +649,7 @@ drawNet();rSim();
 
 /* ---------- Domain-Zerleger ---------- */
 const TLD={ch:['Schweiz','SWITCH (im Auftrag des Bundes)'],li:['Liechtenstein','SWITCH'],de:['Deutschland','DENIC'],at:['Österreich','nic.at'],fr:['Frankreich','AFNIC'],it:['Italien','Registro .it'],uk:['Grossbritannien','Nominet'],eu:['Europäische Union','EURid'],com:['ursprünglich für Firmen, heute für alle','Verisign'],org:['ursprünglich für Organisationen, heute für alle','Public Interest Registry'],net:['ursprünglich für Netzanbieter, heute für alle','Verisign'],edu:['Hochschulen in den USA','Educause'],gov:['Behörden der USA','US-Regierung'],swiss:['Schweizer Firmen und Organisationen','Bundesamt für Kommunikation (BAKOM)'],io:['eigentlich Britisches Territorium im Indischen Ozean, beliebt bei Tech-Firmen','Identity Digital'],tv:['eigentlich Tuvalu, beliebt bei Video-Seiten','GoDaddy Registry'],info:['für Informationsseiten, offen für alle','Identity Digital']};
+const SFX=new Set(['co.uk','ac.uk','gov.uk','org.uk','ltd.uk','me.uk','com.au','net.au','org.au','edu.au','gov.au','co.nz','co.jp','ac.jp','ne.jp','or.jp','co.at','or.at','ac.at','gv.at','com.br','co.za','co.in','com.cn','com.tr','com.mx','co.kr','com.sg']);
 const COL=['--nord15','--nord12','--nord13','--nord8','--nord14','--nord9','--nord7'];
 function parseDom(raw){
  let t=String(raw||'').trim().toLowerCase(),notes=[];
@@ -677,12 +678,14 @@ function rDom(){
  const lv=[];
  lv.push({nm:'.',k:'Root',c:COL[0],p:'Unsichtbar am Ende jedes Namens. Die 13 Root-Server-Namen kennen alle Top-Level-Domains.',w:'Verwaltet von: IANA (Teil von ICANN)'});
  lv.push({nm:tld,k:'Top-Level-Domain',c:COL[1],p:ti?`${tld.length===2?'Länder-Endung: ':''}${ti[0]}.`:tld.length===2?'Zwei Buchstaben: eine Länder-Endung.':'Eine allgemeine Endung. Heute gibt es über tausend davon, etwa .shop oder .zuerich.',w:ti?'Verwaltet von: '+ti[1]:'Verwaltet von: einer Registry, die ICANN dafür bestimmt hat'});
- lv.push({nm:L.slice(-2).join('.'),k:'Domain',c:COL[2],p:'Die eigentliche Domain. Man mietet sie bei einem Anbieter, meist für ein Jahr. Wer sie mietet, bestimmt alle Namen darunter.',w:'Verwaltet von: der Inhaberin oder dem Inhaber'});
- for(let i=n-3;i>=0;i--){const nm=L.slice(i).join('.'),last=i===0;
+ const sfx=n>2&&SFX.has(L.slice(-2).join('.')),dn=sfx?3:2;
+ if(sfx)lv.push({nm:L.slice(-2).join('.'),k:'Zweiteilige Endung',c:COL[2],p:'In manchen Ländern kann man direkt unter der Länder-Endung nichts mieten, sondern nur unter festen Unterteilungen wie co (Firmen) oder ac (Hochschulen). '+esc(L.slice(-2).join('.'))+' gehört deshalb noch zur Endung.',w:'Verwaltet von: derselben Registry wie .'+esc(tld)});
+ lv.push({nm:L.slice(-dn).join('.'),k:'Domain',c:COL[Math.min(dn,COL.length-1)],p:'Die eigentliche Domain. Man mietet sie bei einem Anbieter, meist für ein Jahr. Wer sie mietet, bestimmt alle Namen darunter.',w:'Verwaltet von: der Inhaberin oder dem Inhaber'});
+ for(let i=n-dn-1;i>=0;i--){const nm=L.slice(i).join('.'),last=i===0;
   lv.push({nm,k:last?'Rechnername / Subdomain':'Subdomain',c:COL[Math.min(n-i,COL.length-1)],p:last&&L[0]==='www'?'«www» ist nur eine Gewohnheit für Webserver. Die Inhaberin kann den Namen frei wählen.':last?'Ein Name, den die Inhaberin der Domain selbst festgelegt hat, etwa für einen Server oder eine Sprachversion.':'Eine Unterteilung der Domain, zum Beispiel für eine Abteilung.',w:'Verwaltet von: der Inhaberin oder dem Inhaber der Domain'})}
  $('#lvls').innerHTML=lv.map((x,i)=>`<li class="lvl" style="--c:var(${x.c});--i:${i}"><div><span class="k">${x.k}</span><span class="nm">${esc(x.nm)}</span></div><div><p>${x.p}</p><p class="small">${x.w}</p></div></li>`).join('');
- const full=L.join('.'),dom=L.slice(-2).join('.');
- $('#qchain').innerHTML=`<li>Resolver fragt einen <b>Root-Server</b>: «${esc(full)}?» Antwort: Verweis auf die Server von <code>.${esc(tld)}</code>.</li><li>Resolver fragt den <b>.${esc(tld)}-Server</b>. Antwort: Verweis auf den Nameserver von <code>${esc(dom)}</code>.</li><li>Resolver fragt den <b>Nameserver von ${esc(dom)}</b>. Antwort: die IP-Adresse von <code>${esc(full)}</code>${n>3?' (oder ein weiterer Verweis, falls eine Subdomain einen eigenen Nameserver hat)':''}.</li>`;
+ const full=L.join('.'),dom=L.slice(-dn).join('.');
+ $('#qchain').innerHTML=`<li>Resolver fragt einen <b>Root-Server</b>: «${esc(full)}?» Antwort: Verweis auf die Server von <code>.${esc(tld)}</code>.</li><li>Resolver fragt den <b>.${esc(tld)}-Server</b>. Antwort: Verweis auf den Nameserver von <code>${esc(dom)}</code>.</li><li>Resolver fragt den <b>Nameserver von ${esc(dom)}</b>. Antwort: die IP-Adresse von <code>${esc(full)}</code>${n>dn+1?' (oder ein weiterer Verweis, falls eine Subdomain einen eigenen Nameserver hat)':''}.</li>`;
 }
 $('#domq').addEventListener('input',rDom);
 $$('[data-d]').forEach(b=>{if(b.closest('#namen'))b.onclick=()=>{$('#domq').value=b.dataset.d;rDom()}});
