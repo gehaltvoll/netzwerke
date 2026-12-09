@@ -21,7 +21,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DNS: Was passiert, wenn du eine Adresse eintippst?</title>
+<title>DNS: Was passiert, wenn Sie eine Adresse eintippen?</title>
 <meta name="claude:search" content="Interaktive Lernseite zum DNS für Schüler:innen: Schritt-für-Schritt-Animation, was nach dem Eintippen einer Webadresse passiert (Resolver, Root-Server, .ch-Server, autoritativer Nameserver), Domain-Zerleger, Cache-und-TTL-Labor, Eintragstypen, Übungen für Windows und iPad, Quiz und Glossar.">
 <meta name="description" content="Schritt-für-Schritt-Animation zum Domain Name System: Resolver, Root-Server, Top-Level-Domain, Cache und TTL, mit Übungen für Windows und iPad.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,400;0,600;1,400&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
@@ -271,8 +271,8 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 <body>
 <header class="top"><div class="wrap">
   <p style="margin:0 0 8px"><a href="index.html">← Übersicht</a></p>
-  <h1>DNS: Was passiert, wenn du eine Adresse eintippst?</h1>
-  <p class="lead">Zwischen Enter und der fertigen Webseite sucht dein Gerät in Sekundenbruchteilen die passende IP-Adresse. Hier schaust du Schritt für Schritt zu.</p>
+  <h1>DNS: Was passiert, wenn Sie eine Adresse eintippen?</h1>
+  <p class="lead">Zwischen Enter und der fertigen Webseite sucht Ihr Gerät in Sekundenbruchteilen die passende IP-Adresse. Hier schauen Sie Schritt für Schritt zu.</p>
 </div></header>
 <nav class="toc" aria-label="Inhalt">
   <a href="#idee">Die Idee</a><a href="#reise">Schritt für Schritt</a><a href="#namen">Namen lesen</a><a href="#rekursiv">Wer fragt wen?</a><a href="#cache">Cache und TTL</a><a href="#eintraege">Einträge</a><a href="#probleme">Wenn es hakt</a><a href="#uebungen">Übungen</a><a href="#quiz">Quiz</a><a href="#glossar">Glossar</a>
@@ -282,13 +282,13 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <h2>Namen für Menschen, Nummern für Computer</h2>
   <div class="two">
     <div>
-      <p>Du tippst <code>www.beispiel.ch</code>. Im Internet werden Pakete aber nicht an Namen geschickt, sondern an IP-Adressen wie <code>203.0.113.42</code>. Das DNS (Domain Name System) übersetzt Namen in IP-Adressen. Vorwissen zu IP-Adressen findest du in der <a href="einfuehrung.html#adressen">Einführung</a>.</p>
+      <p>Sie tippen <code>www.beispiel.ch</code>. Im Internet werden Pakete aber nicht an Namen geschickt, sondern an IP-Adressen wie <code>203.0.113.42</code>. Das DNS (Domain Name System) übersetzt Namen in IP-Adressen. Vorwissen zu IP-Adressen finden Sie in der <a href="einfuehrung.html#adressen">Einführung</a>.</p>
       <p>Kein einzelner Computer kennt alle Namen der Welt. Die Verzeichnisse sind auf viele Server verteilt, und jeder kennt nur seinen Teil. Darum muss sich jemand durchfragen.</p>
     </div>
-    <div class="box"><b>Vergleich aus dem Alltag</b>Du willst Frau Muster in Bern anrufen, hast aber nur ihren Namen. Du rufst die Auskunft an. Die Auskunft weiss die Nummer nicht auswendig, findet sie aber für dich heraus, indem sie sich von Stelle zu Stelle durchfragt.</div>
+    <div class="box"><b>Vergleich aus dem Alltag</b>Sie wollen Frau Muster in Bern anrufen, haben aber nur ihren Namen. Sie rufen die Auskunft an. Die Auskunft weiss die Nummer nicht auswendig, findet sie aber für Sie heraus, indem sie sich von Stelle zu Stelle durchfragt.</div>
   </div>
   <ol class="story">
-    <li style="--c:var(--nord8)"><b>Du fragst die Auskunft</b>«Bitte die Nummer von Frau Muster.» Das ist dein Gerät, das den Resolver fragt.</li>
+    <li style="--c:var(--nord8)"><b>Sie fragen die Auskunft</b>«Bitte die Nummer von Frau Muster.» Das ist Ihr Gerät, das den Resolver fragt.</li>
     <li style="--c:var(--nord13)"><b>Die Zentrale verweist</b>«Für die Schweiz frag das Schweizer Verzeichnis.» Das ist der Root-Server.</li>
     <li style="--c:var(--nord13)"><b>Das Landesverzeichnis verweist</b>«Familie Muster führt ihr eigenes Verzeichnis, frag dort.» Das ist der .ch-Server.</li>
     <li style="--c:var(--nord14)"><b>Die richtige Stelle antwortet</b>«Die Nummer ist …» Das ist der Nameserver der Domain. Die Auskunft notiert sich die Nummer für später.</li>
@@ -297,7 +297,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 
 <section class="band alt" id="reise"><div class="wrap">
   <h2>Schritt für Schritt: von Enter bis zur Webseite</h2>
-  <p>Wähle einen Fall und klicke dich mit «Weiter» durch. Der farbige Punkt ist die Nachricht, die gerade unterwegs ist: <b>?</b> ist eine Frage, <b>→</b> ein Verweis, <b>!</b> eine Antwort.</p>
+  <p>Wählen Sie einen Fall und klicken Sie sich mit «Weiter» durch. Der farbige Punkt ist die Nachricht, die gerade unterwegs ist: <b>?</b> ist eine Frage, <b>→</b> ein Verweis, <b>!</b> eine Antwort.</p>
   <div class="scen" role="group" aria-label="Fall wählen" id="scen">
     <button type="button" data-s="neu">1. Erster Aufruf</button>
     <button type="button" data-s="cache">2. Später nochmals</button>
@@ -327,7 +327,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 
 <section class="band" id="namen"><div class="wrap">
   <h2>Einen Namen von rechts nach links lesen</h2>
-  <p>Ein Domainname ist wie eine Postadresse, nur umgekehrt: Das Grösste steht rechts. Ganz rechts steht sogar noch ein unsichtbarer Punkt, die Root. Gib einen Namen ein oder füge einen ganzen Link ein.</p>
+  <p>Ein Domainname ist wie eine Postadresse, nur umgekehrt: Das Grösste steht rechts. Ganz rechts steht sogar noch ein unsichtbarer Punkt, die Root. Geben Sie einen Namen ein oder fügen Sie einen ganzen Link ein.</p>
   <div class="field"><label for="domq">Domainname oder Link</label><input id="domq" value="www.beispiel.ch" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="url"></div>
   <div class="ex-b"><button class="btn" type="button" data-d="www.beispiel.ch">www.beispiel.ch</button><button class="btn" type="button" data-d="de.wikipedia.org">de.wikipedia.org</button><button class="btn" type="button" data-d="https://www.admin.ch/gov/de/start.html">https://www.admin.ch/gov/…</button><button class="btn" type="button" data-d="mail.schule.beispiel.ch">mail.schule.beispiel.ch</button></div>
   <div id="domerr" class="msg x" hidden></div>
@@ -342,7 +342,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 
 <section class="band alt" id="rekursiv"><div class="wrap">
   <h2>Wer fragt wen?</h2>
-  <p>Es gibt zwei Arten zu fragen. Dein Gerät stellt eine <b>rekursive</b> Frage: Es will die fertige Antwort und wartet. Der Resolver fragt <b>iterativ</b>: Er nimmt jeden Verweis entgegen und fragt selbst bei der nächsten Stelle weiter.</p>
+  <p>Es gibt zwei Arten zu fragen. Ihr Gerät stellt eine <b>rekursive</b> Frage: Es will die fertige Antwort und wartet. Der Resolver fragt <b>iterativ</b>: Er nimmt jeden Verweis entgegen und fragt selbst bei der nächsten Stelle weiter.</p>
   <div class="seqd"><svg viewBox="0 0 980 430" role="img" aria-label="Ablaufdiagramm: Laptop fragt Resolver einmal, Resolver fragt nacheinander Root, .ch und beispiel.ch und gibt dann die Antwort zurück">
     <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--figink)"/></marker></defs>
     <g text-anchor="middle">
@@ -359,15 +359,15 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   </svg></div>
   <p class="cap">Durchgezogen: Frage oder Antwort. Gestrichelt: Verweis an eine andere Stelle.</p>
   <div class="grid">
-    <div class="card"><h3><span class="ic" style="background:var(--nord14)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h12M12 7l5 5-5 5"/><path d="M20 4v16"/></svg></span>Rekursiv</h3><p>«Finde es für mich heraus.» Wer rekursiv fragt, bekommt am Schluss die fertige Antwort oder die Meldung, dass es den Namen nicht gibt.</p><p class="small"><b>Alltag:</b> Du gibst an der Bibliotheks-Theke einen Buchtitel ab und wartest, bis man dir das Buch bringt.</p></div>
-    <div class="card"><h3><span class="ic" style="background:var(--nord13)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h5v-5h5V8h6"/><path d="M17 5l3 3-3 3"/></svg></span>Iterativ</h3><p>«Was weisst du darüber?» Die gefragte Stelle antwortet mit dem, was sie weiss. Oft ist das nur ein Verweis: «Frag dort.»</p><p class="small"><b>Alltag:</b> Du suchst das Buch selbst. Die Tafel im Eingang sagt «2. Stock», dort steht «Regal 14», dort findest du es.</p></div>
-    <div class="card"><h3><span class="ic" style="background:var(--nord15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></span>Warum so?</h3><p>Dein Handy muss keine Root-Server kennen und spart Akku. Der Resolver bedient sehr viele Geräte und hat deshalb vieles schon im Cache. So müssen die Root-Server nur einen kleinen Teil aller Fragen beantworten.</p></div>
+    <div class="card"><h3><span class="ic" style="background:var(--nord14)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h12M12 7l5 5-5 5"/><path d="M20 4v16"/></svg></span>Rekursiv</h3><p>«Finde es für mich heraus.» Wer rekursiv fragt, bekommt am Schluss die fertige Antwort oder die Meldung, dass es den Namen nicht gibt.</p><p class="small"><b>Alltag:</b> Sie geben an der Bibliotheks-Theke einen Buchtitel ab und warten, bis man Ihnen das Buch bringt.</p></div>
+    <div class="card"><h3><span class="ic" style="background:var(--nord13)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h5v-5h5V8h6"/><path d="M17 5l3 3-3 3"/></svg></span>Iterativ</h3><p>«Was weisst du darüber?» Die gefragte Stelle antwortet mit dem, was sie weiss. Oft ist das nur ein Verweis: «Frag dort.»</p><p class="small"><b>Alltag:</b> Sie suchen das Buch selbst. Die Tafel im Eingang sagt «2. Stock», dort steht «Regal 14», dort finden Sie es.</p></div>
+    <div class="card"><h3><span class="ic" style="background:var(--nord15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></span>Warum so?</h3><p>Ihr Handy muss keine Root-Server kennen und spart Akku. Der Resolver bedient sehr viele Geräte und hat deshalb vieles schon im Cache. So müssen die Root-Server nur einen kleinen Teil aller Fragen beantworten.</p></div>
   </div>
 </div></section>
 
 <section class="band" id="cache"><div class="wrap">
   <h2>Cache und TTL: das Gedächtnis des DNS</h2>
-  <p>Jede Antwort trägt eine TTL (Time to Live): die Zeit in Sekunden, die man sich die Antwort merken darf. Danach wird sie aus dem Cache gelöscht und beim nächsten Aufruf neu nachgefragt. Probier es im Labor aus: Rufe Namen auf und spule die Uhr vor.</p>
+  <p>Jede Antwort trägt eine TTL (Time to Live): die Zeit in Sekunden, die man sich die Antwort merken darf. Danach wird sie aus dem Cache gelöscht und beim nächsten Aufruf neu nachgefragt. Probieren Sie es im Labor aus: Rufen Sie Namen auf und spulen Sie die Uhr vor.</p>
   <div class="lab">
     <div class="panel">
       <div><span class="small">Uhrzeit beim Resolver</span><div class="clock" id="clk">08:00:00</div></div>
@@ -407,27 +407,27 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 <section class="band" id="probleme"><div class="wrap">
   <h2>Wenn es hakt</h2>
   <div class="grid">
-    <div class="card"><h3><span class="ic" style="background:var(--nord11)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Name gibt es nicht</h3><p>Bei einem Tippfehler antwortet das DNS mit NXDOMAIN. Der Browser meldet «Website nicht erreichbar», obwohl dein Internet funktioniert.</p></div>
+    <div class="card"><h3><span class="ic" style="background:var(--nord11)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Name gibt es nicht</h3><p>Bei einem Tippfehler antwortet das DNS mit NXDOMAIN. Der Browser meldet «Website nicht erreichbar», obwohl Ihr Internet funktioniert.</p></div>
     <div class="card"><h3><span class="ic" style="background:var(--nord12)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></span>Resolver ist gestört</h3><p>Dann lädt keine einzige Seite, obwohl die Verbindung steht. Test: <code>ping 1.1.1.1</code> klappt, <code>ping www.beispiel.ch</code> nicht. Abhilfe: einen anderen DNS-Server eintragen.</p></div>
-    <div class="card"><h3><span class="ic" style="background:var(--nord13)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>Gefälschte Antworten</h3><p>Wer eine falsche IP-Adresse unterschiebt, kann dich auf eine nachgemachte Seite locken. DNSSEC versieht Antworten mit einer digitalen Unterschrift, die der Resolver prüft. Achte zusätzlich auf HTTPS und die richtige Adresse.</p></div>
-    <div class="card"><h3><span class="ic" style="background:var(--nord9)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>Mitlesen und Sperren</h3><p>Klassische DNS-Fragen sind nicht verschlüsselt: Wer im Netz mithört, sieht, welche Namen du nachschlägst. DNS über HTTPS verschlüsselt sie. Über das DNS können Provider auch Seiten sperren; in der Schweiz zum Beispiel nicht bewilligte Online-Casinos.</p></div>
+    <div class="card"><h3><span class="ic" style="background:var(--nord13)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span>Gefälschte Antworten</h3><p>Wer eine falsche IP-Adresse unterschiebt, kann Sie auf eine nachgemachte Seite locken. DNSSEC versieht Antworten mit einer digitalen Unterschrift, die der Resolver prüft. Achten Sie zusätzlich auf HTTPS und die richtige Adresse.</p></div>
+    <div class="card"><h3><span class="ic" style="background:var(--nord9)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>Mitlesen und Sperren</h3><p>Klassische DNS-Fragen sind nicht verschlüsselt: Wer im Netz mithört, sieht, welche Namen Sie nachschlagen. DNS über HTTPS verschlüsselt sie. Über das DNS können Provider auch Seiten sperren; in der Schweiz zum Beispiel nicht bewilligte Online-Casinos.</p></div>
   </div>
 </div></section>
 
 <section class="band alt" id="uebungen"><div class="wrap">
   <h2>Praktische Übungen</h2>
-  <p>Jetzt schaust du deinem eigenen Gerät beim Nachschlagen zu. Wähle aus, womit du arbeitest. Deine Eingaben bleiben nur in deinem Browser.</p>
+  <p>Jetzt schauen Sie Ihrem eigenen Gerät beim Nachschlagen zu. Wählen Sie aus, womit Sie arbeiten. Ihre Eingaben bleiben nur in Ihrem Browser.</p>
   <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
     <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
     <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
   </div>
   <div id="exs"></div>
-  <div class="box info"><b>Wenn etwas nicht geht</b>Ist die Eingabeaufforderung auf dem Schulcomputer gesperrt, mach die Übungen 2 bis 4 wie auf dem iPad mit <a href="https://dns.google/query?name=www.wikipedia.org" target="_blank" rel="noopener">dns.google</a> im Browser. In der PowerShell gibt es ausserdem den Befehl <code>Resolve-DnsName www.wikipedia.org</code>.</div>
+  <div class="box info"><b>Wenn etwas nicht geht</b>Ist die Eingabeaufforderung auf dem Schulcomputer gesperrt, machen Sie die Übungen 2 bis 4 wie auf dem iPad mit <a href="https://dns.google/query?name=www.wikipedia.org" target="_blank" rel="noopener">dns.google</a> im Browser. In der PowerShell gibt es ausserdem den Befehl <code>Resolve-DnsName www.wikipedia.org</code>.</div>
 </div></section>
 
 <section class="band" id="quiz"><div class="wrap">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px">
-    <h2>Teste dein Wissen</h2>
+    <h2>Testen Sie Ihr Wissen</h2>
     <div><span class="score" id="score"></span> <button class="btn" id="qreset" type="button">Neu starten</button></div>
   </div>
   <div id="qs"></div>
@@ -435,7 +435,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 
 <section class="band alt" id="glossar"><div class="wrap">
   <h2>Glossar</h2>
-  <p>Alle Fachbegriffe dieser Seite mit Erklärung und Alltagsvergleich. Im Text kannst du jeden gepunktet unterstrichenen Begriff antippen.</p>
+  <p>Alle Fachbegriffe dieser Seite mit Erklärung und Alltagsvergleich. Im Text können Sie jeden gepunktet unterstrichenen Begriff antippen.</p>
   <div class="field" style="margin-bottom:16px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. TTL" autocomplete="off"></div>
   <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
 </div></section>
@@ -453,11 +453,11 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const G=[
  {k:'A-Eintrag',m:'A-Eintr(?:a|ä)ge?s?',d:'DNS-Eintrag, der zu einem Namen die IPv4-Adresse angibt. Für IPv6 gibt es den AAAA-Eintrag.',v:'Die Hausadresse im Telefonbuch.'},
  {k:'Autoritativer Nameserver',m:'autoritativen? Nameservers?|autoritativ',d:'Nameserver, der das Original-Verzeichnis einer Domain führt. Seine Antworten kommen aus erster Hand, nicht aus einem Cache.',v:'Das Sekretariat einer Schule, das die richtige Telefonliste aller Lehrpersonen hat.'},
- {k:'Browser',m:'Browsers?',d:'Programm zum Anzeigen von Webseiten, etwa Edge, Safari, Chrome oder Firefox.',v:'Das Fenster, durch das du ins Web schaust.'},
- {k:'Cache',m:'Caches?',d:'Zwischenspeicher. Ein Gerät oder Resolver merkt sich Antworten, damit es nicht jedes Mal neu fragen muss.',v:'Ein Notizzettel neben dem Telefon mit den Nummern, die du oft brauchst.'},
+ {k:'Browser',m:'Browsers?',d:'Programm zum Anzeigen von Webseiten, etwa Edge, Safari, Chrome oder Firefox.',v:'Das Fenster, durch das Sie ins Web schauen.'},
+ {k:'Cache',m:'Caches?',d:'Zwischenspeicher. Ein Gerät oder Resolver merkt sich Antworten, damit es nicht jedes Mal neu fragen muss.',v:'Ein Notizzettel neben dem Telefon mit den Nummern, die Sie oft brauchen.'},
  {k:'CNAME',m:'CNAME',d:'Canonical Name: ein DNS-Eintrag, der sagt, dass ein Name nur ein anderer Name für einen zweiten Namen ist. Der Resolver fragt dann nach diesem zweiten Namen weiter.',v:'Ein Spitzname, der auf den richtigen Namen zeigt.'},
  {k:'DNS',m:'DNS(?:-Servers?|-Anfragen?|-Fragen)?',d:'Domain Name System. Weltweit verteiltes Verzeichnis, das Namen wie www.beispiel.ch in IP-Adressen übersetzt.',v:'Das Telefonbuch des Internets, aufgeteilt auf viele Bände.'},
- {k:'DNS über HTTPS (DoH)',m:'DNS über HTTPS',d:'DNS-Fragen werden verschlüsselt verschickt, so wie Webseiten mit HTTPS. Wer im Netz mithört, sieht nicht, welche Namen du nachschlägst.',v:'Ein verschlossener Umschlag statt einer Postkarte.'},
+ {k:'DNS über HTTPS (DoH)',m:'DNS über HTTPS',d:'DNS-Fragen werden verschlüsselt verschickt, so wie Webseiten mit HTTPS. Wer im Netz mithört, sieht nicht, welche Namen Sie nachschlagen.',v:'Ein verschlossener Umschlag statt einer Postkarte.'},
  {k:'DNSSEC',m:'DNSSEC',d:'Erweiterung des DNS, bei der Antworten digital unterschrieben werden. Der Resolver kann so prüfen, ob eine Antwort echt ist.',v:'Ein Siegel auf dem Brief, das zeigt, dass niemand ihn verändert hat.'},
  {k:'Domain',m:'Domains?|Domainnamens?',d:'Name im DNS, zum Beispiel beispiel.ch. Wer eine Domain mietet, bestimmt alle Namen darunter, etwa www.beispiel.ch oder mail.beispiel.ch.',v:'Ein Familienname, unter dem alle Familienmitglieder zu finden sind.'},
  {k:'Eingabeaufforderung',m:'Eingabeaufforderung',d:'Fenster in Windows, in das man Befehle als Text eintippt. Öffnen: Windows-Taste, cmd tippen, Enter.',v:'Ein Chat mit dem Betriebssystem.'},
@@ -470,16 +470,16 @@ const G=[
  {k:'NS-Eintrag',m:'NS(?:-Eintr(?:a|ä)ge?)?',d:'Name Server: DNS-Eintrag, der sagt, welcher Nameserver für eine Domain zuständig ist. Mit NS-Einträgen verweisen Root- und Top-Level-Server weiter.',v:'Der Hinweis «Für diese Familie fragen Sie bitte dort».'},
  {k:'nslookup',m:'nslookup',d:'Befehl, mit dem man das DNS direkt befragt. Er zeigt, welcher DNS-Server geantwortet hat und welche Adressen zum Namen gehören.',v:'Selbst im Telefonbuch nachschlagen.'},
  {k:'NXDOMAIN',m:'NXDOMAIN',d:'Non-Existent Domain: Antwort des DNS, wenn es einen Namen nicht gibt.',v:'«Kein Eintrag unter diesem Namen.»'},
- {k:'Provider',m:'Providers?',d:'Internetanbieter, zum Beispiel Swisscom, Sunrise oder Salt. Er verbindet dein Heimnetz mit dem Internet und betreibt meist auch einen Resolver.',v:'Die Post, die dein Haus an das Strassennetz anschliesst.'},
- {k:'Rekursiv',m:'[Rr]ekursive?n?',d:'Art zu fragen, bei der die gefragte Stelle die ganze Suche übernimmt und nur die fertige Antwort zurückgibt.',v:'Die Auskunft, die die Nummer für dich herausfindet.'},
- {k:'Resolver',m:'Resolvers?',d:'DNS-Server, der für dein Gerät die ganze Suche übernimmt: Er fragt Root-, Top-Level- und Nameserver und merkt sich die Antworten. Meist betreibt ihn der Provider; es gibt auch öffentliche wie 1.1.1.1 oder 9.9.9.9.',v:'Die Telefonauskunft.'},
- {k:'Root-Server',m:'Root-Servers?|Root',d:'Server an der Spitze des DNS. Sie kennen alle Top-Level-Domains und verweisen an deren Server. Es gibt 13 Root-Server-Namen (a bis m), betrieben von zwölf Organisationen an weit über tausend Standorten.',v:'Die Zentrale, die sagt, in welchem Landesverzeichnis du suchen musst.'},
- {k:'Router',m:'Routers?',d:'Gerät, das Netze verbindet, zum Beispiel dein Heimnetz mit dem Internet. Viele Heimrouter nehmen DNS-Fragen entgegen und reichen sie an den Resolver weiter.',v:'Die Haustür, durch die alles nach draussen geht.'},
+ {k:'Provider',m:'Providers?',d:'Internetanbieter, zum Beispiel Swisscom, Sunrise oder Salt. Er verbindet Ihr Heimnetz mit dem Internet und betreibt meist auch einen Resolver.',v:'Die Post, die Ihr Haus an das Strassennetz anschliesst.'},
+ {k:'Rekursiv',m:'[Rr]ekursive?n?',d:'Art zu fragen, bei der die gefragte Stelle die ganze Suche übernimmt und nur die fertige Antwort zurückgibt.',v:'Die Auskunft, die die Nummer für Sie herausfindet.'},
+ {k:'Resolver',m:'Resolvers?',d:'DNS-Server, der für Ihr Gerät die ganze Suche übernimmt: Er fragt Root-, Top-Level- und Nameserver und merkt sich die Antworten. Meist betreibt ihn der Provider; es gibt auch öffentliche wie 1.1.1.1 oder 9.9.9.9.',v:'Die Telefonauskunft.'},
+ {k:'Root-Server',m:'Root-Servers?|Root',d:'Server an der Spitze des DNS. Sie kennen alle Top-Level-Domains und verweisen an deren Server. Es gibt 13 Root-Server-Namen (a bis m), betrieben von zwölf Organisationen an weit über tausend Standorten.',v:'Die Zentrale, die sagt, in welchem Landesverzeichnis Sie suchen müssen.'},
+ {k:'Router',m:'Routers?',d:'Gerät, das Netze verbindet, zum Beispiel Ihr Heimnetz mit dem Internet. Viele Heimrouter nehmen DNS-Fragen entgegen und reichen sie an den Resolver weiter.',v:'Die Haustür, durch die alles nach draussen geht.'},
  {k:'Subdomain',m:'Subdomains?',d:'Name unterhalb einer Domain, zum Beispiel www.beispiel.ch oder mail.beispiel.ch. Wer die Domain besitzt, legt Subdomains selbst an.',v:'Ein Familienmitglied mit Vornamen.'},
  {k:'SWITCH',m:'SWITCH',d:'Schweizer Stiftung, die im Auftrag des Bundes die Top-Level-Domains .ch und .li verwaltet.',v:'Die Stelle, die das Schweizer Telefonbuch herausgibt.'},
  {k:'Top-Level-Domain',m:'Top-Level-Domains?|TLD',d:'Der letzte Teil eines Namens, zum Beispiel .ch, .com oder .org. Länder haben zweistellige Endungen.',v:'Das Land in einer Postadresse.'},
  {k:'TTL',m:'TTL',d:'Time to Live: wie viele Sekunden man sich eine DNS-Antwort merken darf. 3600 bedeutet eine Stunde.',v:'Das Ablaufdatum auf einem Joghurt.'},
- {k:'Webserver',m:'Webservers?',d:'Rechner, der Webseiten ausliefert, wenn ein Browser sie anfragt.',v:'Die Bibliothek, die dir das gewünschte Buch heraussucht.'}];
+ {k:'Webserver',m:'Webservers?',d:'Rechner, der Webseiten ausliefert, wenn ein Browser sie anfragt.',v:'Die Bibliothek, die Ihnen das gewünschte Buch heraussucht.'}];
 const GRE=new RegExp('(^|[^\\wÄÖÜäöü@./:-])('+G.map((g,i)=>`(?<g${i}>${g.m})`).join('|')+')(?![\\wÄÖÜäöü-])');
 const SKIP='svg,code,pre,button,input,select,label,h1,h2,h3,summary,th,nav,.gt,.term,.ipad,.merk,.msg,.ct,.dom,.rt-t,td.m,.lvl .nm,.lvl .k,.devsw,.stepno,#gl,.tip,script,style,a,footer,.lablog,.bro';
 function terms(root){
@@ -524,7 +524,7 @@ const IC={
  res:'M-4,-4m-11,0a11,11 0 1,0 22,0a11,11 0 1,0 -22,0M4,4l12,12',
  web:'M-16,-19h32v11h-32zM-16,-5h32v11h-32zM-16,9h32v10h-32zM-10,-13h3M-10,1h3'};
 const NODES={
- pc:{x:110,y:340,n:'Dein Laptop',s:'Browser',c:'--nord14',ic:'laptop'},
+ pc:{x:110,y:340,n:'Ihr Laptop',s:'Browser',c:'--nord14',ic:'laptop'},
  rt:{x:290,y:340,n:'Router',s:'192.168.1.1',c:'--nord13',ic:'router'},
  res:{x:505,y:340,n:'Resolver',s:'198.51.100.53',c:'--nord15',ic:'res'},
  root:{x:850,y:72,n:'Root-Server',s:'a.root-servers.net',c:'--nord12',lab:'.',w:92},
@@ -534,8 +534,8 @@ const NODES={
 const LINES=[['pc','rt'],['rt','res'],['res','root'],['res','tld'],['res','auth'],['rt','web']];
 const W1=['www.beispiel.ch','A','203.0.113.42'];
 const SC={
- neu:{dev:'Dein Laptop',devic:'laptop',url:'www.beispiel.ch',lc:[],rc:[],steps:[
-  {t:'Du tippst die Adresse',x:'Du tippst www.beispiel.ch in die Adresszeile und drückst Enter. Der Browser hat ein Problem: Im Internet werden Pakete nicht an Namen geschickt, sondern an IP-Adressen. Bevor er die Seite holen kann, muss er herausfinden, welche IP-Adresse zu diesem Namen gehört.',act:['pc'],bar:'type'},
+ neu:{dev:'Ihr Laptop',devic:'laptop',url:'www.beispiel.ch',lc:[],rc:[],steps:[
+  {t:'Sie tippen die Adresse',x:'Sie tippen www.beispiel.ch in die Adresszeile und drücken Enter. Der Browser hat ein Problem: Im Internet werden Pakete nicht an Namen geschickt, sondern an IP-Adressen. Bevor er die Seite holen kann, muss er herausfinden, welche IP-Adresse zu diesem Namen gehört.',act:['pc'],bar:'type'},
   {t:'Zuerst im eigenen Gedächtnis suchen',x:'Hat der Laptop den Namen vor kurzem schon nachgeschlagen, steht die Antwort noch im Cache, einem Zwischenspeicher. Zuerst schaut der Browser in seinem eigenen Cache nach, dann das Betriebssystem. Heute ist es der erste Aufruf: Der Notizzettel des Laptops ist leer.',act:['pc'],hl:'lc'},
   {t:'Frage an den Resolver',x:'Der Laptop schickt eine DNS-Anfrage an seinen DNS-Server. Im Heimnetz ist das oft der Router, der die Frage an den Resolver des Providers weiterreicht. Die Anfrage ist rekursiv: Der Laptop will nur die fertige Antwort und überlässt die ganze Suche dem Resolver.',p:[['q','pc','rt','res']],m:{k:'q',von:'Laptop',an:'Resolver',r:[['Frage','www.beispiel.ch'],['Typ','A (IPv4-Adresse)'],['Art','rekursiv: «Finde es für mich heraus»']]},ms:2},
   {t:'Der Resolver schaut in seinen Cache',x:'Der Resolver beantwortet Fragen von Tausenden Kundinnen und Kunden. Was jemand kürzlich gefragt hat, steht in seinem Cache. Nach www.beispiel.ch hat heute noch niemand gefragt. Der Resolver muss sich also selbst durchfragen, und zwar von rechts nach links durch den Namen.',act:['res'],hl:'rc',ms:3},
@@ -547,14 +547,14 @@ const SC={
   {t:'Endlich: die IP-Adresse',x:'Der Nameserver von beispiel.ch antwortet mit dem A-Eintrag: www.beispiel.ch hat die IP-Adresse 203.0.113.42. Dazu kommt die TTL (Time to Live): So viele Sekunden darf sich jeder die Antwort merken. Hier ist es eine Stunde.',p:[['a','auth','res']],m:{k:'a',von:'ns1.beispiel.ch',an:'Resolver',r:[['Antwort','203.0.113.42'],['Typ','A'],['TTL','3600 (1 Stunde)'],['Quelle','autoritativ, aus erster Hand']]},rcAdd:[[...W1,3600]],ms:58},
   {t:'Antwort an den Laptop',x:'Der Resolver schreibt die Antwort in seinen Cache und schickt sie dem Laptop. Auch der Laptop merkt sich die Adresse für eine Stunde. Die ganze Suche hat rund 60 Millisekunden gedauert, also weniger als ein Augenzwinkern.',p:[['a','res','rt','pc']],m:{k:'a',von:'Resolver',an:'Laptop',r:[['Antwort','203.0.113.42'],['TTL','3600'],['Quelle','nicht autoritativ, vom Resolver']]},lcAdd:[[...W1,3600]],ms:61},
   {t:'Jetzt kommt die Webseite',x:'Mit der IP-Adresse schickt der Browser seine eigentliche Anfrage an den Webserver: «Gib mir die Startseite.» Der Webserver schickt die Seite zurück. DNS hat nur die Adresse geliefert. Die Seite selbst kommt vom Webserver, und DNS ist dabei nicht mehr beteiligt.',p:[['d','pc','rt','web'],['d','web','rt','pc']],m:{k:'d',von:'Laptop',an:'Webserver',r:[['An IP-Adresse','203.0.113.42'],['Anfrage','GET / (Startseite)'],['Protokoll','HTTPS']]},bar:'ok'}]},
- cache:{dev:'Tablet deiner Schwester',devic:'tablet',url:'www.beispiel.ch',lc:[],rc:[['ch','NS','a.nic.ch',171900],['beispiel.ch','NS','ns1.beispiel.ch',85500],[...W1,2700]],steps:[
-  {t:'Eine Viertelstunde später',x:'Deine Schwester tippt auf ihrem Tablet ebenfalls www.beispiel.ch ein. Sie ist im selben WLAN und benutzt darum denselben Resolver wie du vorhin.',act:['pc'],bar:'type'},
+ cache:{dev:'Tablet Ihrer Schwester',devic:'tablet',url:'www.beispiel.ch',lc:[],rc:[['ch','NS','a.nic.ch',171900],['beispiel.ch','NS','ns1.beispiel.ch',85500],[...W1,2700]],steps:[
+  {t:'Eine Viertelstunde später',x:'Ihre Schwester tippt auf ihrem Tablet ebenfalls www.beispiel.ch ein. Sie ist im selben WLAN und benutzt darum denselben Resolver wie Sie vorhin.',act:['pc'],bar:'type'},
   {t:'Eigener Notizzettel: leer',x:'Das Tablet hat die Seite noch nie aufgerufen. Sein Cache ist leer, also fragt es den Resolver.',p:[['q','pc','rt','res']],hl:'lc',m:{k:'q',von:'Tablet',an:'Resolver',r:[['Frage','www.beispiel.ch'],['Typ','A'],['Art','rekursiv']]},ms:2},
-  {t:'Treffer im Cache des Resolvers',x:'Diesmal steht www.beispiel.ch schon im Cache des Resolvers, weil du die Seite vor einer Viertelstunde aufgerufen hast. Die TTL ist noch nicht abgelaufen: Von 3600 Sekunden sind noch 2700 übrig. Root-Server, .ch-Server und der Nameserver von beispiel.ch werden gar nicht gefragt.',act:['res'],hl:'rc',ms:3},
+  {t:'Treffer im Cache des Resolvers',x:'Diesmal steht www.beispiel.ch schon im Cache des Resolvers, weil Sie die Seite vor einer Viertelstunde aufgerufen haben. Die TTL ist noch nicht abgelaufen: Von 3600 Sekunden sind noch 2700 übrig. Root-Server, .ch-Server und der Nameserver von beispiel.ch werden gar nicht gefragt.',act:['res'],hl:'rc',ms:3},
   {t:'Antwort aus dem Cache',x:'Der Resolver antwortet sofort. Als TTL gibt er die Restzeit weiter: 2700 Sekunden. So laufen alle Kopien gleichzeitig ab. Nach etwa 5 statt 61 Millisekunden ist die Antwort da.',p:[['a','res','rt','pc']],m:{k:'a',von:'Resolver',an:'Tablet',r:[['Antwort','203.0.113.42'],['TTL','2700 (Restzeit)'],['Quelle','nicht autoritativ, aus dem Cache']]},lcAdd:[[...W1,2700]],ms:5},
-  {t:'Die Seite lädt',x:'Ruft deine Schwester die Seite in den nächsten 45 Minuten nochmals auf, braucht es gar keine DNS-Anfrage mehr: Die Antwort steht dann im Cache des Tablets. Caches sind der Grund, warum DNS trotz unzähliger Anfragen pro Sekunde schnell bleibt.',p:[['d','pc','rt','web'],['d','web','rt','pc']],m:{k:'d',von:'Tablet',an:'Webserver',r:[['An IP-Adresse','203.0.113.42'],['Anfrage','GET / (Startseite)']]},bar:'ok'}]},
- fehler:{dev:'Dein Laptop',devic:'laptop',url:'www.biespiel.ch',lc:[[...W1,2400]],rc:[['ch','NS','a.nic.ch',171600],['beispiel.ch','NS','ns1.beispiel.ch',85200],[...W1,2400]],steps:[
-  {t:'Ein Tippfehler',x:'Du vertippst dich: www.biespiel.ch statt www.beispiel.ch. Der Browser merkt das nicht. Für ihn ist das einfach ein anderer Name.',act:['pc'],bar:'type'},
+  {t:'Die Seite lädt',x:'Ruft Ihre Schwester die Seite in den nächsten 45 Minuten nochmals auf, braucht es gar keine DNS-Anfrage mehr: Die Antwort steht dann im Cache des Tablets. Caches sind der Grund, warum DNS trotz unzähliger Anfragen pro Sekunde schnell bleibt.',p:[['d','pc','rt','web'],['d','web','rt','pc']],m:{k:'d',von:'Tablet',an:'Webserver',r:[['An IP-Adresse','203.0.113.42'],['Anfrage','GET / (Startseite)']]},bar:'ok'}]},
+ fehler:{dev:'Ihr Laptop',devic:'laptop',url:'www.biespiel.ch',lc:[[...W1,2400]],rc:[['ch','NS','a.nic.ch',171600],['beispiel.ch','NS','ns1.beispiel.ch',85200],[...W1,2400]],steps:[
+  {t:'Ein Tippfehler',x:'Sie vertippen sich: www.biespiel.ch statt www.beispiel.ch. Der Browser merkt das nicht. Für ihn ist das einfach ein anderer Name.',act:['pc'],bar:'type'},
   {t:'Frage an den Resolver',x:'Im Notizzettel des Laptops steht nur www.beispiel.ch, nicht www.biespiel.ch. Die Frage geht an den Resolver.',p:[['q','pc','rt','res']],hl:'lc',m:{k:'q',von:'Laptop',an:'Resolver',r:[['Frage','www.biespiel.ch'],['Typ','A'],['Art','rekursiv']]},ms:2},
   {t:'Der Resolver überspringt die Root',x:'www.biespiel.ch steht nicht im Cache. Aber der Resolver weiss noch, welche Server für .ch zuständig sind: Diesen Verweis hat er sich vorhin gemerkt, seine TTL beträgt zwei Tage. Er kann also direkt beim .ch-Server fragen.',act:['res'],hl:'rc',ms:3},
   {t:'.ch-Server: «Gibt es nicht»',x:'Der .ch-Server kennt alle registrierten .ch-Domains. biespiel.ch gehört nicht dazu. Er antwortet mit NXDOMAIN (Non-Existent Domain): «Diesen Namen gibt es nicht.» Auch diese negative Antwort merkt sich der Resolver eine Zeit lang.',p:[['q','res','tld'],['x','tld','res']],m:{k:'x',von:'.ch-Server',an:'Resolver',r:[['Antwort','NXDOMAIN'],['Bedeutung','Diese Domain gibt es nicht']]},rcAdd:[['biespiel.ch','–','gibt es nicht',900]],ms:20},
@@ -653,7 +653,7 @@ const SFX=new Set(['co.uk','ac.uk','gov.uk','org.uk','ltd.uk','me.uk','com.au','
 const COL=['--nord15','--nord12','--nord13','--nord8','--nord14','--nord9','--nord7'];
 function parseDom(raw){
  let t=String(raw||'').trim().toLowerCase(),notes=[];
- if(!t)return{err:'Gib einen Namen ein, zum Beispiel www.beispiel.ch.'};
+ if(!t)return{err:'Geben Sie einen Namen ein, zum Beispiel www.beispiel.ch.'};
  const pm=t.match(/^([a-z][a-z0-9+.-]*):\/\//);if(pm){notes.push(`<code>${esc(pm[0])}</code> ist das Protokoll und gehört nicht zum Namen.`);t=t.slice(pm[0].length)}
  const at=t.indexOf('@');if(at>=0&&at<t.search(/[\/?#]|$/)){notes.push(`Vor dem <code>@</code> steht ein Benutzername (bei E-Mail-Adressen die Person). Für das DNS zählt nur der Teil danach.`);t=t.slice(at+1)}
  const pi=t.search(/[\/?#]/);if(pi>=0){notes.push(`<code>${esc(t.slice(pi,pi+30))}${t.length-pi>30?'…':''}</code> ist der Pfad auf dem Webserver. Den bekommt nur der Webserver zu sehen, nicht das DNS.`);t=t.slice(0,pi)}
@@ -718,34 +718,34 @@ const WEB=(url,body)=>`<div class="ipad"><div class="urlb">🔒 ${url}</div><pre
 const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`;
 const dg=(n,t)=>`https://dns.google/query?name=${n}${t?'&amp;rr_type='+t:''}`;
 const EX=[
- {t:'Welchen DNS-Server benutzt du?',goal:'Du findest heraus, wen dein Gerät nach Namen fragt.',
-  win:{s:['Drücke die Windows-Taste, tippe <b>cmd</b> und öffne die <b>Eingabeaufforderung</b>.','Tippe <code>ipconfig /all</code> und drücke Enter.','Suche beim WLAN- oder Ethernet-Adapter die Zeile <b>DNS-Server</b>. Manchmal stehen dort mehrere Adressen; nimm die erste IPv4-Adresse.'],
+ {t:'Welchen DNS-Server benutzen Sie?',goal:'Sie finden heraus, wen Ihr Gerät nach Namen fragt.',
+  win:{s:['Drücken Sie die Windows-Taste, tippen Sie <b>cmd</b> und öffnen Sie die <b>Eingabeaufforderung</b>.','Tippen Sie <code>ipconfig /all</code> und drücken Sie Enter.','Suchen Sie beim WLAN- oder Ethernet-Adapter die Zeile <b>DNS-Server</b>. Manchmal stehen dort mehrere Adressen; nehmen Sie die erste IPv4-Adresse.'],
    o:T('Eingabeaufforderung',pr('ipconfig /all')+`\n\nDrahtlos-LAN-Adapter WLAN:\n\n   IPv4-Adresse  . . . . . . . . . . : 192.168.1.23\n   Subnetzmaske  . . . . . . . . . . : 255.255.255.0\n   Standardgateway . . . . . . . . . : 192.168.1.1\n   DHCP-Server . . . . . . . . . . . : 192.168.1.1\n   ${hl('DNS-Server  . . . . . . . . . . . : 192.168.1.1')}\n   NetBIOS über TCP/IP . . . . . . . : Aktiviert`)},
-  ipad:{s:['Öffne <b>Einstellungen › WLAN</b> und tippe beim verbundenen Netz auf das <b>ⓘ</b>.','Scrolle nach unten zu <b>DNS konfigurieren</b> und tippe darauf.','Bei «Automatisch» steht darunter die Adresse des DNS-Servers, die das iPad vom Router bekommen hat. Ändere hier nichts.'],
+  ipad:{s:['Öffnen Sie <b>Einstellungen › WLAN</b> und tippen Sie beim verbundenen Netz auf das <b>ⓘ</b>.','Scrollen Sie nach unten zu <b>DNS konfigurieren</b> und tippen Sie darauf.','Bei «Automatisch» steht darunter die Adresse des DNS-Servers, die das iPad vom Router bekommen hat. Ändern Sie hier nichts.'],
    o:PAD('DNS konfigurieren',[['',[['Automatisch','✓'],['Manuell','']]],['DNS-SERVER',[['','192.168.1.1',1]]]])},
-  f:[{id:'u1',l:'Adresse deines DNS-Servers',k:'dns'}],
-  sol:'Zuhause steht oft die Adresse deines Routers, zum Beispiel 192.168.1.1. Der Router nimmt die Fragen entgegen und reicht sie an den Resolver des Providers weiter. Steht dort 1.1.1.1, 8.8.8.8 oder 9.9.9.9, benutzt dein Gerät einen öffentlichen Resolver von Cloudflare, Google oder Quad9. In der Schule ist es meist ein eigener DNS-Server der Schule.'},
- {t:'Einen Namen selbst auflösen',goal:'Du übersetzt einen Namen in eine IP-Adresse, wie es der Browser tut.',
-  win:{s:['Tippe <code>nslookup www.wikipedia.org</code> und drücke Enter.','Oben stehen <b>Server</b> und <b>Address</b>: Das ist dein DNS-Server aus Übung 1.','Unten unter <b>Addresses</b> stehen die IP-Adressen. Eine mit Doppelpunkten ist IPv6, eine mit vier Zahlen IPv4.','Wiederhole es mit <code>nslookup www.admin.ch</code>.'],
+  f:[{id:'u1',l:'Adresse Ihres DNS-Servers',k:'dns'}],
+  sol:'Zuhause steht oft die Adresse Ihres Routers, zum Beispiel 192.168.1.1. Der Router nimmt die Fragen entgegen und reicht sie an den Resolver des Providers weiter. Steht dort 1.1.1.1, 8.8.8.8 oder 9.9.9.9, benutzt Ihr Gerät einen öffentlichen Resolver von Cloudflare, Google oder Quad9. In der Schule ist es meist ein eigener DNS-Server der Schule.'},
+ {t:'Einen Namen selbst auflösen',goal:'Sie übersetzen einen Namen in eine IP-Adresse, wie es der Browser tut.',
+  win:{s:['Tippen Sie <code>nslookup www.wikipedia.org</code> und drücken Sie Enter.','Oben stehen <b>Server</b> und <b>Address</b>: Das ist Ihr DNS-Server aus Übung 1.','Unten unter <b>Addresses</b> stehen die IP-Adressen. Eine mit Doppelpunkten ist IPv6, eine mit vier Zahlen IPv4.','Wiederholen Sie es mit <code>nslookup www.admin.ch</code>.'],
    o:T('Eingabeaufforderung',pr('nslookup www.wikipedia.org')+`\nServer:  UnKnown\nAddress:  192.168.1.1\n\nNicht autorisierende Antwort:\nName:    dyna.wikimedia.org\nAddresses:  2a02:ec80:300:ed1a::1\n          ${hl('185.15.59.224')}\nAliases:  www.wikipedia.org`)},
-  ipad:{s:['Öffne Safari und gehe auf <a href="'+dg('www.wikipedia.org')+'" target="_blank" rel="noopener">dns.google/query?name=www.wikipedia.org</a>. Das ist eine Webseite, mit der du den Resolver von Google direkt befragen kannst.','Unter <b>Answer</b> stehen die Einträge. <b>type 5</b> ist ein CNAME, <b>type 1</b> ein A-Eintrag mit der IPv4-Adresse unter <b>data</b>.','Ändere in der Adresszeile den Namen auf <code>www.admin.ch</code> und lade neu.'],
+  ipad:{s:['Öffnen Sie Safari und gehen Sie auf <a href="'+dg('www.wikipedia.org')+'" target="_blank" rel="noopener">dns.google/query?name=www.wikipedia.org</a>. Das ist eine Webseite, mit der Sie den Resolver von Google direkt befragen können.','Unter <b>Answer</b> stehen die Einträge. <b>type 5</b> ist ein CNAME, <b>type 1</b> ein A-Eintrag mit der IPv4-Adresse unter <b>data</b>.','Ändern Sie in der Adresszeile den Namen auf <code>www.admin.ch</code> und laden Sie neu.'],
    o:WEB('dns.google/query?name=www.wikipedia.org',`"Status": 0 /* NOERROR */,\n"Answer": [\n {\n  "name": "www.wikipedia.org.",\n  "type": 5 /* CNAME */,\n  "TTL": 21417,\n  "data": "dyna.wikimedia.org."\n },\n {\n  "name": "dyna.wikimedia.org.",\n  "type": 1 /* A */,\n  "TTL": 452,\n  ${hl('"data": "185.15.59.224"')}\n }\n]`)},
   f:[{id:'u2',l:'IPv4-Adresse von www.wikipedia.org',k:'ip4'}],
   sol:'«Nicht autorisierende Antwort» heisst: Die Antwort kommt nicht direkt vom Nameserver von wikipedia.org, sondern vom Resolver, oft aus seinem Cache. www.wikipedia.org ist ein CNAME für dyna.wikimedia.org; der Resolver hat diesen Umweg selbst aufgelöst. Grosse Webseiten haben Rechenzentren auf mehreren Kontinenten. Je nach Ort kann die Antwort deshalb eine andere Adresse enthalten als die Beispielausgabe.'},
- {t:'Dem Cache beim Ablaufen zuschauen',goal:'Du siehst, wie die TTL einer gespeicherten Antwort heruntergezählt wird.',
-  win:{s:['Öffne im Browser eine Webseite, die du heute noch nicht besucht hast, zum Beispiel <code>www.admin.ch</code>.','Tippe <code>ipconfig /displaydns</code>. Das ist der DNS-Cache von Windows. Die Liste ist lang; suche den Eintrag <b>www.admin.ch</b>.','Notiere die <b>Gültigkeitsdauer</b>: Das ist die verbleibende TTL in Sekunden.','Warte etwa eine Minute und tippe den Befehl nochmals. Notiere den neuen Wert.'],
+ {t:'Dem Cache beim Ablaufen zuschauen',goal:'Sie sehen, wie die TTL einer gespeicherten Antwort heruntergezählt wird.',
+  win:{s:['Öffnen Sie im Browser eine Webseite, die Sie heute noch nicht besucht haben, zum Beispiel <code>www.admin.ch</code>.','Tippen Sie <code>ipconfig /displaydns</code>. Das ist der DNS-Cache von Windows. Die Liste ist lang; suchen Sie den Eintrag <b>www.admin.ch</b>.','Notieren Sie die <b>Gültigkeitsdauer</b>: Das ist die verbleibende TTL in Sekunden.','Warten Sie etwa eine Minute und tippen Sie den Befehl nochmals. Notieren Sie den neuen Wert.'],
    o:T('Eingabeaufforderung',pr('ipconfig /displaydns')+`\n\nWindows-IP-Konfiguration\n\n    www.admin.ch\n    ----------------------------------------\n    Eintragsname . . . . . : www.admin.ch\n    Eintragstyp. . . . . . : 1\n    ${hl('Gültigkeitsdauer . . . : 254')}\n    Datenlänge . . . . . . : 4\n    Abschnitt. . . . . . . : Antwort\n    (Host-)A-Eintrag . . . : 198.51.100.80`)},
-  ipad:{s:['Das iPad zeigt seinen eigenen Cache nicht an. Du schaust deshalb dem Cache des Google-Resolvers zu.','Öffne <a href="'+dg('www.admin.ch','A')+'" target="_blank" rel="noopener">dns.google/query?name=www.admin.ch</a> und notiere beim A-Eintrag (type 1) den Wert <b>TTL</b>.','Warte etwa eine Minute, lade die Seite neu und notiere den neuen Wert. (Google hat viele Server; wenn der Wert springt, hast du einen anderen erwischt. Versuch es dann nochmals.)'],
+  ipad:{s:['Das iPad zeigt seinen eigenen Cache nicht an. Sie schauen deshalb dem Cache des Google-Resolvers zu.','Öffnen Sie <a href="'+dg('www.admin.ch','A')+'" target="_blank" rel="noopener">dns.google/query?name=www.admin.ch</a> und notieren Sie beim A-Eintrag (type 1) den Wert <b>TTL</b>.','Warten Sie etwa eine Minute, laden Sie die Seite neu und notieren Sie den neuen Wert. (Google hat viele Server; wenn der Wert springt, haben Sie einen anderen erwischt. Versuchen Sie es dann nochmals.)'],
    o:WEB('dns.google/query?name=www.admin.ch&amp;rr_type=A',`"Answer": [\n {\n  "name": "www.admin.ch.",\n  "type": 1 /* A */,\n  ${hl('"TTL": 254')},\n  "data": "198.51.100.80"\n }\n]`)},
   f:[{id:'u3',l:'TTL beim ersten Mal (Sekunden)',k:'num'},{id:'u4',l:'TTL beim zweiten Mal',k:'num'}],chk:'ttl',
-  sol:'Der zweite Wert ist kleiner, ungefähr um die Zeit, die du gewartet hast. Ist die TTL bei 0 angekommen, wird der Eintrag gelöscht. Beim nächsten Aufruf wird neu nachgefragt, und die TTL beginnt wieder beim vollen Wert, den der Nameserver der Domain festgelegt hat. Kurze TTLs von wenigen Minuten sind bei grossen Webseiten häufig, weil sie ihre Server schnell wechseln wollen.'},
- {t:'Andere Einträge: Wer nimmt die E-Mails an?',goal:'Du fragst nach MX- und NS-Einträgen statt nach IP-Adressen.',
-  win:{s:['Tippe <code>nslookup -type=MX gmail.com</code>. Du siehst die Mailserver von Gmail. Die Zahl <b>preference</b> gibt die Reihenfolge an: kleiner heisst zuerst probieren.','Tippe <code>nslookup -type=NS ch.</code> Jetzt siehst du die Nameserver der Top-Level-Domain .ch, also die Server aus Schritt 7 der Animation.','Probiere <code>nslookup -type=NS .</code> für die Root-Server.'],
+  sol:'Der zweite Wert ist kleiner, ungefähr um die Zeit, die Sie gewartet haben. Ist die TTL bei 0 angekommen, wird der Eintrag gelöscht. Beim nächsten Aufruf wird neu nachgefragt, und die TTL beginnt wieder beim vollen Wert, den der Nameserver der Domain festgelegt hat. Kurze TTLs von wenigen Minuten sind bei grossen Webseiten häufig, weil sie ihre Server schnell wechseln wollen.'},
+ {t:'Andere Einträge: Wer nimmt die E-Mails an?',goal:'Sie fragen nach MX- und NS-Einträgen statt nach IP-Adressen.',
+  win:{s:['Tippen Sie <code>nslookup -type=MX gmail.com</code>. Sie sehen die Mailserver von Gmail. Die Zahl <b>preference</b> gibt die Reihenfolge an: kleiner heisst zuerst probieren.','Tippen Sie <code>nslookup -type=NS ch.</code> Jetzt sehen Sie die Nameserver der Top-Level-Domain .ch, also die Server aus Schritt 7 der Animation.','Probieren Sie <code>nslookup -type=NS .</code> für die Root-Server.'],
    o:T('Eingabeaufforderung',pr('nslookup -type=MX gmail.com')+`\nServer:  UnKnown\nAddress:  192.168.1.1\n\nNicht autorisierende Antwort:\ngmail.com       MX preference = 5, mail exchanger = ${hl('gmail-smtp-in.l.google.com')}\ngmail.com       MX preference = 10, mail exchanger = alt1.gmail-smtp-in.l.google.com\ngmail.com       MX preference = 20, mail exchanger = alt2.gmail-smtp-in.l.google.com\n\n`+pr('nslookup -type=NS ch.')+`\nNicht autorisierende Antwort:\nch      nameserver = a.nic.ch\nch      nameserver = b.nic.ch\nch      nameserver = d.nic.ch\n…`)},
-  ipad:{s:['Öffne <a href="'+dg('gmail.com','MX')+'" target="_blank" rel="noopener">dns.google/query?name=gmail.com&amp;rr_type=MX</a>. Unter <b>data</b> steht zuerst eine Zahl (die Reihenfolge, kleiner heisst zuerst) und dann der Name des Mailservers.','Ändere die Adresse auf <a href="'+dg('ch','NS')+'" target="_blank" rel="noopener">name=ch&amp;rr_type=NS</a>. Jetzt siehst du die Nameserver der Top-Level-Domain .ch.','Probiere zum Schluss <code>name=.&amp;rr_type=NS</code> für die Root-Server.'],
+  ipad:{s:['Öffnen Sie <a href="'+dg('gmail.com','MX')+'" target="_blank" rel="noopener">dns.google/query?name=gmail.com&amp;rr_type=MX</a>. Unter <b>data</b> steht zuerst eine Zahl (die Reihenfolge, kleiner heisst zuerst) und dann der Name des Mailservers.','Ändern Sie die Adresse auf <a href="'+dg('ch','NS')+'" target="_blank" rel="noopener">name=ch&amp;rr_type=NS</a>. Jetzt sehen Sie die Nameserver der Top-Level-Domain .ch.','Probieren Sie zum Schluss <code>name=.&amp;rr_type=NS</code> für die Root-Server.'],
    o:WEB('dns.google/query?name=gmail.com&amp;rr_type=MX',`"Answer": [\n {\n  "name": "gmail.com.",\n  "type": 15 /* MX */,\n  "TTL": 3600,\n  ${hl('"data": "5 gmail-smtp-in.l.google.com."')}\n },\n {\n  "name": "gmail.com.",\n  "type": 15 /* MX */,\n  "TTL": 3600,\n  "data": "10 alt1.gmail-smtp-in.l.google.com."\n }\n …\n]`)},
   f:[{id:'u5',l:'Mailserver mit der kleinsten Zahl',k:'mx'}],
-  sol:'Eine E-Mail an jemand@gmail.com geht zuerst an gmail-smtp-in.l.google.com. Ist dieser Server nicht erreichbar, probiert der absendende Mailserver die nächsten. Für die Adresse dieses Mailservers braucht es dann noch eine zweite Frage nach dem A- oder AAAA-Eintrag. Bei <code>NS .</code> siehst du die 13 Root-Server a.root-servers.net bis m.root-servers.net.'}];
+  sol:'Eine E-Mail an jemand@gmail.com geht zuerst an gmail-smtp-in.l.google.com. Ist dieser Server nicht erreichbar, probiert der absendende Mailserver die nächsten. Für die Adresse dieses Mailservers braucht es dann noch eine zweite Frage nach dem A- oder AAAA-Eintrag. Bei <code>NS .</code> sehen Sie die 13 Root-Server a.root-servers.net bis m.root-servers.net.'}];
 ST.u=ST.u||{};
 let dev=ST.dev==='ipad'?'ipad':'win';
 const pIP=v=>{const p=v.split('.');return p.length===4&&p.every(x=>/^\d{1,3}$/.test(x)&&+x<=255)};
@@ -753,15 +753,15 @@ const isV6=v=>/^[0-9a-f:]+$/i.test(v)&&v.includes(':')&&v.split(':').length>=3;
 function fb(f){
  const v=(ST.u[f.id]||'').trim();if(!v)return'';
  if(f.k==='dns'){
-  if(isV6(v))return'✓ Das ist eine IPv6-Adresse. Suche zusätzlich nach einer IPv4-Adresse mit vier Zahlen, falls vorhanden.';
+  if(isV6(v))return'✓ Das ist eine IPv6-Adresse. Suchen Sie zusätzlich nach einer IPv4-Adresse mit vier Zahlen, falls vorhanden.';
   if(!pIP(v))return'✗ Eine IPv4-Adresse hat vier Zahlen von 0 bis 255, getrennt durch Punkte.';
   const K={'1.1.1.1':'Cloudflare','1.0.0.1':'Cloudflare','8.8.8.8':'Google','8.8.4.4':'Google','9.9.9.9':'Quad9','149.112.112.112':'Quad9'};
   if(K[v])return`✓ Das ist der öffentliche Resolver von ${K[v]}.`;
-  if(/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v))return'✓ Eine private Adresse in deinem lokalen Netz: wahrscheinlich dein Router oder ein DNS-Server der Schule, der die Fragen weiterreicht.';
-  return'✓ Eine öffentliche Adresse: wahrscheinlich der Resolver deines Providers.';
+  if(/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v))return'✓ Eine private Adresse in Ihrem lokalen Netz: wahrscheinlich Ihr Router oder ein DNS-Server der Schule, der die Fragen weiterreicht.';
+  return'✓ Eine öffentliche Adresse: wahrscheinlich der Resolver Ihres Providers.';
  }
- if(f.k==='ip4'){if(isV6(v))return'Das ist eine IPv6-Adresse. Gesucht ist die mit vier Zahlen.';if(!pIP(v))return'✗ Eine IPv4-Adresse hat vier Zahlen von 0 bis 255, getrennt durch Punkte.';return v==='185.15.59.224'?'✓ Genau wie in der Beispielausgabe.':/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(v)?'✗ Das ist eine private Adresse. Webserver im Internet haben öffentliche Adressen. Hast du die Zeile «Address» oben erwischt? Das ist dein DNS-Server.':'✓ Gültige öffentliche Adresse. Sie kann je nach Ort von der Beispielausgabe abweichen.'}
- if(f.k==='num'){if(!/^\d+$/.test(v))return'✗ Bitte nur eine ganze Zahl (Sekunden).';const a=ST.u.u3,b=ST.u.u4;if(f.id==='u4'&&/^\d+$/.test(a||'')){const d=+a-+b;return d>0?`✓ Die TTL ist um ${d} Sekunden gesunken. So lange hast du ungefähr gewartet.`:d===0?'Gleicher Wert: Warte etwas länger oder lade nochmals.':'Der Wert ist grösser geworden: Der Eintrag ist abgelaufen und wurde neu nachgefragt, oder du hast einen anderen Server erwischt.'}return'✓ Notiert.'}
+ if(f.k==='ip4'){if(isV6(v))return'Das ist eine IPv6-Adresse. Gesucht ist die mit vier Zahlen.';if(!pIP(v))return'✗ Eine IPv4-Adresse hat vier Zahlen von 0 bis 255, getrennt durch Punkte.';return v==='185.15.59.224'?'✓ Genau wie in der Beispielausgabe.':/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(v)?'✗ Das ist eine private Adresse. Webserver im Internet haben öffentliche Adressen. Haben Sie die Zeile «Address» oben erwischt? Das ist Ihr DNS-Server.':'✓ Gültige öffentliche Adresse. Sie kann je nach Ort von der Beispielausgabe abweichen.'}
+ if(f.k==='num'){if(!/^\d+$/.test(v))return'✗ Bitte nur eine ganze Zahl (Sekunden).';const a=ST.u.u3,b=ST.u.u4;if(f.id==='u4'&&/^\d+$/.test(a||'')){const d=+a-+b;return d>0?`✓ Die TTL ist um ${d} Sekunden gesunken. So lange haben Sie ungefähr gewartet.`:d===0?'Gleicher Wert: Warten Sie etwas länger oder laden Sie nochmals.':'Der Wert ist grösser geworden: Der Eintrag ist abgelaufen und wurde neu nachgefragt, oder Sie haben einen anderen Server erwischt.'}return'✓ Notiert.'}
  if(f.k==='mx'){const x=v.toLowerCase().replace(/\.$/,'');return/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(x)?(x==='gmail-smtp-in.l.google.com'?'✓ Richtig: preference 5 ist die kleinste Zahl.':x.endsWith('google.com')?'Fast: Das ist ein Ersatzserver. Gesucht ist der mit der kleinsten Zahl.':'✓ Ein gültiger Name. Stimmt er mit der kleinsten Zahl überein?'):'✗ Gesucht ist ein Name wie mail.beispiel.ch, keine Zahl.'}
  return'';
 }
@@ -782,11 +782,11 @@ rEx();
 /* ---------- Quiz ---------- */
 const Q=[
  {q:'Wozu braucht der Browser das DNS?',o:['Um die Webseite zu verschlüsseln','Um zum Namen die IP-Adresse des Webservers zu finden','Um die Webseite schneller herunterzuladen','Um zu prüfen, ob die Seite jugendfrei ist'],a:1,w:'Pakete werden an IP-Adressen geschickt. DNS übersetzt den Namen in diese Adresse. Die Seite selbst kommt danach direkt vom Webserver.'},
- {q:'Wer erledigt für deinen Laptop die ganze Suche?',o:['Der Root-Server','Der Webserver','Der Resolver','Der Browser selbst'],a:2,w:'Der Laptop stellt eine rekursive Frage an den Resolver. Dieser fragt Root-, .ch- und Nameserver und liefert die fertige Antwort.'},
+ {q:'Wer erledigt für Ihren Laptop die ganze Suche?',o:['Der Root-Server','Der Webserver','Der Resolver','Der Browser selbst'],a:2,w:'Der Laptop stellt eine rekursive Frage an den Resolver. Dieser fragt Root-, .ch- und Nameserver und liefert die fertige Antwort.'},
  {q:'Was antwortet ein Root-Server auf die Frage nach www.beispiel.ch?',o:['Die IP-Adresse 203.0.113.42','«Gibt es nicht»','Einen Verweis auf die Server von .ch','Die Webseite selbst'],a:2,w:'Root-Server kennen nur die Top-Level-Domains und verweisen an deren Server weiter.'},
  {q:'In welcher Reihenfolge fragt der Resolver, wenn sein Cache leer ist?',o:['www → beispiel → ch','Root → .ch → beispiel.ch','.ch → Root → beispiel.ch','beispiel.ch → .ch → Root'],a:1,w:'Der Name wird von rechts nach links gelesen: zuerst die Root (der unsichtbare Punkt), dann die Top-Level-Domain, dann die Domain.'},
  {q:'Eine Antwort hat die TTL 3600. Was heisst das?',o:['Der Webserver ist 3600 km entfernt','Die Antwort darf eine Stunde lang im Cache bleiben','Die Antwort brauchte 3600 ms','Die Domain läuft in 3600 Tagen ab'],a:1,w:'TTL heisst Time to Live und wird in Sekunden angegeben. 3600 Sekunden sind eine Stunde.'},
- {q:'Warum lädt eine Seite beim zweiten Aufruf oft schneller?',o:['Weil der Webserver dich wiedererkennt','Weil die IP-Adresse im Cache steht und nicht neu gesucht werden muss','Weil das Internet am Abend schneller ist','Weil der Root-Server sich an dich erinnert'],a:1,w:'Gerät und Resolver merken sich Antworten bis zum Ablauf der TTL. Dann entfällt die ganze Fragenkette. (Auch Bilder und Dateien der Seite werden übrigens zwischengespeichert.)'},
+ {q:'Warum lädt eine Seite beim zweiten Aufruf oft schneller?',o:['Weil der Webserver Sie wiedererkennt','Weil die IP-Adresse im Cache steht und nicht neu gesucht werden muss','Weil das Internet am Abend schneller ist','Weil der Root-Server sich an Sie erinnert'],a:1,w:'Gerät und Resolver merken sich Antworten bis zum Ablauf der TTL. Dann entfällt die ganze Fragenkette. (Auch Bilder und Dateien der Seite werden übrigens zwischengespeichert.)'},
  {q:'Welcher Eintrag sagt, welcher Server die E-Mails einer Domain annimmt?',o:['A','CNAME','MX','TXT'],a:2,w:'MX steht für Mail Exchange. A liefert eine IPv4-Adresse, CNAME einen anderen Namen.'},
  {q:'ping 1.1.1.1 funktioniert, aber keine Webseite lädt. Was ist die wahrscheinlichste Ursache?',o:['Das WLAN ist aus','Der DNS-Server antwortet nicht','Alle Webserver sind gleichzeitig ausgefallen','Der Bildschirm ist kaputt'],a:1,w:'Die Verbindung steht, denn eine IP-Adresse ist erreichbar. Nur Namen lassen sich nicht übersetzen. Das deutet auf ein DNS-Problem hin.'},
  {q:'Was ist die Top-Level-Domain von de.wikipedia.org?',o:['de','wikipedia','org','wikipedia.org'],a:2,w:'Die Top-Level-Domain steht ganz rechts. «de» ist hier eine Subdomain für die deutsche Sprachversion, kein Land.'}];

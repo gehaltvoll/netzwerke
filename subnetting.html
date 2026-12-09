@@ -240,7 +240,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 
 <section class="band" id="schieber"><div class="wrap">
   <h2>Ausprobieren: Präfix-Schieber</h2>
-  <p>Gib eine IP-Adresse ein und schiebe das Präfix. Du siehst, wo die Grenze zwischen Netz und Gerät liegt und was daraus folgt. Hellblau ist Netz, grün ist Gerät.</p>
+  <p>Geben Sie eine IP-Adresse ein und schieben Sie das Präfix. Sie sehen, wo die Grenze zwischen Netz und Gerät liegt und was daraus folgt. Hellblau ist Netz, grün ist Gerät.</p>
   <div class="ctlrow">
     <div class="field"><label for="s-ip">IP-Adresse</label><input id="s-ip" value="192.168.1.100" autocomplete="off" inputmode="decimal" spellcheck="false"></div>
     <div class="field"><label for="s-p">Präfix: <span class="pv" id="s-pv">/26</span></label><input id="s-p" type="range" min="8" max="30" value="26"></div>
@@ -251,7 +251,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 
 <section class="band alt" id="trainer"><div class="wrap">
   <h2>Trainer</h2>
-  <p>Wähle Stufe und Aufgabentypen. Jede Aufgabe ist neu ausgewürfelt. Nach dem Prüfen siehst du sofort, ob es stimmt, und den Lösungsweg. Nur der erste Versuch zählt für die Statistik.</p>
+  <p>Wählen Sie Stufe und Aufgabentypen. Jede Aufgabe ist neu ausgewürfelt. Nach dem Prüfen sehen Sie sofort, ob es stimmt, und den Lösungsweg. Nur der erste Versuch zählt für die Statistik.</p>
   <div class="setup">
     <span class="lbl" id="lvl-l">Stufe</span>
     <div class="seg" role="group" aria-labelledby="lvl-l" id="lvl"></div>
@@ -262,23 +262,23 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
     <form class="task" id="task" autocomplete="off" novalidate></form>
     <aside class="side">
       <div class="stat">
-        <h3>Dein Lernstand</h3>
+        <h3>Ihr Lernstand</h3>
         <div class="nums"><div><b id="st-ok">0</b><span>richtig</span></div><div><b id="st-all">0</b><span>versucht</span></div><div><b id="st-str">0</b><span>Serie</span></div></div>
         <div class="bars" id="st-bars"></div>
         <button class="btn" type="button" id="st-reset" style="margin-top:12px">Statistik löschen</button>
       </div>
-      <div class="box"><b>So übst du gut</b><p>Starte mit «Einstieg». Wenn du fünf richtig in Serie hast, wechsle eine Stufe höher. Schreib die Zwischenschritte auf Papier mit: Spannendes Oktett, Blockgrösse, Block.</p></div>
+      <div class="box"><b>So üben Sie gut</b><p>Starten Sie mit «Einstieg». Wenn Sie fünf richtig in Serie haben, wechseln Sie eine Stufe höher. Schreiben Sie die Zwischenschritte auf Papier mit: Spannendes Oktett, Blockgrösse, Block.</p></div>
     </aside>
   </div>
 </div></section>
 
 <section class="band" id="glossar"><div class="wrap">
   <h2>Glossar</h2>
-  <p>Alle Fachbegriffe dieser Seite mit Erklärung und Alltagsvergleich. Im Text kannst du jeden gepunktet unterstrichenen Begriff antippen.</p>
+  <p>Alle Fachbegriffe dieser Seite mit Erklärung und Alltagsvergleich. Im Text können Sie jeden gepunktet unterstrichenen Begriff antippen.</p>
   <div class="field" style="margin-bottom:16px;max-width:360px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. Broadcast" autocomplete="off" style="font:16px var(--font);padding:10px 12px;border:1px solid var(--nord3);border-radius:10px;background:var(--bg)"></div>
   <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
 </div></section>
-<footer>Die Beispiele verwenden private Adressbereiche (10.x.x.x, 172.16.x.x bis 172.31.x.x, 192.168.x.x), wie sie in Heim- und Schulnetzen vorkommen. Deine Statistik bleibt nur in diesem Browser gespeichert.</footer>
+<footer>Die Beispiele verwenden private Adressbereiche (10.x.x.x, 172.16.x.x bis 172.31.x.x, 192.168.x.x), wie sie in Heim- und Schulnetzen vorkommen. Ihre Statistik bleibt nur in diesem Browser gespeichert.</footer>
 
 <script>
 {
@@ -454,50 +454,50 @@ const A=s=>`<span class="adr">${s}</span>`;
 const GEN={
  netz(){const p=pick(prefPool('adr')),ip=randIP(),n=netOf(ip,p),b=bcOf(ip,p);
   return {q:`Wie lautet die Netzadresse von ${A(str(ip)+'/'+p)}?`,fields:[{l:'Netzadresse',ph:'z. B. 192.168.1.0',t:'ip'}],ans:[str(n)],
-   check([a]){const x=parseIP(a);if(x===null)return {inv:'Schreib die Adresse als vier Zahlen mit Punkten, zum Beispiel 192.168.1.0.'};
+   check([a]){const x=parseIP(a);if(x===null)return {inv:'Schreiben Sie die Adresse als vier Zahlen mit Punkten, zum Beispiel 192.168.1.0.'};
     if(x===n)return {ok:[1]};let d='';
     if(x===b)d='Das ist die Broadcast-Adresse, also die letzte Adresse des Netzes. Gesucht ist die erste.';
     else if(x===ip)d='Das ist die gegebene IP-Adresse selbst. Die Netzadresse hat alle Geräte-Bits auf 0.';
     else if(p%8&&x===netOf(ip,p-p%8))d=`So wäre es bei /${p-p%8}. Bei /${p} gehören im spannenden Oktett noch ${p%8} Bit zum Netz.`;
-    else if(p%8&&x===netOf(ip,p-p%8+8))d=`So wäre es bei /${p-p%8+8}. Bei /${p} gehören im spannenden Oktett nur ${p%8} Bit zum Netz, du musst also in Blöcken rechnen.`;
+    else if(p%8&&x===netOf(ip,p-p%8+8))d=`So wäre es bei /${p-p%8+8}. Bei /${p} gehören im spannenden Oktett nur ${p%8} Bit zum Netz, Sie müssen also in Blöcken rechnen.`;
     else if(netOf(x,p)===n)d='Diese Adresse liegt im richtigen Netz, ist aber nicht die erste. Die Netzadresse ist der Anfang des Blocks.';
-    else d='Diese Adresse liegt in einem anderen Block. Prüf die Blockgrösse und in welchem Block die Zahl liegt.';
+    else d='Diese Adresse liegt in einem anderen Block. Prüfen Sie die Blockgrösse und in welchem Block die Zahl liegt.';
     return {ok:[0],diag:d}},
    tip:p%8?`Spannend ist das ${NOM[Math.floor(p/8)]} Oktett. Blockgrösse: 2 hoch ${8-p%8}.`:`Bei /${p} bleiben die ersten ${p/8} Oktette, der Rest wird 0.`,
    way:()=>wayNet(ip,p),vis:()=>visNet(ip,p)}},
  bc(){const p=pick(prefPool('adr')),ip=randIP(),n=netOf(ip,p),b=bcOf(ip,p);
   return {q:`Wie lautet die Broadcast-Adresse von ${A(str(ip)+'/'+p)}?`,fields:[{l:'Broadcast-Adresse',ph:'z. B. 192.168.1.255',t:'ip'}],ans:[str(b)],
-   check([a]){const x=parseIP(a);if(x===null)return {inv:'Schreib die Adresse als vier Zahlen mit Punkten, zum Beispiel 192.168.1.255.'};
+   check([a]){const x=parseIP(a);if(x===null)return {inv:'Schreiben Sie die Adresse als vier Zahlen mit Punkten, zum Beispiel 192.168.1.255.'};
     if(x===b)return {ok:[1]};let d='';
     if(x===n)d='Das ist die Netzadresse, die erste Adresse des Netzes. Gesucht ist die letzte.';
     else if(x===b-1)d='Das ist die letzte Adresse für Geräte. Die Broadcast-Adresse kommt direkt danach.';
     else if(x===ip)d='Das ist die gegebene IP-Adresse selbst. Bei der Broadcast-Adresse sind alle Geräte-Bits 1.';
     else if(p%8&&x===bcOf(ip,p-p%8))d=`So wäre es bei /${p-p%8}. Bei /${p} gehören im spannenden Oktett noch ${p%8} Bit zum Netz.`;
-    else if(p%8&&x===bcOf(ip,p-p%8+8))d=`So wäre es bei /${p-p%8+8}. Rechne mit Blöcken im spannenden Oktett.`;
+    else if(p%8&&x===bcOf(ip,p-p%8+8))d=`So wäre es bei /${p-p%8+8}. Rechnen Sie mit Blöcken im spannenden Oktett.`;
     else if(bcOf(x,p)===b)d='Diese Adresse liegt im richtigen Netz, ist aber nicht die letzte. Die Broadcast-Adresse ist das Ende des Blocks.';
     else d='Diese Adresse liegt in einem anderen Block. Die Broadcast-Adresse ist: Anfang des nächsten Blocks minus 1.';
     return {ok:[0],diag:d}},
-   tip:p%8?`Finde den Block wie bei der Netzadresse. Broadcast = Blockanfang + Blockgrösse − 1, danach alles 255.`:`Bei /${p} bleiben die ersten ${p/8} Oktette, der Rest wird 255.`,
+   tip:p%8?`Finden Sie den Block wie bei der Netzadresse. Broadcast = Blockanfang + Blockgrösse − 1, danach alles 255.`:`Bei /${p} bleiben die ersten ${p/8} Oktette, der Rest wird 255.`,
    way:()=>wayNet(ip,p),vis:()=>visNet(ip,p)}},
  bereich(){const p=pick(prefPool('adr')),ip=randIP(),n=netOf(ip,p),b=bcOf(ip,p);
-  return {q:`Welche Adressen dürfen Geräte im Netz von ${A(str(ip)+'/'+p)} bekommen? Gib die erste und die letzte an.`,fields:[{l:'Erste nutzbare Adresse',ph:'z. B. 192.168.1.1',t:'ip'},{l:'Letzte nutzbare Adresse',ph:'z. B. 192.168.1.254',t:'ip'}],ans:[str(n+1),str(b-1)],
-   check([a,c]){const x=parseIP(a),y=parseIP(c);if(x===null||y===null)return {inv:'Gib beide Adressen als vier Zahlen mit Punkten an.'};
+  return {q:`Welche Adressen dürfen Geräte im Netz von ${A(str(ip)+'/'+p)} bekommen? Geben Sie die erste und die letzte an.`,fields:[{l:'Erste nutzbare Adresse',ph:'z. B. 192.168.1.1',t:'ip'},{l:'Letzte nutzbare Adresse',ph:'z. B. 192.168.1.254',t:'ip'}],ans:[str(n+1),str(b-1)],
+   check([a,c]){const x=parseIP(a),y=parseIP(c);if(x===null||y===null)return {inv:'Geben Sie beide Adressen als vier Zahlen mit Punkten an.'};
     const r=[x===n+1?1:0,y===b-1?1:0];if(r[0]&&r[1])return {ok:r};const d=[];
     if(x===n)d.push('Die erste Adresse ist die Netzadresse und für das Netz reserviert. Die erste nutzbare ist eins höher.');
     else if(!r[0])d.push('Die erste nutzbare Adresse ist Netzadresse + 1.');
     if(y===b)d.push('Die letzte Adresse ist die Broadcast-Adresse und reserviert. Die letzte nutzbare ist eins tiefer.');
     else if(!r[1])d.push('Die letzte nutzbare Adresse ist Broadcast-Adresse − 1.');
     return {ok:r,diag:d.join(' ')}},
-   tip:'Bestimme zuerst Netzadresse und Broadcast-Adresse. Die nutzbaren Adressen liegen genau dazwischen.',
+   tip:'Bestimmen Sie zuerst Netzadresse und Broadcast-Adresse. Die nutzbaren Adressen liegen genau dazwischen.',
    way:()=>[...wayNet(ip,p),`Nutzbar sind die Adressen dazwischen: ${A(str(n+1))} bis ${A(str(b-1))}, zusammen ${fmt(hosts(p))} Adressen.`],vis:()=>visNet(ip,p)}},
  anzahl(){const p=pick(prefPool('cnt')),h=32-p;
   return {q:`Wie viele Geräte passen höchstens in ein Netz mit ${A('/'+p)}?`,fields:[{l:'Anzahl Geräte',ph:'Zahl',t:'num'}],ans:[fmt(hosts(p))],
-   check([a]){const x=parseNum(a);if(x===null)return {inv:'Gib eine ganze Zahl ein.'};if(x===hosts(p))return {ok:[1]};let d;
+   check([a]){const x=parseNum(a);if(x===null)return {inv:'Geben Sie eine ganze Zahl ein.'};if(x===hosts(p))return {ok:[1]};let d;
     if(x===size(p))d='Das sind alle Adressen im Netz. Zwei davon sind reserviert: Netzadresse und Broadcast-Adresse.';
     else if(x===size(p)-1)d='Fast: Es sind zwei reservierte Adressen, nicht eine (Netzadresse und Broadcast-Adresse).';
-    else if(x===2**p-2||x===2**p)d=`Du hast mit den ${p} Netz-Bits gerechnet. Für die Anzahl Geräte zählen die Geräte-Bits: 32 − ${p} = ${h}.`;
-    else if(x===2**(h-1)-2||x===2**(h+1)-2)d=`Prüf die Anzahl Geräte-Bits: 32 − ${p} = ${h}.`;
-    else d=`Zähle die Geräte-Bits (32 − ${p}) und rechne 2 hoch diese Zahl, minus 2.`;
+    else if(x===2**p-2||x===2**p)d=`Sie haben mit den ${p} Netz-Bits gerechnet. Für die Anzahl Geräte zählen die Geräte-Bits: 32 − ${p} = ${h}.`;
+    else if(x===2**(h-1)-2||x===2**(h+1)-2)d=`Prüfen Sie die Anzahl Geräte-Bits: 32 − ${p} = ${h}.`;
+    else d=`Zählen Sie die Geräte-Bits (32 − ${p}) und rechnen Sie 2 hoch diese Zahl, minus 2.`;
     return {ok:[0],diag:d}},
    tip:`Geräte-Bits = 32 − ${p}. Dann 2 hoch Geräte-Bits, und zwei Adressen sind reserviert.`,
    way:()=>[`Geräte-Bits: 32 − ${p} = ${h}.`,`Mit ${h} Bit gibt es 2<sup>${h}</sup> = ${fmt(size(p))} verschiedene Adressen.`,`Zwei sind reserviert (Netzadresse und Broadcast-Adresse): ${fmt(size(p))} − 2 = ${fmt(hosts(p))}.`],
@@ -508,12 +508,12 @@ const GEN={
    S.push(`Ergebnis: /${p} = ${A(str(m))}.`);return S};
   const vis=()=>bitsHTML([{l:'Subnetzmaske',sub:'/'+p,n:m}],p,p%8?Math.floor(p/8):-1)+LEG;
   if(dir)return {q:`Welche Subnetzmaske gehört zum Präfix ${A('/'+p)}?`,fields:[{l:'Subnetzmaske',ph:'z. B. 255.255.255.0',t:'ip'}],ans:[str(m)],
-   check([a]){const x=parseIP(a);if(x===null)return {inv:'Schreib die Maske als vier Zahlen mit Punkten, zum Beispiel 255.255.255.0.'};if(x===m)return {ok:[1]};
-    const q=maskToPrefix(x);return {ok:[0],diag:q===null?'Das ist keine gültige Subnetzmaske: Bei einer Maske kommen zuerst nur Einsen und danach nur Nullen.':`Das ist die Maske für /${q}. Zähle die Einsen nochmals.`}},
-   tip:`Schreib ${p} Einsen und dann Nullen, in Gruppen zu 8. Ein Oktett mit 8 Einsen ist 255.`,way,vis};
+   check([a]){const x=parseIP(a);if(x===null)return {inv:'Schreiben Sie die Maske als vier Zahlen mit Punkten, zum Beispiel 255.255.255.0.'};if(x===m)return {ok:[1]};
+    const q=maskToPrefix(x);return {ok:[0],diag:q===null?'Das ist keine gültige Subnetzmaske: Bei einer Maske kommen zuerst nur Einsen und danach nur Nullen.':`Das ist die Maske für /${q}. Zählen Sie die Einsen nochmals.`}},
+   tip:`Schreiben Sie ${p} Einsen und dann Nullen, in Gruppen zu 8. Ein Oktett mit 8 Einsen ist 255.`,way,vis};
   return {q:`Welches Präfix gehört zur Subnetzmaske ${A(str(m))}?`,fields:[{l:'Präfix',ph:'z. B. /24',t:'pre'}],ans:['/'+p],
-   check([a]){const x=parsePrefix(a);if(x===null)return {inv:'Gib das Präfix als Zahl ein, zum Beispiel /24 oder 24.'};if(x===p)return {ok:[1]};
-    return {ok:[0],diag:Math.abs(x-p)<=2?'Knapp daneben. Zähle die Einsen im spannenden Oktett nochmals.':'Zähle die Einsen: jedes 255 sind 8, dann die Einsen im nächsten Oktett.'}},
+   check([a]){const x=parsePrefix(a);if(x===null)return {inv:'Geben Sie das Präfix als Zahl ein, zum Beispiel /24 oder 24.'};if(x===p)return {ok:[1]};
+    return {ok:[0],diag:Math.abs(x-p)<=2?'Knapp daneben. Zählen Sie die Einsen im spannenden Oktett nochmals.':'Zählen Sie die Einsen: jedes 255 sind 8, dann die Einsen im nächsten Oktett.'}},
    tip:'Jedes 255 sind 8 Einsen. Dann: 128 = 1, 192 = 2, 224 = 3, 240 = 4, 248 = 5, 252 = 6, 254 = 7.',
    way:()=>{const o=oct(m),k=o.findIndex(v=>v!==255);return [`Jedes Oktett 255 enthält 8 Einsen.`,`Binär: ${o.map(v=>v.toString(2).padStart(8,'0')).join(' ')}.`,`Einsen zählen: ${p}. Also ${A('/'+p)}.`]},vis}},
  gleich(){const p=pick(prefPool('adr')),a=randIP(),n=netOf(a,p),sz=size(p);let b,same=Math.random()<.5;
@@ -521,8 +521,8 @@ const GEN={
   else{const dir=Math.random()<.5&&n>=sz?-1:1;b=(n+dir*sz+1+Math.floor(Math.random()*Math.max(1,sz-2)))>>>0}
   same=netOf(b,p)===n;
   return {q:`Liegen ${A(str(a)+'/'+p)} und ${A(str(b)+'/'+p)} im gleichen Netz?`,fields:[{t:'yn'}],ans:[same?'Ja':'Nein'],
-   check([v]){if(v==null)return {inv:'Wähle Ja oder Nein.'};const ok=(v==='ja')===same;return {ok:[ok?1:0],diag:ok?'':same?'Beide Adressen haben dieselbe Netzadresse, also gehören sie zusammen.':'Die Netzadressen sind verschieden. Die Adressen sehen sich ähnlich, liegen aber in verschiedenen Blöcken.'}},
-   tip:'Berechne für beide Adressen die Netzadresse. Sind sie gleich, liegen beide im selben Netz.',
+   check([v]){if(v==null)return {inv:'Wählen Sie Ja oder Nein.'};const ok=(v==='ja')===same;return {ok:[ok?1:0],diag:ok?'':same?'Beide Adressen haben dieselbe Netzadresse, also gehören sie zusammen.':'Die Netzadressen sind verschieden. Die Adressen sehen sich ähnlich, liegen aber in verschiedenen Blöcken.'}},
+   tip:'Berechnen Sie für beide Adressen die Netzadresse. Sind sie gleich, liegen beide im selben Netz.',
    way:()=>{const k=p%8?Math.floor(p/8):-1,S=[];
     if(k>=0){const B=2**(8-p%8);S.push(`Spannend ist das ${NOM[k]} Oktett, Blockgrösse ${B}.`);
      S.push(`Erste Adresse: ${oct(a)[k]} liegt im Block ab ${Math.floor(oct(a)[k]/B)*B}, Netzadresse ${A(str(n))}.`);
@@ -533,19 +533,19 @@ const GEN={
  bedarf(){const p=pick(prefPool('need')),lo=p<30?hosts(p+1)+1:1,N=R(lo,hosts(p));
   const place=pick(['Ein Schulzimmer','Die Bibliothek','Ein Büro','Das WLAN für Gäste','Ein Labor','Die Druckerabteilung','Das Netz für Kameras']);
   return {q:`${place} braucht ${A(fmt(N))} Adressen für Geräte. Welches Präfix hat das kleinste Netz, in das alle passen?`,fields:[{l:'Präfix',ph:'z. B. /26',t:'pre'}],ans:['/'+p],
-   check([a]){const x=parsePrefix(a);if(x===null||x<1)return {inv:'Gib das Präfix als Zahl ein, zum Beispiel /26 oder 26.'};if(x===p)return {ok:[1]};
-    if(x>30||hosts(x)<N)return {ok:[0],diag:`Zu klein: In /${x} passen nur ${fmt(Math.max(0,hosts(x)))} Geräte. Denk an die zwei reservierten Adressen.`};
+   check([a]){const x=parsePrefix(a);if(x===null||x<1)return {inv:'Geben Sie das Präfix als Zahl ein, zum Beispiel /26 oder 26.'};if(x===p)return {ok:[1]};
+    if(x>30||hosts(x)<N)return {ok:[0],diag:`Zu klein: In /${x} passen nur ${fmt(Math.max(0,hosts(x)))} Geräte. Denken Sie an die zwei reservierten Adressen.`};
     return {ok:[0],diag:`Da passen zwar alle hinein (${fmt(hosts(x))} Plätze), aber das Netz ist unnötig gross. Es geht kleiner.`}},
-   tip:`Suche die kleinste Zweierpotenz, die mindestens ${fmt(N)} + 2 ergibt. Ihr Exponent sind die Geräte-Bits, das Präfix ist 32 minus diese Zahl.`,
+   tip:`Suchen Sie die kleinste Zweierpotenz, die mindestens ${fmt(N)} + 2 ergibt. Deren Exponent sind die Geräte-Bits, das Präfix ist 32 minus diese Zahl.`,
    way:()=>{const h=32-p;return [`Gebraucht: ${fmt(N)} Geräte + 2 reservierte Adressen = ${fmt(N+2)} Adressen.`,`Zweierpotenzen: …, 2<sup>${h-1}</sup> = ${fmt(2**(h-1))} ist zu wenig, 2<sup>${h}</sup> = ${fmt(2**h)} reicht.`,`Also ${h} Geräte-Bits und 32 − ${h} = ${A('/'+p)}. Darin haben ${fmt(hosts(p))} Geräte Platz.`]},
    vis:()=>bitsHTML([{l:'Subnetzmaske',sub:'/'+p,n:mask(p)}],p,p%8?Math.floor(p/8):-1)+LEG}},
  teilen(){const L=ST.lv;const b=L===1?24:L===2?pick([22,23,24,24,25]):R(16,24);const k=L===1?R(1,3):L===2?R(1,4):R(1,Math.min(6,30-b));const p=b+k,cnt=2**k;
   const base=netOf(randIP(),b),i=R(2,cnt),sz=size(p),ni=(base+(i-1)*sz)>>>0;
-  return {q:`Du teilst ${A(str(base)+'/'+b)} in ${cnt} gleich grosse Teilnetze. Welches Präfix haben die Teilnetze, und wie lautet die Netzadresse des ${i}. Teilnetzes?`,
+  return {q:`Sie teilen ${A(str(base)+'/'+b)} in ${cnt} gleich grosse Teilnetze. Welches Präfix haben die Teilnetze, und wie lautet die Netzadresse des ${i}. Teilnetzes?`,
    fields:[{l:'Präfix der Teilnetze',ph:'z. B. /26',t:'pre'},{l:`Netzadresse Teilnetz ${i}`,ph:'z. B. 192.168.1.64',t:'ip'}],ans:['/'+p,str(ni)],
-   check([a,c]){const x=parsePrefix(a),y=parseIP(c);if(x===null||y===null)return {inv:'Gib ein Präfix (z. B. /26) und eine Adresse mit vier Zahlen an.'};
+   check([a,c]){const x=parsePrefix(a),y=parseIP(c);if(x===null||y===null)return {inv:'Geben Sie ein Präfix (z. B. /26) und eine Adresse mit vier Zahlen an.'};
     const r=[x===p?1:0,y===ni?1:0];if(r[0]&&r[1])return {ok:r};const d=[];
-    if(!r[0])d.push(x===b+cnt?`Für ${cnt} Teilnetze brauchst du nicht ${cnt}, sondern ${k} zusätzliche Bit, denn 2<sup>${k}</sup> = ${cnt}.`:`Für ${cnt} Teilnetze braucht es ${k} zusätzliche Netz-Bit (2<sup>${k}</sup> = ${cnt}).`);
+    if(!r[0])d.push(x===b+cnt?`Für ${cnt} Teilnetze brauchen Sie nicht ${cnt}, sondern ${k} zusätzliche Bit, denn 2<sup>${k}</sup> = ${cnt}.`:`Für ${cnt} Teilnetze braucht es ${k} zusätzliche Netz-Bit (2<sup>${k}</sup> = ${cnt}).`);
     if(!r[1]){if(y===(base+i*sz)>>>0)d.push(`Das ist schon Teilnetz ${i+1}. Teilnetz 1 beginnt bei der Basisadresse selbst.`);else d.push(`Teilnetz ${i} beginnt bei Basis + ${i-1} × Teilnetzgrösse.`)}
     return {ok:r,diag:d.join(' ')}},
    tip:`${cnt} = 2 hoch ${k}. Das Präfix wird also um ${k} grösser. Jedes Teilnetz hat 2 hoch (32 − neues Präfix) Adressen.`,
@@ -583,7 +583,7 @@ function rTask(){
  f.innerHTML=h;
  if(T.fields[0].t==='yn')$$('.yn button').forEach(b=>b.onclick=()=>{if(T.done)return;T.yn=b.dataset.v;check()});
  $('#tipb').onclick=()=>{if(T.done)return;$('#fb').innerHTML=`<div class="fbk tip2"><p><b>Tipp:</b> ${T.tip}</p></div>`};
- $('#solb').onclick=()=>{if(T.done)return;if(T.tries===0)score(false);finish(false,'Hier ist der Lösungsweg. Lies ihn durch und versuch dann die nächste Aufgabe.')};
+ $('#solb').onclick=()=>{if(T.done)return;if(T.tries===0)score(false);finish(false,'Hier ist der Lösungsweg. Lesen Sie ihn durch und versuchen Sie dann die nächste Aufgabe.')};
  $('#nxt').onclick=()=>{if(!T.done&&T.tries===0&&$$('#task input').some(i=>i.value.trim()))score(false);next()};
 }
 function score(ok){
@@ -600,7 +600,7 @@ function check(){
  if(T.tries===0)score(all);T.tries++;
  if(all){finish(true,T.tries===1?pick(['Richtig!','Genau so.','Stimmt!','Perfekt.']):'Jetzt stimmt es.');return}
  if(T.fields[0].t==='yn'){finish(false,r.diag);return}
- $('#fb').innerHTML=`<div class="fbk no"><p class="big">Noch nicht.</p><p>${r.diag}</p><p class="small">Versuch es nochmals, hol dir einen Tipp oder lass dir die Lösung zeigen.</p></div>`;
+ $('#fb').innerHTML=`<div class="fbk no"><p class="big">Noch nicht.</p><p>${r.diag}</p><p class="small">Versuchen Sie es nochmals, holen Sie sich einen Tipp oder lassen Sie sich die Lösung zeigen.</p></div>`;
  const bad=$$('#task input').find(i=>i.classList.contains('no'));if(bad&&matchMedia('(pointer:fine)').matches)bad.select();
 }
 function finish(ok,msg){
