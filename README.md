@@ -7,6 +7,7 @@ Interaktive Einführung in Netzwerke und das Internet für Schülerinnen und Sch
 - `mac-ip.html`: Vertiefung zu MAC- und IP-Adressen
 - `routing.html`: Routing und Pakete mit Paket-Simulator (Routingtabellen, TTL, Traceroute)
 - `schichten.html`: Vertiefung zum Schichtenmodell (TCP/IP) mit Kapselung zum Anklicken
+- `dns.html`: Vertiefung DNS, Schritt-für-Schritt-Animation der Namensauflösung
 - `subnetting.html`: Subnetting-Trainer mit zufälligen Aufgaben, Rückmeldung und Lösungsweg
 
 Alle Seiten sind eigenständige HTML-Dateien ohne Build-Schritt. Sie laden nur die Schriften von Google Fonts.
