@@ -6,6 +6,7 @@ Interaktive Einführung in Netzwerke und das Internet für Schülerinnen und Sch
 - `einfuehrung.html`: die Einführung selbst
 - `mac-ip.html`: Vertiefung zu MAC- und IP-Adressen
 - `schichten.html`: Vertiefung zum Schichtenmodell (TCP/IP) mit Kapselung zum Anklicken
+- `dns.html`: Vertiefung DNS, Schritt-für-Schritt-Animation der Namensauflösung
 
 Alle Seiten sind eigenständige HTML-Dateien ohne Build-Schritt. Sie laden nur die Schriften von Google Fonts.
 
