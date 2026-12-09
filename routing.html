@@ -274,7 +274,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 <header class="top">
   <p style="margin:0 0 8px"><a href="index.html">← Übersicht</a></p>
   <h1>Routing: Wie Pakete ihren Weg finden</h1>
-  <p class="lead">Kein Router kennt den ganzen Weg durchs Internet. Trotzdem kommt jedes Paket an. Hier schickst du selbst Pakete los, kappst Leitungen und schaust den Routern beim Entscheiden zu.</p>
+  <p class="lead">Kein Router kennt den ganzen Weg durchs Internet. Trotzdem kommt jedes Paket an. Hier schicken Sie selbst Pakete los, kappen Leitungen und schauen den Routern beim Entscheiden zu.</p>
 </header>
 <nav class="toc" aria-label="Inhalt">
   <a href="#idee">Die Idee</a><a href="#simulator">Paket-Simulator</a><a href="#tabelle">Routingtabelle lesen</a><a href="#ttl">TTL und Traceroute</a><a href="#uebungen">Übungen</a><a href="#quiz">Quiz</a><a href="#glossar">Glossar</a>
@@ -284,7 +284,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <h2>Von Wegweiser zu Wegweiser</h2>
   <div class="two">
     <div>
-      <p>Stell dir vor, du wanderst ohne Karte von Zürich nach Paris. An jeder Kreuzung steht ein Wegweiser: «Paris → links». Du musst den ganzen Weg nicht kennen. Es reicht, an jeder Kreuzung dem richtigen Schild zu folgen.</p>
+      <p>Stellen Sie sich vor, Sie wandern ohne Karte von Zürich nach Paris. An jeder Kreuzung steht ein Wegweiser: «Paris → links». Sie müssen den ganzen Weg nicht kennen. Es reicht, an jeder Kreuzung dem richtigen Schild zu folgen.</p>
       <p>Genau so reist ein Paket durchs Internet. Die Kreuzungen sind Router, die Wegweiser stehen in ihrer Routingtabelle. Jeder Router schaut nur auf die Ziel-IP des Pakets und entscheidet: An welchen Nachbarn gebe ich es weiter? Diesen Nachbarn nennt man den nächsten Hop.</p>
       <p>Die Wegweiser stellen die Router selbst auf: Sie erzählen sich über ein Routingprotokoll laufend, welche Netze sie wie schnell erreichen. Fällt eine Leitung aus, werden die Schilder innert Sekunden umgestellt.</p>
     </div>
@@ -312,7 +312,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 
 <section class="band alt" id="simulator"><div class="wrap">
   <h2>Paket-Simulator</h2>
-  <p>Wähle ein Ziel und schicke ein Paket los. Tippe auf eine <strong>Leitung</strong>, um dort einen Stau zu erzeugen; tippst du nochmals, ist sie unterbrochen. Tippe auf einen <strong>Router</strong>, um seine Routingtabelle zu sehen. Die Zahlen auf den Leitungen sind die Zeit, die ein Paket für diese Strecke braucht.</p>
+  <p>Wählen Sie ein Ziel und schicken Sie ein Paket los. Tippen Sie auf eine <strong>Leitung</strong>, um dort einen Stau zu erzeugen; tippen Sie nochmals, ist sie unterbrochen. Tippen Sie auf einen <strong>Router</strong>, um seine Routingtabelle zu sehen. Die Zahlen auf den Leitungen sind die Zeit, die ein Paket für diese Strecke braucht.</p>
   <div class="simg">
     <div class="net" id="net"></div>
     <div class="side">
@@ -381,7 +381,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
     <h3 style="margin:0">Wohin schickt Zürich das Paket?</h3>
     <div><span class="score" id="wscore"></span> <button class="btn" id="wreset" type="button">Neu starten</button></div>
   </div>
-  <p class="small">Benutze die Tabelle oben. Ausprobieren im Eingabefeld ist erlaubt.</p>
+  <p class="small">Benutzen Sie die Tabelle oben. Ausprobieren im Eingabefeld ist erlaubt.</p>
   <div class="sorts" id="wohin"></div>
 </div></section>
 
@@ -390,9 +390,9 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <div class="two">
     <div>
       <p>Was passiert, wenn zwei Router falsch eingestellt sind und sich ein Paket gegenseitig zuschieben? Ohne Bremse würde es ewig im Kreis fahren und Leitungen verstopfen. Darum trägt jedes Paket eine Zahl: die TTL (Time To Live).</p>
-      <p>Jeder Router zieht 1 ab. Erreicht die TTL 0, wirft der Router das Paket weg und schickt dem Absender eine kurze Nachricht: «Zeit abgelaufen». Windows startet mit TTL 128, Linux und Apple-Geräte mit 64. Im Simulator kannst du kleinere Werte wählen.</p>
-      <div class="box"><b>Alltag</b>Wie ein Ticket für 64 Haltestellen: Bei jeder Haltestelle wird es einmal entwertet. Ist es voll, musst du aussteigen, egal wo du bist.</div>
-      <p style="margin-top:16px">Probier es im <a href="#simulator">Simulator</a> aus: Drücke «Fehler einbauen» und schicke ein Paket zum Webserver.</p>
+      <p>Jeder Router zieht 1 ab. Erreicht die TTL 0, wirft der Router das Paket weg und schickt dem Absender eine kurze Nachricht: «Zeit abgelaufen». Windows startet mit TTL 128, Linux und Apple-Geräte mit 64. Im Simulator können Sie kleinere Werte wählen.</p>
+      <div class="box"><b>Alltag</b>Wie ein Ticket für 64 Haltestellen: Bei jeder Haltestelle wird es einmal entwertet. Ist es voll, müssen Sie aussteigen, egal wo Sie sind.</div>
+      <p style="margin-top:16px">Probieren Sie es im <a href="#simulator">Simulator</a> aus: Drücken Sie «Fehler einbauen» und schicken Sie ein Paket zum Webserver.</p>
     </div>
     <div>
       <h3>Der Traceroute-Trick</h3>
@@ -410,18 +410,18 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 
 <section class="band" id="uebungen"><div class="wrap">
   <h2>Praktische Übungen</h2>
-  <p>Jetzt schaust du dir die Wege deiner eigenen Pakete an. Wähle aus, womit du arbeitest. Deine Eingaben bleiben nur in deinem Browser.</p>
+  <p>Jetzt schauen Sie sich die Wege Ihrer eigenen Pakete an. Wählen Sie aus, womit Sie arbeiten. Ihre Eingaben bleiben nur in Ihrem Browser.</p>
   <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
     <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
     <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
   </div>
   <div id="exs"></div>
-  <div class="box info"><b>Wenn etwas nicht geht</b>Manche Schulnetze blockieren Traceroute oder Ping. Dann siehst du Sterne <code>*</code> und «Zeitüberschreitung der Anforderung». Das heisst nur, dass ein Router nicht antworten will; das Paket kann trotzdem weitergekommen sein. Arbeite in diesem Fall mit den Beispielausgaben.</div>
+  <div class="box info"><b>Wenn etwas nicht geht</b>Manche Schulnetze blockieren Traceroute oder Ping. Dann sehen Sie Sterne <code>*</code> und «Zeitüberschreitung der Anforderung». Das heisst nur, dass ein Router nicht antworten will; das Paket kann trotzdem weitergekommen sein. Arbeiten Sie in diesem Fall mit den Beispielausgaben.</div>
 </div></section>
 
 <section class="band alt" id="quiz"><div class="wrap">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px">
-    <h2>Teste dein Wissen</h2>
+    <h2>Testen Sie Ihr Wissen</h2>
     <div><span class="score" id="score"></span> <button class="btn" id="qreset" type="button">Neu starten</button></div>
   </div>
   <div id="qs"></div>
@@ -429,7 +429,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 
 <section class="band" id="glossar"><div class="wrap">
   <h2>Glossar</h2>
-  <p>Alle Fachbegriffe dieser Seite mit Erklärung und Alltagsvergleich. Im Text kannst du jeden gepunktet unterstrichenen Begriff antippen.</p>
+  <p>Alle Fachbegriffe dieser Seite mit Erklärung und Alltagsvergleich. Im Text können Sie jeden gepunktet unterstrichenen Begriff antippen.</p>
   <div class="field" style="margin-bottom:16px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. TTL" autocomplete="off"></div>
   <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
 </div></section>
@@ -449,7 +449,7 @@ const G=[
  {k:'Router',m:'Routers?|Routern',d:'Gerät, das Netze verbindet. Es liest die Ziel-IP eines Pakets, schlägt in seiner Routingtabelle nach und gibt das Paket an den nächsten Hop weiter.',v:'Eine Kreuzung mit Wegweiser.'},
  {k:'Routing',m:'Routing',d:'Das Finden des Wegs für Pakete durch ein Netz aus vielen Routern. Jeder Router entscheidet nur über den nächsten Schritt.',v:'Wandern von Wegweiser zu Wegweiser.'},
  {k:'Routingtabelle',m:'Routingtabellen?',d:'Liste in jedem Router: Für jedes Ziel-Netz steht dort, an welchen Nachbarn (nächster Hop) ein Paket geht. Dazu oft eine Standardroute für alles andere.',v:'Die Schilder an einer Kreuzung.'},
- {k:'Nächster Hop',m:'nächste[nr]? Hop',d:'Der direkte Nachbar-Router, an den ein Router ein Paket als Nächstes weitergibt. Auf Englisch Next Hop.',v:'Die nächste Kreuzung, zu der dich das Schild schickt.'},
+ {k:'Nächster Hop',m:'nächste[nr]? Hop',d:'Der direkte Nachbar-Router, an den ein Router ein Paket als Nächstes weitergibt. Auf Englisch Next Hop.',v:'Die nächste Kreuzung, zu der Sie das Schild schickt.'},
  {k:'Hop',m:'Hops?',d:'Ein Sprung von einem Router zum nächsten. Die Anzahl Hops sagt, über wie viele Router ein Paket gereist ist.',v:'Eine Haltestelle auf einer Zugfahrt.'},
  {k:'TTL',m:'TTL',d:'Time To Live: Zahl im Paket, die jeder Router um 1 senkt. Bei 0 wird das Paket verworfen und der Absender bekommt «Zeit abgelaufen». So kreisen Pakete nie ewig.',v:'Ein Ticket, das bei jeder Haltestelle entwertet wird.'},
  {k:'Standardroute',m:'Standardrouten?',d:'Zeile 0.0.0.0/0 in einer Routingtabelle. Sie passt auf jedes Ziel und wird benutzt, wenn keine genauere Zeile passt. Im Heimnetz zeigt sie auf den Router (Standardgateway).',v:'Das Schild «alle anderen Richtungen».'},
@@ -461,10 +461,10 @@ const G=[
  {k:'Paket',m:'Pakete?n?s?',d:'Kleine Dateneinheit, in die grosse Daten zerlegt werden. Jedes trägt Absender-IP, Ziel-IP und TTL und reist für sich allein.',v:'Ein einzelner Brief mit Adresse.'},
  {k:'IP-Adresse',m:'IP-Adressen?|Ziel-IP|IP',d:'Adresse eines Geräts im Netz. Der vordere Teil nennt das Netz, der hintere das Gerät. Router schauen nur auf den Netzteil der Ziel-IP.',v:'Postadresse mit Postleitzahl.'},
  {k:'Netz (Präfix)',m:'Ziel-Netze?s?|Netzteil',d:'Alle IP-Adressen mit gleichem Anfang. 203.0.113.0/24 heisst: alle Adressen, die mit 203.0.113 beginnen. Die Zahl nach dem Schrägstrich gibt an, wie viele Bit zum Netz gehören.',v:'Alle Häuser mit derselben Postleitzahl.'},
- {k:'Provider',m:'Providers?',d:'Firma, die dir den Internetanschluss liefert und Router im ganzen Land betreibt, zum Beispiel Swisscom, Sunrise oder Salt.',v:'Das Verkehrsunternehmen, dem das Streckennetz gehört.'},
+ {k:'Provider',m:'Providers?',d:'Firma, die Ihnen den Internetanschluss liefert und Router im ganzen Land betreibt, zum Beispiel Swisscom, Sunrise oder Salt.',v:'Das Verkehrsunternehmen, dem das Streckennetz gehört.'},
  {k:'Latenz',m:'Latenz|Millisekunden?',d:'Die Zeit, die ein Paket für eine Strecke braucht, gemessen in Millisekunden (ms). 1000 ms sind eine Sekunde.',v:'Die Fahrzeit zwischen zwei Haltestellen.'},
  {k:'Schleife',m:'Schleifen?',d:'Fehler, bei dem Router sich ein Paket im Kreis zuschieben. Die TTL sorgt dafür, dass es nach einer Weile verworfen wird.',v:'Ein Kreisel, aus dem man nicht mehr herausfindet.'},
- {k:'Heimrouter',m:'Heimrouters?',d:'Der Router bei dir zu Hause oder im Schulhaus. Er verbindet das lokale Netz mit dem Netz des Providers und hat meist nur eine Standardroute nach draussen.',v:'Die Haustür, die direkt auf die Strasse führt.'}];
+ {k:'Heimrouter',m:'Heimrouters?',d:'Der Router bei Ihnen zu Hause oder im Schulhaus. Er verbindet das lokale Netz mit dem Netz des Providers und hat meist nur eine Standardroute nach draussen.',v:'Die Haustür, die direkt auf die Strasse führt.'}];
 const GRE=new RegExp('(^|[^\\wÄÖÜäöü@./:-])('+G.map((g,i)=>`(?<g${i}>${g.m})`).join('|')+')(?![\\wÄÖÜäöü-])');
 const SKIP='strong,.verdict,.sort,svg,code,pre,button,input,select,label,h1,h2,h3,summary,th,td,nav,.gt,.term,.ipad,.merk,.pkt,.res,.stepno,.probe,.devsw,#gl,.tip,script,style,a,footer,.score';
 function terms(root){
@@ -670,7 +670,7 @@ async function trace(){
    rLog();setPanel('Traceroute',`TTL ${ttl}: Antwort von ${(RT[trRows.at(-1).r]||HS[trRows.at(-1).r]).n}`,res.type==='ok'?'Das Ziel hat geantwortet. Traceroute ist fertig. Die Zeit ist hin und zurück gemessen.':res.type==='unreach'?'Ab hier gibt es keinen Weg mehr. Traceroute bricht ab.':`Das Paket mit TTL ${ttl} ist bei ${RT[res.r].n} abgelaufen. ${RT[res.r].n} hat sich mit «Zeit abgelaufen» gemeldet.`,'');
    await sleep(RM.matches?100:550);if(id!==run)throw'stop';
    if(res.type!=='ttl'){if(res.type==='ok')mission('m7');break}
-   if(ttl===12){setPanel('Traceroute','Abgebrochen nach 12 Versuchen','Das Ziel hat nicht geantwortet. Schau die Liste an: Wiederholen sich Router? Dann fahren die Pakete im Kreis.','')}
+   if(ttl===12){setPanel('Traceroute','Abgebrochen nach 12 Versuchen','Das Ziel hat nicht geantwortet. Schauen Sie die Liste an: Wiederholen sich Router? Dann fahren die Pakete im Kreis.','')}
   }
  }catch(e){if(e!=='stop')throw e}
  if(id===run)busy=false;
@@ -688,13 +688,13 @@ function rLog(){
 }
 /* Aufträge */
 const MS=[
- {id:'m1',t:'Schicke ein Paket zum Webserver.'},
- {id:'m2',t:'Unterbrich eine Leitung auf dem Weg und schicke nochmals: Das Paket nimmt einen Umweg.'},
- {id:'m3',t:'Erzeuge einen Stau, sodass ein Paket lieber einen anderen Weg nimmt.'},
- {id:'m4',t:'Stelle die Start-TTL so klein ein, dass das Paket unterwegs abläuft.'},
- {id:'m5',t:'Mach den Spielserver unerreichbar und schicke ein Paket hin.'},
- {id:'m6',t:'Drücke «Fehler einbauen» und schicke ein Paket zum Webserver. Was passiert?'},
- {id:'m7',t:'Starte eine Traceroute, die bis zum Ziel kommt.'}];
+ {id:'m1',t:'Schicken Sie ein Paket zum Webserver.'},
+ {id:'m2',t:'Unterbrechen Sie eine Leitung auf dem Weg und schicken Sie nochmals: Das Paket nimmt einen Umweg.'},
+ {id:'m3',t:'Erzeugen Sie einen Stau, sodass ein Paket lieber einen anderen Weg nimmt.'},
+ {id:'m4',t:'Stellen Sie die Start-TTL so klein ein, dass das Paket unterwegs abläuft.'},
+ {id:'m5',t:'Machen Sie den Spielserver unerreichbar und schicken Sie ein Paket hin.'},
+ {id:'m6',t:'Drücken Sie «Fehler einbauen» und schicken Sie ein Paket zum Webserver. Was passiert?'},
+ {id:'m7',t:'Starten Sie eine Traceroute, die bis zum Ziel kommt.'}];
 ST.m=ST.m||{};
 function mission(id){if(!ST.m[id]){ST.m[id]=1;save()}rMs()}
 function rMs(){$('#missions').innerHTML=MS.map((m,i)=>`<li class="${ST.m[m.id]?'ok':''}"><b>${ST.m[m.id]?'✓':i+1}</b><span>${m.t}</span></li>`).join('');$('#mscore').textContent=`${MS.filter(m=>ST.m[m.id]).length} / ${MS.length}`;terms($('#missions'))}
@@ -715,9 +715,9 @@ $('#send').onclick=send;
 $('#trace').onclick=trace;
 $('#next').onclick=()=>{if(waitRes){const r=waitRes;waitRes=null;r()}};
 $('#fault').onclick=()=>{fault=!fault;ST.fault=fault;save();$('#fault').setAttribute('aria-pressed',fault);$('#fault').textContent=fault?'Fehler entfernen':'Fehler einbauen';calc();if(fault){insp='bs';ST.insp='bs'}rTab(true);
- if(!busy)setPanel('Fehler eingebaut',fault?'Falsche Routen in Basel und Bern':'Fehler entfernt',fault?'Jemand hat in Basel von Hand eingetragen: «203.0.113.0/24 → Bern». Und in Bern: «203.0.113.0/24 → Basel». Schick ein Paket zum Webserver und beobachte die TTL.':'Basel und Bern benutzen wieder die Routen aus dem Routingprotokoll.')};
+ if(!busy)setPanel('Fehler eingebaut',fault?'Falsche Routen in Basel und Bern':'Fehler entfernt',fault?'Jemand hat in Basel von Hand eingetragen: «203.0.113.0/24 → Bern». Und in Bern: «203.0.113.0/24 → Basel». Schicken Sie ein Paket zum Webserver und beobachten Sie die TTL.':'Basel und Bern benutzen wieder die Routen aus dem Routingprotokoll.')};
 $('#fix').onclick=()=>{run++;busy=false;waitRes=null;LK.forEach(l=>LS[l.id]='ok');ST.ls={};fault=false;ST.fault=false;save();$('#fault').setAttribute('aria-pressed','false');$('#fault').textContent='Fehler einbauen';calc();OLD=TAB;used=new Set();cur=null;hitRow=null;clearBad();pk().style.display='none';$('#next').disabled=true;hops=[];trRows=[];mode='send';rLog();rTab();idle()};
-function idle(){setPanel('Bereit',`Ziel: ${HS[dest].n}`,`Drücke «Paket senden». Das Paket geht an ${HS[dest].ip}. Tippe vorher auf Leitungen, um Stau oder Unterbrüche zu erzeugen.`,'')}
+function idle(){setPanel('Bereit',`Ziel: ${HS[dest].n}`,`Drücken Sie «Paket senden». Das Paket geht an ${HS[dest].ip}. Tippen Sie vorher auf Leitungen, um Stau oder Unterbrüche zu erzeugen.`,'')}
 $('#fault').setAttribute('aria-pressed',fault);$('#fault').textContent=fault?'Fehler entfernen':'Fehler einbauen';
 drawNet();calc();OLD=TAB;rDest();rTab();rLog();rMs();idle();
 
@@ -730,7 +730,7 @@ function rLt(){
  const ip=pIP($('#lq').value),v=$('#lv');v.className='verdict';
  const w=ip&&lookup(ip);
  $('#lt').innerHTML=LT.map(r=>{const ok=ip&&matches(ip,r);return`<tr class="${r===w?'win':ok?'yes':''}"><td class="m">${r.n.join('.')}/${r.p}</td><td>${r.h}${r.p===0?' (Standardroute)':''}</td><td class="mk">${!ip?'':r===w?'✓ gewinnt':ok?'✓ passt':'✗'}</td></tr>`}).join('');
- if(!ip){v.classList.add('e');v.textContent='✗ Bitte gib eine gültige IPv4-Adresse ein: vier Zahlen von 0 bis 255, getrennt durch Punkte.';return}
+ if(!ip){v.classList.add('e');v.textContent='✗ Bitte geben Sie eine gültige IPv4-Adresse ein: vier Zahlen von 0 bis 255, getrennt durch Punkte.';return}
  const all=LT.filter(r=>matches(ip,r));
  v.textContent=w.p===0?`Nur die Standardroute passt. Das Paket geht nach ${w.h}.`:all.length>2?`${all.length} Zeilen passen. Die genaueste ist ${w.n.join('.')}/${w.p}: Das Paket geht nach ${w.h}.`:`Die Zeile ${w.n.join('.')}/${w.p} passt genauer als die Standardroute. Das Paket geht nach ${w.h}.`;
 }
@@ -759,37 +759,37 @@ const PAD=(nav,groups)=>`<div class="ipad"><div class="nav"><span>‹ Zurück</s
 const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`;
 const TR=pr('tracert -d www.beispiel.ch')+`\n\nRoutenverfolgung zu www.beispiel.ch [203.0.113.10]\nüber maximal 30 Hops:\n\n  1     2 ms     1 ms     1 ms  ${hl('192.168.1.1')}\n  2     9 ms     8 ms     9 ms  10.1.0.1\n  3    11 ms    10 ms    10 ms  10.2.0.1\n  4     *        *        *     Zeitüberschreitung der Anforderung.\n  5    17 ms    16 ms    17 ms  10.4.0.1\n  6    24 ms    23 ms    24 ms  10.7.0.1\n  7    ${hl('25 ms')}    24 ms    24 ms  ${hl('203.0.113.10')}\n\nAblaufverfolgung beendet.`;
 const EX=[
- {t:'Die Routingtabelle deines Geräts',
-  win:{s:['Drücke die Windows-Taste, tippe <b>cmd</b> und öffne die <b>Eingabeaufforderung</b>.','Tippe <code>route print -4</code> und drücke Enter.','Suche unter <b>Aktive Routen</b> die Zeile mit Netzwerkziel <code>0.0.0.0</code> und Netzwerkmaske <code>0.0.0.0</code>. Das ist die Standardroute.','In der Spalte <b>Gateway</b> steht, wohin dein Computer alles schickt, was nicht im eigenen Netz liegt.'],
+ {t:'Die Routingtabelle Ihres Geräts',
+  win:{s:['Drücken Sie die Windows-Taste, tippen Sie <b>cmd</b> und öffnen Sie die <b>Eingabeaufforderung</b>.','Tippen Sie <code>route print -4</code> und drücken Sie Enter.','Suchen Sie unter <b>Aktive Routen</b> die Zeile mit Netzwerkziel <code>0.0.0.0</code> und Netzwerkmaske <code>0.0.0.0</code>. Das ist die Standardroute.','In der Spalte <b>Gateway</b> steht, wohin Ihr Computer alles schickt, was nicht im eigenen Netz liegt.'],
    o:T('Eingabeaufforderung',pr('route print -4')+`\n\nIPv4-Routentabelle\n=====================================================================\nAktive Routen:\n     Netzwerkziel    Netzwerkmaske        Gateway   Schnittstelle Metrik\n${hl('          0.0.0.0          0.0.0.0    192.168.1.1')}    192.168.1.20     50\n        127.0.0.0        255.0.0.0   Auf Verbindung      127.0.0.1    331\n      192.168.1.0    255.255.255.0   Auf Verbindung   192.168.1.20    306\n     192.168.1.20  255.255.255.255   Auf Verbindung   192.168.1.20    306`)},
-  ipad:{s:['Öffne <b>Einstellungen › WLAN</b> und tippe beim verbundenen Netz auf das <b>ⓘ</b>.','Unter <b>IPv4-Adresse</b> steht die Zeile <b>Router</b>. Das ist das Standardgateway: Dorthin schickt dein iPad alles, was nicht im eigenen Netz liegt.','Eine ganze Routingtabelle zeigt das iPad nicht an. Schau dir rechts an, wie sie bei Windows aussieht, und vergleiche.'],
+  ipad:{s:['Öffnen Sie <b>Einstellungen › WLAN</b> und tippen Sie beim verbundenen Netz auf das <b>ⓘ</b>.','Unter <b>IPv4-Adresse</b> steht die Zeile <b>Router</b>. Das ist das Standardgateway: Dorthin schickt Ihr iPad alles, was nicht im eigenen Netz liegt.','Eine ganze Routingtabelle zeigt das iPad nicht an. Schauen Sie sich rechts an, wie sie bei Windows aussieht, und vergleichen Sie.'],
    o:PAD('Schul-WLAN',[['IPV4-ADRESSE',[['IP konfigurieren','Automatisch'],['IP-Adresse','192.168.1.20'],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1',1]]]])},
-  f:[{id:'u1',l:'Dein Standardgateway',k:'ip'}],
-  sol:'Die Zeile 0.0.0.0/0.0.0.0 ist die Standardroute, genau wie beim Heimrouter im Simulator: Sie passt auf jedes Ziel. Die Zeile 192.168.1.0 mit «Auf Verbindung» ist dein eigenes Netz, dorthin schickt der Computer direkt. Dein Gerät ist also selbst ein kleiner Router mit einer sehr kurzen Tabelle.'},
+  f:[{id:'u1',l:'Ihr Standardgateway',k:'ip'}],
+  sol:'Die Zeile 0.0.0.0/0.0.0.0 ist die Standardroute, genau wie beim Heimrouter im Simulator: Sie passt auf jedes Ziel. Die Zeile 192.168.1.0 mit «Auf Verbindung» ist Ihr eigenes Netz, dorthin schickt der Computer direkt. Ihr Gerät ist also selbst ein kleiner Router mit einer sehr kurzen Tabelle.'},
  {t:'Traceroute: Hops zählen',
-  win:{s:['Tippe <code>tracert -d www.wikipedia.org</code>. Das <code>-d</code> macht es schneller, weil keine Namen nachgeschlagen werden.','Warte, bis «Ablaufverfolgung beendet» erscheint. Jede Zeile ist ein Hop. Die drei Zeiten stammen von drei Versuchen.','Wiederhole es mit einem weit entfernten Ziel, zum Beispiel <code>tracert -d www.abc.net.au</code> (Australien).'],
+  win:{s:['Tippen Sie <code>tracert -d www.wikipedia.org</code>. Das <code>-d</code> macht es schneller, weil keine Namen nachgeschlagen werden.','Warten Sie, bis «Ablaufverfolgung beendet» erscheint. Jede Zeile ist ein Hop. Die drei Zeiten stammen von drei Versuchen.','Wiederholen Sie es mit einem weit entfernten Ziel, zum Beispiel <code>tracert -d www.abc.net.au</code> (Australien).'],
    o:T('Eingabeaufforderung',TR)},
-  ipad:{s:['Installiere eine Netzwerk-App wie <b>«Network Analyzer»</b> aus dem App Store (oder frag deine Lehrperson).','Wähle <b>Traceroute</b>, gib <code>www.wikipedia.org</code> ein und starte.','Wiederhole es mit einem weit entfernten Ziel, zum Beispiel <code>www.abc.net.au</code> (Australien).'],
+  ipad:{s:['Installieren Sie eine Netzwerk-App wie <b>«Network Analyzer»</b> aus dem App Store (oder fragen Sie Ihre Lehrperson).','Wählen Sie <b>Traceroute</b>, geben Sie <code>www.wikipedia.org</code> ein und starten Sie.','Wiederholen Sie es mit einem weit entfernten Ziel, zum Beispiel <code>www.abc.net.au</code> (Australien).'],
    o:PAD('Traceroute: www.beispiel.ch',[['',[['1','192.168.1.1 · 1 ms'],['2','10.1.0.1 · 8 ms'],['3','10.2.0.1 · 10 ms'],['4','* * *'],['5','10.4.0.1 · 16 ms'],['6','10.7.0.1 · 23 ms'],['7','203.0.113.10 · 24 ms',1]]]])},
   f:[{id:'u2',l:'Hops bis wikipedia.org',k:'n'},{id:'u3',l:'Hops bis abc.net.au',k:'n',cmp:'u2'}],
-  sol:'Zu einem nahen Ziel brauchst du oft 8 bis 15 Hops, nach Australien eher 15 bis 25. Die Zeit springt dort, wo das Paket ein Meer überquert: Licht braucht im Glasfaserkabel für 10 000 km etwa 50 ms, hin und zurück also 100 ms. Zeilen mit * sind Router, die auf Traceroute nicht antworten wollen. Der erste Hop ist immer dein Standardgateway aus Übung 1.'},
+  sol:'Zu einem nahen Ziel brauchen Sie oft 8 bis 15 Hops, nach Australien eher 15 bis 25. Die Zeit springt dort, wo das Paket ein Meer überquert: Licht braucht im Glasfaserkabel für 10 000 km etwa 50 ms, hin und zurück also 100 ms. Zeilen mit * sind Router, die auf Traceroute nicht antworten wollen. Der erste Hop ist immer Ihr Standardgateway aus Übung 1.'},
  {t:'Die TTL absichtlich ablaufen lassen',
-  win:{s:['Tippe <code>ping -n 1 -i 1 8.8.8.8</code>. <code>-i 1</code> setzt die TTL auf 1, <code>-n 1</code> schickt nur ein Paket.','Lies die Antwort: «Gültigkeitsdauer bei der Übertragung überschritten» heisst «TTL abgelaufen». Davor steht, welcher Router sich gemeldet hat.','Probiere <code>-i 2</code> und <code>-i 3</code>. Du machst damit von Hand, was Traceroute automatisch tut.'],
+  win:{s:['Tippen Sie <code>ping -n 1 -i 1 8.8.8.8</code>. <code>-i 1</code> setzt die TTL auf 1, <code>-n 1</code> schickt nur ein Paket.','Lesen Sie die Antwort: «Gültigkeitsdauer bei der Übertragung überschritten» heisst «TTL abgelaufen». Davor steht, welcher Router sich gemeldet hat.','Probieren Sie <code>-i 2</code> und <code>-i 3</code>. Sie machen damit von Hand, was Traceroute automatisch tut.'],
    o:T('Eingabeaufforderung',pr('ping -n 1 -i 1 8.8.8.8')+`\n\nPing wird ausgeführt für 8.8.8.8 mit 32 Bytes Daten:\nAntwort von ${hl('192.168.1.1')}: ${hl('Gültigkeitsdauer bei der Übertragung überschritten.')}\n\n`+pr('ping -n 1 -i 2 8.8.8.8')+`\n\nPing wird ausgeführt für 8.8.8.8 mit 32 Bytes Daten:\nAntwort von 10.1.0.1: Gültigkeitsdauer bei der Übertragung überschritten.`)},
-  ipad:{s:['Auf dem iPad kannst du die TTL nicht direkt einstellen. Nimm den <a href="#simulator">Simulator</a>: Stelle die Start-TTL auf <b>1</b> und schicke ein Paket.','Wer meldet sich? Stelle dann TTL 2 und 3 ein.','Vergleiche mit der ersten Zeile deiner Traceroute aus Übung 2: Es ist derselbe Router.'],
+  ipad:{s:['Auf dem iPad können Sie die TTL nicht direkt einstellen. Nehmen Sie den <a href="#simulator">Simulator</a>: Stellen Sie die Start-TTL auf <b>1</b> und schicken Sie ein Paket.','Wer meldet sich? Stellen Sie dann TTL 2 und 3 ein.','Vergleichen Sie mit der ersten Zeile Ihrer Traceroute aus Übung 2: Es ist derselbe Router.'],
    o:PAD('Traceroute: 8.8.8.8',[['',[['1','192.168.1.1 · 2 ms',1],['2','10.1.0.1 · 9 ms'],['3','…','']]]])},
   f:[{id:'u4',l:'Wer antwortet bei TTL 1?',k:'ip',cmp:'u1'}],
-  sol:'Bei TTL 1 meldet sich immer der erste Router auf dem Weg, also dein Standardgateway. Er senkt die TTL von 1 auf 0, verwirft das Paket und schickt eine ICMP-Nachricht «Zeit abgelaufen» zurück. Genau so findet Traceroute jeden Router auf dem Weg.'}];
+  sol:'Bei TTL 1 meldet sich immer der erste Router auf dem Weg, also Ihr Standardgateway. Er senkt die TTL von 1 auf 0, verwirft das Paket und schickt eine ICMP-Nachricht «Zeit abgelaufen» zurück. Genau so findet Traceroute jeden Router auf dem Weg.'}];
 ST.u=ST.u||{};
 let dev=ST.dev==='ipad'?'ipad':'win';
 function fb(f){
  const v=(ST.u[f.id]||'').trim();if(!v)return'';
- if(f.k==='n'){const n=+v;if(!/^\d+$/.test(v)||n<1||n>30)return'✗ Gib eine ganze Zahl von 1 bis 30 ein.';let s=`✓ ${n} Hops.`;
-  if(f.cmp){const o=+(ST.u[f.cmp]||0);if(o)s+=n>o?` ${n-o} mehr als zu Wikipedia: Je weiter weg, desto mehr Router liegen meistens dazwischen.`:n===o?' Gleich viele wie zu Wikipedia. Das kommt vor, wenn grosse Firmen Kopien ihrer Seiten nah bei dir haben.':' Weniger als zu Wikipedia. Grosse Dienste stehen oft ganz nah bei deinem Provider; die Anzahl Hops sagt wenig über die Entfernung.'}
+ if(f.k==='n'){const n=+v;if(!/^\d+$/.test(v)||n<1||n>30)return'✗ Geben Sie eine ganze Zahl von 1 bis 30 ein.';let s=`✓ ${n} Hops.`;
+  if(f.cmp){const o=+(ST.u[f.cmp]||0);if(o)s+=n>o?` ${n-o} mehr als zu Wikipedia: Je weiter weg, desto mehr Router liegen meistens dazwischen.`:n===o?' Gleich viele wie zu Wikipedia. Das kommt vor, wenn grosse Firmen Kopien ihrer Seiten nah bei Ihnen haben.':' Weniger als zu Wikipedia. Grosse Dienste stehen oft ganz nah bei Ihrem Provider; die Anzahl Hops sagt wenig über die Entfernung.'}
   return s}
  if(!pIP(v))return'✗ Eine IPv4-Adresse hat vier Zahlen von 0 bis 255, getrennt durch Punkte.';
- let s='✓ Gültige IPv4-Adresse.'+(/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v)?' Sie ist privat: ein Router in deinem lokalen Netz.':'');
- if(f.cmp){const o=(ST.u[f.cmp]||'').trim();if(o)s+=o===v?' Gleich wie dein Standardgateway aus Übung 1. Genau so soll es sein.':' Anders als dein Standardgateway aus Übung 1. Prüfe nochmals, oder du bist in einem Netz mit mehreren Routern.'}
+ let s='✓ Gültige IPv4-Adresse.'+(/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v)?' Sie ist privat: ein Router in Ihrem lokalen Netz.':'');
+ if(f.cmp){const o=(ST.u[f.cmp]||'').trim();if(o)s+=o===v?' Gleich wie Ihr Standardgateway aus Übung 1. Genau so soll es sein.':' Anders als Ihr Standardgateway aus Übung 1. Prüfen Sie nochmals, oder Sie sind in einem Netz mit mehreren Routern.'}
  return s;
 }
 function rEx(){
