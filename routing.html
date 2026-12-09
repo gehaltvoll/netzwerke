@@ -742,7 +742,7 @@ const WO=[
  {ip:'8.8.8.8',w:'Keine Zeile passt ausser der Standardroute 0.0.0.0/0.'},
  {ip:'10.21.30.7',w:'Vorsicht: 10.21 ist nicht 10.20. Weder /16 noch /24 passen, also gilt die Standardroute.'},
  {ip:'203.0.114.1',w:'203.0.114 ist nicht 203.0.113. Es bleibt die Standardroute.'}];
-const HOPS=['Bern','Basel','Genf','Zürich'];ST.wo=ST.wo||{};
+const HOPS=['Bern','Basel','Genf','Zürich'];ST.wo=ST.wo||{};for(const i in ST.wo)if(ST.wo[i]==='Frankfurt')ST.wo[i]='Zürich';
 function rWo(){
  const el=$('#wohin');el.innerHTML='';let ok=0;
  WO.forEach((s,i)=>{const a=lookup(pIP(s.ip)).h,pick=ST.wo[i],c=document.createElement('div');c.className='sort';
