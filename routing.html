@@ -15,7 +15,7 @@
     - Aufträge im Simulator werden automatisch abgehakt
     - Routingtabelle lesen: beliebige Ziel-IP eingeben, passende Zeilen und genauester Treffer werden gezeigt; Übung «Wohin?»
     - Quiz mit sofortiger Rückmeldung und Begründung
-  Praktische Übungen: 3 Übungen mit Umschalter Windows/iPad (route print, tracert, ping -i; iPad über Einstellungen und App «Network Analyzer»),
+  Praktische Übungen: 3 Übungen mit Umschalter Windows/Mac/iPad (route print, tracert, ping -i; iPad über Einstellungen und App «Network Analyzer»),
     Eingaben mit Rückmeldung, Beispielausgaben, Lösungen einblendbar
   Begriffe: antippbar (Popover mit Erklärung und Alltagsvergleich), Glossar mit Suche
   Datenhaltung: pro Browser (Gerätewahl, Aufträge, Übungen, Quiz)
@@ -28,8 +28,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Routing: Wie Pakete ihren Weg finden</title>
-<meta name="claude:search" content="Interaktive Lernseite zu Routing für Schüler:innen: Paket-Simulator, in dem ein Paket Router für Router zum Ziel reist, mit Routingtabellen, Stau und unterbrochenen Leitungen, TTL und Traceroute. Helles Nord-Design mit Übungen für Windows und iPad, Quiz und Glossar.">
-<meta name="description" content="Interaktive Lernseite zu Routing: Paket-Simulator mit Routingtabellen, TTL und Traceroute, mit Übungen für Windows und iPad.">
+<meta name="claude:search" content="Interaktive Lernseite zu Routing für Schüler:innen: Paket-Simulator, in dem ein Paket Router für Router zum Ziel reist, mit Routingtabellen, Stau und unterbrochenen Leitungen, TTL und Traceroute. Helles Nord-Design mit Übungen für Windows, Mac und iPad, Quiz und Glossar.">
+<meta name="description" content="Interaktive Lernseite zu Routing: Paket-Simulator mit Routingtabellen, TTL und Traceroute, mit Übungen für Windows, Mac und iPad.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,400;0,600;1,400&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <style>
 /* VOICE everyday: Lernmaterial für Schüler:innen, klar und neugierig
@@ -254,6 +254,11 @@ th{font-weight:600}
 .ipad .row span:last-child{color:var(--nord3);font-family:var(--mono);font-size:14px;text-align:right}
 .ipad .row.hl{background:color-mix(in srgb,var(--nord13) 55%,var(--nord6))}
 .ipad .row.hl span:last-child{color:var(--nord0);font-weight:600}
+.ipad.macw{border:1px solid var(--nord3);border-radius:12px;padding:0 14px 14px;margin-bottom:12px;box-shadow:0 6px 18px rgb(46 52 64/.18)}
+.macw .nav{margin:0 -14px 10px;padding:8px 12px;background:var(--nord4);border-radius:11px 11px 0 0;color:var(--nord0);justify-content:flex-start;gap:6px;align-items:center;display:flex;font-weight:600}
+.macw .nav i{width:11px;height:11px;border-radius:50%;background:var(--nord11);display:inline-block}
+.macw .nav i:nth-child(2){background:var(--nord13)}.macw .nav i:nth-child(3){background:var(--nord14)}
+.macw .nav b{margin-left:10px}
 .inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:10px 0}
 .inrow .field input{width:100%}
 .ckres{font-size:15px;margin-top:4px}
@@ -413,6 +418,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <p>Jetzt schauen Sie sich die Wege Ihrer eigenen Pakete an. Wählen Sie aus, womit Sie arbeiten. Ihre Eingaben bleiben nur in Ihrem Browser.</p>
   <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
     <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
+    <button type="button" data-d="mac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Mac</button>
     <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
   </div>
   <div id="exs"></div>
@@ -758,19 +764,26 @@ const T=(title,lines)=>`<div class="term"><div class="bar"><span>${title}</span>
 const PAD=(nav,groups)=>`<div class="ipad"><div class="nav"><span>‹ Zurück</span><b>${nav}</b><span></span></div>${groups.map(g=>`<div class="grp">${g[0]}</div><div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
 const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`;
 const TR=pr('tracert -d www.beispiel.ch')+`\n\nRoutenverfolgung zu www.beispiel.ch [203.0.113.10]\nüber maximal 30 Hops:\n\n  1     2 ms     1 ms     1 ms  ${hl('192.168.1.1')}\n  2     9 ms     8 ms     9 ms  10.1.0.1\n  3    11 ms    10 ms    10 ms  10.2.0.1\n  4     *        *        *     Zeitüberschreitung der Anforderung.\n  5    17 ms    16 ms    17 ms  10.4.0.1\n  6    24 ms    23 ms    24 ms  10.7.0.1\n  7    ${hl('25 ms')}    24 ms    24 ms  ${hl('203.0.113.10')}\n\nAblaufverfolgung beendet.`;
+const pm=s=>`<span class="pr">~ %</span> ${s}`;
+const MACW=(title,groups)=>`<div class="ipad macw"><div class="nav"><i></i><i></i><i></i><b>${title}</b></div>${groups.map(g=>`${g[0]?`<div class="grp">${g[0]}</div>`:''}<div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
+const OPEN_TERM='Öffnen Sie das <b>Terminal</b>: Drücken Sie Befehlstaste (⌘) + Leertaste, tippen Sie <b>Terminal</b> und drücken Sie Enter.';
 const EX=[
  {t:'Die Routingtabelle Ihres Geräts',
   win:{s:['Drücken Sie die Windows-Taste, tippen Sie <b>cmd</b> und öffnen Sie die <b>Eingabeaufforderung</b>.','Tippen Sie <code>route print -4</code> und drücken Sie Enter.','Suchen Sie unter <b>Aktive Routen</b> die Zeile mit Netzwerkziel <code>0.0.0.0</code> und Netzwerkmaske <code>0.0.0.0</code>. Das ist die Standardroute.','In der Spalte <b>Gateway</b> steht, wohin Ihr Computer alles schickt, was nicht im eigenen Netz liegt.'],
    o:T('Eingabeaufforderung',pr('route print -4')+`\n\nIPv4-Routentabelle\n=====================================================================\nAktive Routen:\n     Netzwerkziel    Netzwerkmaske        Gateway   Schnittstelle Metrik\n${hl('          0.0.0.0          0.0.0.0    192.168.1.1')}    192.168.1.20     50\n        127.0.0.0        255.0.0.0   Auf Verbindung      127.0.0.1    331\n      192.168.1.0    255.255.255.0   Auf Verbindung   192.168.1.20    306\n     192.168.1.20  255.255.255.255   Auf Verbindung   192.168.1.20    306`)},
   ipad:{s:['Öffnen Sie <b>Einstellungen › WLAN</b> und tippen Sie beim verbundenen Netz auf das <b>ⓘ</b>.','Unter <b>IPv4-Adresse</b> steht die Zeile <b>Router</b>. Das ist das Standardgateway: Dorthin schickt Ihr iPad alles, was nicht im eigenen Netz liegt.','Eine ganze Routingtabelle zeigt das iPad nicht an. Schauen Sie sich rechts an, wie sie bei Windows aussieht, und vergleichen Sie.'],
    o:PAD('Schul-WLAN',[['IPV4-ADRESSE',[['IP konfigurieren','Automatisch'],['IP-Adresse','192.168.1.20'],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1',1]]]])},
+  mac:{s:[OPEN_TERM,'Tippen Sie <code>netstat -rn -f inet</code> und drücken Sie Enter. Das ist die IPv4-Routingtabelle Ihres Mac.','Suchen Sie die Zeile mit <b>default</b> in der Spalte Destination. Das ist die Standardroute.','In der Spalte <b>Gateway</b> steht, wohin Ihr Mac alles schickt, was nicht im eigenen Netz liegt.'],
+   o:T('Terminal',pm('netstat -rn -f inet')+`\nRouting tables\n\nInternet:\nDestination        Gateway            Flags          Netif Expire\n${hl('default            192.168.1.1')}        UGScg            en0\n127                127.0.0.1          UCS              lo0\n127.0.0.1          127.0.0.1          UH               lo0\n192.168.1          link#11            UCS              en0      !\n192.168.1.20/32    link#11            UCS              en0      !`)},
   f:[{id:'u1',l:'Ihr Standardgateway',k:'ip'}],
-  sol:'Die Zeile 0.0.0.0/0.0.0.0 ist die Standardroute, genau wie beim Heimrouter im Simulator: Sie passt auf jedes Ziel. Die Zeile 192.168.1.0 mit «Auf Verbindung» ist Ihr eigenes Netz, dorthin schickt der Computer direkt. Ihr Gerät ist also selbst ein kleiner Router mit einer sehr kurzen Tabelle.'},
+  sol:'Die Zeile 0.0.0.0/0.0.0.0 ist die Standardroute, genau wie beim Heimrouter im Simulator: Sie passt auf jedes Ziel. Auf dem Mac heisst sie <b>default</b>. Die Zeile 192.168.1.0 mit «Auf Verbindung» (Mac: 192.168.1 mit link#…) ist Ihr eigenes Netz, dorthin schickt der Computer direkt. Ihr Gerät ist also selbst ein kleiner Router mit einer sehr kurzen Tabelle.'},
  {t:'Traceroute: Hops zählen',
   win:{s:['Tippen Sie <code>tracert -d www.wikipedia.org</code>. Das <code>-d</code> macht es schneller, weil keine Namen nachgeschlagen werden.','Warten Sie, bis «Ablaufverfolgung beendet» erscheint. Jede Zeile ist ein Hop. Die drei Zeiten stammen von drei Versuchen.','Wiederholen Sie es mit einem weit entfernten Ziel, zum Beispiel <code>tracert -d www.abc.net.au</code> (Australien).'],
    o:T('Eingabeaufforderung',TR)},
   ipad:{s:['Installieren Sie eine Netzwerk-App wie <b>«Network Analyzer»</b> aus dem App Store (oder fragen Sie Ihre Lehrperson).','Wählen Sie <b>Traceroute</b>, geben Sie <code>www.wikipedia.org</code> ein und starten Sie.','Wiederholen Sie es mit einem weit entfernten Ziel, zum Beispiel <code>www.abc.net.au</code> (Australien).'],
    o:PAD('Traceroute: www.beispiel.ch',[['',[['1','192.168.1.1 · 1 ms'],['2','10.1.0.1 · 8 ms'],['3','10.2.0.1 · 10 ms'],['4','* * *'],['5','10.4.0.1 · 16 ms'],['6','10.7.0.1 · 23 ms'],['7','203.0.113.10 · 24 ms',1]]]])},
+  mac:{s:['Tippen Sie im Terminal <code>traceroute -n www.wikipedia.org</code>. Das <code>-n</code> macht es schneller, weil keine Namen nachgeschlagen werden.','Warten Sie, bis wieder die Eingabezeile mit <code>%</code> erscheint. Jede nummerierte Zeile ist ein Hop. Die drei Zeiten stammen von drei Versuchen.','Wiederholen Sie es mit einem weit entfernten Ziel, zum Beispiel <code>traceroute -n www.abc.net.au</code> (Australien).'],
+   o:T('Terminal',pm('traceroute -n www.beispiel.ch')+`\ntraceroute to www.beispiel.ch (203.0.113.10), 64 hops max, 40 byte packets\n 1  ${hl('192.168.1.1')}  1.204 ms  0.981 ms  1.102 ms\n 2  10.1.0.1  8.315 ms  8.702 ms  8.954 ms\n 3  10.2.0.1  10.411 ms  10.120 ms  10.733 ms\n 4  * * *\n 5  10.4.0.1  16.502 ms  16.231 ms  16.874 ms\n 6  10.7.0.1  23.390 ms  23.012 ms  23.507 ms\n 7  ${hl('203.0.113.10')}  24.611 ms  24.102 ms  24.330 ms`)},
   f:[{id:'u2',l:'Hops bis wikipedia.org',k:'n'},{id:'u3',l:'Hops bis abc.net.au',k:'n',cmp:'u2'}],
   sol:'Zu einem nahen Ziel brauchen Sie oft 8 bis 15 Hops, nach Australien eher 15 bis 25. Die Zeit springt dort, wo das Paket ein Meer überquert: Licht braucht im Glasfaserkabel für 10 000 km etwa 50 ms, hin und zurück also 100 ms. Zeilen mit * sind Router, die auf Traceroute nicht antworten wollen. Der erste Hop ist immer Ihr Standardgateway aus Übung 1.'},
  {t:'Die TTL absichtlich ablaufen lassen',
@@ -778,10 +791,12 @@ const EX=[
    o:T('Eingabeaufforderung',pr('ping -n 1 -i 1 8.8.8.8')+`\n\nPing wird ausgeführt für 8.8.8.8 mit 32 Bytes Daten:\nAntwort von ${hl('192.168.1.1')}: ${hl('Gültigkeitsdauer bei der Übertragung überschritten.')}\n\n`+pr('ping -n 1 -i 2 8.8.8.8')+`\n\nPing wird ausgeführt für 8.8.8.8 mit 32 Bytes Daten:\nAntwort von 10.1.0.1: Gültigkeitsdauer bei der Übertragung überschritten.`)},
   ipad:{s:['Auf dem iPad können Sie die TTL nicht direkt einstellen. Nehmen Sie den <a href="#simulator">Simulator</a>: Stellen Sie die Start-TTL auf <b>1</b> und schicken Sie ein Paket.','Wer meldet sich? Stellen Sie dann TTL 2 und 3 ein.','Vergleichen Sie mit der ersten Zeile Ihrer Traceroute aus Übung 2: Es ist derselbe Router.'],
    o:PAD('Traceroute: 8.8.8.8',[['',[['1','192.168.1.1 · 2 ms',1],['2','10.1.0.1 · 9 ms'],['3','…','']]]])},
+  mac:{s:['Tippen Sie im Terminal <code>ping -c 1 -m 1 8.8.8.8</code>. <code>-m 1</code> setzt die TTL auf 1, <code>-c 1</code> schickt nur ein Paket.','Lesen Sie die Antwort: «Time to live exceeded» heisst «TTL abgelaufen». Davor steht, welcher Router sich gemeldet hat.','Probieren Sie <code>-m 2</code> und <code>-m 3</code>. Sie machen damit von Hand, was Traceroute automatisch tut.'],
+   o:T('Terminal',pm('ping -c 1 -m 1 8.8.8.8')+`\nPING 8.8.8.8 (8.8.8.8): 56 data bytes\n36 bytes from ${hl('192.168.1.1')}: ${hl('Time to live exceeded')}\n…\n--- 8.8.8.8 ping statistics ---\n1 packets transmitted, 0 packets received, 100.0% packet loss\n\n`+pm('ping -c 1 -m 2 8.8.8.8')+`\nPING 8.8.8.8 (8.8.8.8): 56 data bytes\n36 bytes from 10.1.0.1: Time to live exceeded\n…`)},
   f:[{id:'u4',l:'Wer antwortet bei TTL 1?',k:'ip',cmp:'u1'}],
   sol:'Bei TTL 1 meldet sich immer der erste Router auf dem Weg, also Ihr Standardgateway. Er senkt die TTL von 1 auf 0, verwirft das Paket und schickt eine ICMP-Nachricht «Zeit abgelaufen» zurück. Genau so findet Traceroute jeden Router auf dem Weg.'}];
 ST.u=ST.u||{};
-let dev=ST.dev==='ipad'?'ipad':'win';
+let dev=['win','mac','ipad'].includes(ST.dev)?ST.dev:'win';
 function fb(f){
  const v=(ST.u[f.id]||'').trim();if(!v)return'';
  if(f.k==='n'){const n=+v;if(!/^\d+$/.test(v)||n<1||n>30)return'✗ Geben Sie eine ganze Zahl von 1 bis 30 ein.';let s=`✓ ${n} Hops.`;
