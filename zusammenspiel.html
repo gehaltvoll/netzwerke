@@ -415,7 +415,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <div class="auf">
     <details><summary>1. Laptop → Drucker: Wie viele Rahmen braucht es?</summary><p>Vier: ARP-Anfrage an alle, ARP-Antwort vom Drucker, der Druckauftrag und die Antwort des Druckers. Der Drucker muss für die Antwort nicht selbst nachfragen: Er hat sich die MAC-Adresse des Laptops schon aus der ARP-Anfrage gemerkt.</p></details>
     <details><summary>2. Senden Sie gleich noch einmal Laptop → Drucker. Was fällt weg?</summary><p>Die ARP-Anfrage und die ARP-Antwort. Der Laptop findet die MAC-Adresse des Druckers jetzt in seinem ARP-Cache. Es braucht nur noch zwei Rahmen, und kein Gerät wird unnötig gestört.</p></details>
-    <details><summary>3. Leeren Sie nur die Switch-Tabelle und senden Sie noch einmal. Warum sieht das Tablet den Druckauftrag?</summary><p>Der Laptop kennt die MAC-Adresse des Druckers noch und schickt ohne ARP los. Der Switch weiss aber nicht mehr, an welchem Anschluss der Drucker sitzt. Bei unbekannter Ziel-MAC flutet er: Er schickt den Rahmen an alle anderen Anschlüsse. Tablet und Router verwerfen ihn, weil die Ziel-MAC nicht ihre ist. Gleichzeitig lernt der Switch neu.</p></details>
+    <details><summary>3. Leeren Sie nur die Switch-Tabelle und senden Sie noch einmal. Warum sieht das Tablet den Druckauftrag?</summary><p>Der Laptop kennt die MAC-Adresse des Druckers noch und schickt ohne ARP los. Der Switch weiss aber nicht mehr, an welchem Anschluss der Drucker sitzt. Bei unbekannter Ziel-MAC flutet er: Er schickt den Rahmen an alle anderen Anschlüsse. Tablet und Router verwerfen ihn, weil die Ziel-MAC nicht ihre ist. Den Anschluss des Druckers lernt der Switch erst wieder, wenn der Drucker antwortet: Er lernt immer aus der Absender-MAC.</p></details>
     <details><summary>4. Leeren Sie die ARP-Caches und senden Sie Tablet → Webserver. Nach welcher IP-Adresse fragt das Tablet?</summary><p>Nach 192.168.1.1, der IP-Adresse des Routers. Der Webserver liegt nicht im eigenen Netz, also braucht das Tablet die MAC-Adresse des Standardgateways. Die Ziel-IP im Paket bleibt trotzdem die des Webservers, 203.0.113.10. Nach der MAC-Adresse des Webservers fragt niemand im Heimnetz.</p></details>
   </div>
 </div></section>
@@ -661,7 +661,6 @@ function plan(src,dst){
   if(known)rx[b]='ok';else others.forEach(k=>rx[k]=k===b?'ok':'no');
   snap({t:label,x:`Ziel-MAC ist ${LN[b].mac}${b==='R'&&zi!==LN.R.ip?' (der Router)':''}, die Ziel-IP ${zi}. ${n3?`Der Switch lernt: ${LN[a].mac} sitzt an Anschluss ${LN[a].port}. `:''}${known?`Der Switch findet ${LN[b].mac} in seiner MAC-Tabelle (Anschluss ${st.sw[LN[b].mac]}) und schickt den Rahmen nur dorthin.`:`Der Switch kennt ${LN[b].mac} nicht. Er flutet den Rahmen an alle anderen Anschlüsse. Nur ${A(b)} nimmt ihn an, die anderen verwerfen ihn.`}`,
    act:[a],links:known?[a,b]:[a,...others],rx,f:{kind:'data',zm:LN[b].mac,am:LN[a].mac,ai,zi,msg},hl:{sw:n3?LN[a].mac:null}});
-  if(!known)learn(b);
  }
  hop(src,nh,LN[src].ip,LN[dst].ip,PAY[dst],local?`${PAY[dst]} an ${LN[dst].n}`:'Paket an den Router');
  if(!local){
