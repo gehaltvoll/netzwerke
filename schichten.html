@@ -12,7 +12,7 @@
     - Zuordnungsübung: Begriff antippen, dann Schicht antippen; sofortige Rückmeldung mit Begründung; Punkte für «beim ersten Versuch richtig»
     - Reihenfolge-Übung: Teile eines Rahmens in der Reihenfolge auf der Leitung antippen
     - Quiz mit sofortiger Rückmeldung und Begründung
-  Praktische Übungen: 3 Übungen mit Umschalter Windows/iPad (ipconfig /all bzw. Einstellungen › WLAN; netstat -n bzw. Port im Safari; ping mit TTL), Eingaben werden sofort geprüft, Beispielausgaben, Lösung einblendbar
+  Praktische Übungen: 3 Übungen mit Umschalter Windows/Mac/iPad (ipconfig /all bzw. Einstellungen › WLAN; netstat -n bzw. Port im Safari; ping mit TTL), Eingaben werden sofort geprüft, Beispielausgaben, Lösung einblendbar
   Begriffe: antippbar (Popover mit Erklärung und Alltagsvergleich), Glossar mit Suche
   Datenhaltung: pro Browser (Gerätewahl, Übungs- und Quizstand)
   Export: keiner
@@ -24,7 +24,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Das Schichtenmodell (TCP/IP)</title>
-<meta name="claude:search" content="Interaktive Lernseite zum TCP/IP-Schichtenmodell für Schüler:innen. Man tippt die vier Schichten an, verfolgt Schritt für Schritt die Kapselung einer Nachricht vom Laptop über den Router zum Server und ordnet Begriffe den Schichten zu. Helles Nord-Design mit Übungen für Windows und iPad, Quiz und Glossar.">
+<meta name="claude:search" content="Interaktive Lernseite zum TCP/IP-Schichtenmodell für Schüler:innen. Man tippt die vier Schichten an, verfolgt Schritt für Schritt die Kapselung einer Nachricht vom Laptop über den Router zum Server und ordnet Begriffe den Schichten zu. Helles Nord-Design mit Übungen für Windows, Mac und iPad, Quiz und Glossar.">
 <meta name="description" content="Wie Daten Schicht für Schicht eingepackt, verschickt und wieder ausgepackt werden: TCP/IP-Schichtenmodell mit Kapselung zum Anklicken und Übungen.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,400;0,600;1,400&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <style>
@@ -216,6 +216,11 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 .ipad .row span:last-child{color:var(--nord3);font-family:var(--mono);font-size:14px;text-align:right;overflow-wrap:anywhere}
 .ipad .row.hl{background:color-mix(in srgb,var(--nord13) 55%,var(--nord6))}
 .ipad .row.hl span:last-child{color:var(--nord0);font-weight:600}
+.ipad.macw{border:1px solid var(--nord3);border-radius:12px;padding:0 14px 14px;margin-bottom:12px;box-shadow:0 6px 18px rgb(46 52 64/.18)}
+.macw .nav{margin:0 -14px 10px;padding:8px 12px;background:var(--nord4);border-radius:11px 11px 0 0;color:var(--nord0);justify-content:flex-start;gap:6px;align-items:center;display:flex;font-weight:600}
+.macw .nav i{width:11px;height:11px;border-radius:50%;background:var(--nord11);display:inline-block}
+.macw .nav i:nth-child(2){background:var(--nord13)}.macw .nav i:nth-child(3){background:var(--nord14)}
+.macw .nav b{margin-left:10px}
 .safari{background:var(--nord5);color:var(--nord0);border:10px solid var(--nord1);border-radius:26px;overflow:hidden;font:15px var(--font)}
 .safari .url{margin:10px;padding:8px 12px;border-radius:10px;background:var(--nord6);font:14px var(--mono);text-align:center}
 .safari .pg{padding:18px;background:#fff;min-height:110px}
@@ -351,6 +356,7 @@ summary{cursor:pointer;font-weight:600}
   <p>Jetzt suchen Sie die Schichten an Ihrem eigenen Gerät. Wählen Sie aus, womit Sie arbeiten. Ihre Eingaben bleiben nur in Ihrem Browser.</p>
   <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
     <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
+    <button type="button" data-d="mac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Mac</button>
     <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
   </div>
   <div id="exs"></div>
@@ -642,12 +648,17 @@ const PAD=(nav,groups)=>`<div class="ipad"><div class="nav"><span>‹ Zurück</s
 const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`;
 const pIP=v=>{const p=v.trim().split('.');return p.length===4&&p.every(x=>/^\d{1,3}$/.test(x)&&+x<=255)};
 const pMac=v=>{const h=v.replace(/[^0-9a-f]/gi,'');return /^[0-9a-f:\-. ]+$/i.test(v.trim())&&h.length===12};
+const pm=s=>`<span class="pr">~ %</span> ${s}`;
+const MACW=(title,groups)=>`<div class="ipad macw"><div class="nav"><i></i><i></i><i></i><b>${title}</b></div>${groups.map(g=>`${g[0]?`<div class="grp">${g[0]}</div>`:''}<div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
+const OPEN_TERM='Öffnen Sie das <b>Terminal</b>: Drücken Sie Befehlstaste (⌘) + Leertaste, tippen Sie <b>Terminal</b> und drücken Sie Enter.';
 const EX=[
  {t:'Ihre Adressen den Schichten zuordnen',
   win:{s:['Drücken Sie die Windows-Taste, tippen Sie <b>cmd</b> und öffnen Sie die <b>Eingabeaufforderung</b>.','Tippen Sie <code>ipconfig /all</code> und drücken Sie Enter.','Suchen Sie den Abschnitt Ihres WLAN- oder Ethernet-Adapters.','<b>Physische Adresse</b> ist die MAC-Adresse (Schicht 1, Netzzugang). <b>IPv4-Adresse</b> ist die IP-Adresse (Schicht 2, Internet). Tragen Sie beide ein.'],
    o:T('Eingabeaufforderung',pr('ipconfig /all')+`\n\nDrahtlos-LAN-Adapter WLAN:\n\n   Beschreibung. . . . . . . . . . . : Intel(R) Wi-Fi 6\n   Physische Adresse . . . . . . . . : ${hl('00-00-5E-00-53-20')}\n   DHCP aktiviert. . . . . . . . . . : Ja\n   IPv4-Adresse  . . . . . . . . . . : ${hl('192.168.1.20')}(Bevorzugt)\n   Subnetzmaske  . . . . . . . . . . : 255.255.255.0\n   Standardgateway . . . . . . . . . : 192.168.1.1\n   DNS-Server  . . . . . . . . . . . : 192.168.1.1`)},
   ipad:{s:['Öffnen Sie <b>Einstellungen › WLAN</b>.','Tippen Sie beim verbundenen Netz auf das <b>ⓘ</b>.','<b>WLAN-Adresse</b> ist die MAC-Adresse, die dieses Netz von Ihnen sieht (Schicht 1, Netzzugang). <b>IP-Adresse</b> gehört zur Schicht 2, Internet. Tragen Sie beide ein.'],
    o:PAD('Schul-WLAN',[['',[['Private WLAN-Adresse','Fest'],['WLAN-Adresse','7A:3F:91:0C:5B:E2',1]]],['IPV4-ADRESSE',[['IP konfigurieren','Automatisch'],['IP-Adresse','192.168.1.20',1],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1']]]])},
+  mac:{s:[OPEN_TERM,'Tippen Sie <code>ifconfig en0</code> und drücken Sie Enter. (Heisst das WLAN bei Ihnen anders, zeigt <code>networksetup -listallhardwareports</code> den Namen bei <b>Device</b>, oft <code>en1</code>.)','Die Zeile <b>ether</b> ist die MAC-Adresse (Schicht 1, Netzzugang). Nach <b>inet</b> steht die IP-Adresse (Schicht 2, Internet). Tragen Sie beide ein.'],
+   o:T('Terminal',pm('ifconfig en0')+`\nen0: flags=8863&lt;UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST&gt; mtu 1500\n\tether ${hl('7a:3f:91:0c:5b:e2')}\n\tinet6 fe80::1c2b:3d4e:5f60:7182%en0 prefixlen 64 secured scopeid 0xb\n\tinet ${hl('192.168.1.20')} netmask 0xffffff00 broadcast 192.168.1.255\n\tmedia: autoselect\n\tstatus: active`)},
   f:[{id:'a1',l:'Schicht 1 (Netzzugang): MAC-Adresse',k:'mac'},{id:'a2',l:'Schicht 2 (Internet): IP-Adresse',k:'ip'}],
   sol:'Die MAC-Adresse braucht Ihr Gerät, um den Rahmen bis zum Router zu bringen. Die IP-Adresse steht im IP-Header und bleibt bis zum Ziel gleich (ausser beim NAT am Heimrouter). Wo sind Schicht 3 und 4? Ports gehören zu einzelnen Verbindungen und wechseln ständig, darum stehen sie nicht in den Einstellungen. Die finden Sie in Übung 2.'},
  {t:'Ports: Welches Programm ist gemeint?',
@@ -655,6 +666,8 @@ const EX=[
    o:T('Eingabeaufforderung',pr('netstat -n')+`\n\nAktive Verbindungen\n\n  Proto  Lokale Adresse         Remoteadresse          Status\n  TCP    192.168.1.20:${hl('51234')}     203.0.113.42:${hl('443')}       HERGESTELLT\n  TCP    192.168.1.20:51240     198.51.100.80:443      HERGESTELLT\n  TCP    192.168.1.20:51302     198.51.100.25:993      HERGESTELLT`)},
   ipad:{s:['Öffnen Sie Safari und geben Sie <code>https://example.com</code> ein. Die Seite lädt.','Geben Sie jetzt <code>https://example.com:443</code> ein. Mit «:443» nennen Sie den Port ausdrücklich. Die Seite sieht gleich aus, weil 443 bei https sowieso der Standard ist.','Geben Sie <code>https://example.com:8443</code> ein. Die Seite lädt nicht: Auf Port 8443 wartet auf diesem Server kein Programm.','Tragen Sie ein: den Port, mit dem es geklappt hat, und einen, mit dem es nicht geklappt hat.'],
    o:`<div class="safari"><div class="url">example.com:443</div><div class="pg"><b>Example Domain</b><br>This domain is for use in documentation examples …</div></div><div class="safari" style="margin-top:12px"><div class="url">example.com:8443</div><div class="pg err"><b>Safari kann die Seite nicht öffnen</b><br>(oder lädt sehr lange)</div></div>`},
+  mac:{s:['Öffnen Sie im Browser eine beliebige Webseite, zum Beispiel <code>https://example.com</code>.','Tippen Sie im Terminal <code>netstat -n -p tcp | grep ESTABLISHED</code> und drücken Sie Enter.','Jede Zeile ist eine Verbindung. Achtung: Der Mac trennt den Port mit einem <b>Punkt</b> ab, nicht mit einem Doppelpunkt. <code>192.168.1.20.51234</code> heisst IP-Adresse 192.168.1.20, Port 51234. Links steht Ihr Port, rechts der Port des Servers.','Tragen Sie aus einer Zeile beide Ports ein.'],
+   o:T('Terminal',pm('netstat -n -p tcp | grep ESTABLISHED')+`\ntcp4   0   0  192.168.1.20.${hl('51234')}    203.0.113.42.${hl('443')}     ESTABLISHED\ntcp4   0   0  192.168.1.20.51240    198.51.100.80.443    ESTABLISHED\ntcp4   0   0  192.168.1.20.51302    198.51.100.25.993    ESTABLISHED`)},
   f:[{id:'p1',l:'Port, der geklappt hat (Server)',k:'port',win:'Ihr Port (Lokale Adresse)'},{id:'p2',l:'Port, der nicht geklappt hat',k:'port',win:'Port des Servers (Remoteadresse)'}],
   sol:'Die IP-Adresse (Schicht 2) bringt das Paket zum richtigen Rechner, der Port (Schicht 3) zum richtigen Programm darauf. Webserver warten auf 443 (HTTPS) oder 80 (HTTP), Mail-Server zum Beispiel auf 993 (IMAP). Ihr eigener Port ist eine zufällige hohe Nummer, meist ab 49152: So kann Ihr Gerät viele Verbindungen gleichzeitig auseinanderhalten, etwa mehrere Browser-Tabs.'},
  {t:'Lebensdauer (TTL) im IP-Header ablesen',
@@ -662,10 +675,12 @@ const EX=[
    o:T('Eingabeaufforderung',pr('ping www.admin.ch')+`\n\nPing wird ausgeführt für www.admin.ch [203.0.113.42] mit 32 Bytes Daten:\nAntwort von 203.0.113.42: Bytes=32 Zeit=9ms ${hl('TTL=52')}\nAntwort von 203.0.113.42: Bytes=32 Zeit=8ms TTL=52\nAntwort von 203.0.113.42: Bytes=32 Zeit=9ms TTL=52`)},
   ipad:{s:['Das iPad hat kein eingebautes Ping. Netzwerk-Apps wie «Network Analyzer» zeigen die Antwortzeit, aber meist nicht die TTL.','Lesen Sie den Wert deshalb aus der Beispielausgabe eines Windows-Computers rechts ab: Hinten in jeder Antwortzeile steht <b>TTL=</b>.','Tragen Sie den Wert ein. Die Seite rechnet aus, wie viele Router das Paket ungefähr passiert hat.'],
    o:T('Windows: ping www.admin.ch',pr('ping www.admin.ch')+`\n\nPing wird ausgeführt für www.admin.ch [203.0.113.42] mit 32 Bytes Daten:\nAntwort von 203.0.113.42: Bytes=32 Zeit=9ms ${hl('TTL=52')}\nAntwort von 203.0.113.42: Bytes=32 Zeit=8ms TTL=52`)},
+  mac:{s:[OPEN_TERM,'Tippen Sie <code>ping -c 4 www.admin.ch</code> und drücken Sie Enter.','In jeder Antwortzeile steht <b>ttl=</b>. Das ist das Feld Lebensdauer aus dem IP-Header des Antwortpakets.','Tragen Sie den Wert ein. Die Seite rechnet aus, wie viele Router das Paket ungefähr passiert hat.','Probieren Sie auch <code>ping -c 4 www.australia.gov.au</code>. Ist die TTL kleiner?'],
+   o:T('Terminal',pm('ping -c 4 www.admin.ch')+`\nPING www.admin.ch (203.0.113.42): 56 data bytes\n64 bytes from 203.0.113.42: icmp_seq=0 ${hl('ttl=52')} time=9.1 ms\n64 bytes from 203.0.113.42: icmp_seq=1 ttl=52 time=8.4 ms\n64 bytes from 203.0.113.42: icmp_seq=2 ttl=52 time=8.9 ms\n64 bytes from 203.0.113.42: icmp_seq=3 ttl=52 time=9.0 ms`)},
   f:[{id:'t1',l:'TTL-Wert',k:'ttl'}],
   sol:'Server starten die Lebensdauer meist mit 64, 128 oder 255. Jeder Router zieht 1 ab. Bei TTL=52 hat das Paket also vermutlich 64 − 52 = 12 Router passiert. Das zeigt: Router lesen und ändern den IP-Header (Schicht 2), den Inhalt darin lassen sie in Ruhe. Die Zahl ist eine Schätzung, weil man den Startwert nicht sicher kennt.'}];
 ST.u=ST.u||{};
-let dev=ST.dev==='ipad'?'ipad':'win';
+let dev=['win','mac','ipad'].includes(ST.dev)?ST.dev:'win';
 function fb(f){
  const v=(ST.u[f.id]||'').trim();if(!v)return'';
  if(f.k==='ip')return pIP(v)?'✓ Gültige IPv4-Adresse.'+(/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v)?' Sie ist privat, also nur in Ihrem lokalen Netz gültig. Draussen sieht man die IP Ihres Routers (NAT).':''):'✗ Eine IPv4-Adresse hat vier Zahlen von 0 bis 255, getrennt durch Punkte.';
@@ -678,7 +693,7 @@ function rEx(){
  $$('#uedev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dev));
  const el=$('#exs');el.innerHTML='';
  EX.forEach((e,i)=>{const d=e[dev],x=document.createElement('div');x.className='ex';
-  x.innerHTML=`<h3><span class="exn">${i+1}</span>${e.t}</h3><div class="exg"><div><ol>${d.s.map(s=>`<li>${s}</li>`).join('')}</ol>${e.f.map(f=>`<div class="field"><label for="${f.id}">${dev==='win'&&f.win?f.win:f.l}</label><input id="${f.id}" autocomplete="off" spellcheck="false" inputmode="${f.k==='mac'?'text':f.k==='ip'?'decimal':'numeric'}" value="${esc(ST.u[f.id]||'')}"><div class="ckres" id="${f.id}-fb" aria-live="polite">${fb(f)}</div></div>`).join('')}</div><div>${d.o}<p class="legend">Beispielausgabe: Bei Ihnen stehen andere Werte.</p></div></div><details><summary>Lösung und Erklärung</summary><p>${e.sol}</p></details>`;
+  x.innerHTML=`<h3><span class="exn">${i+1}</span>${e.t}</h3><div class="exg"><div><ol>${d.s.map(s=>`<li>${s}</li>`).join('')}</ol>${e.f.map(f=>`<div class="field"><label for="${f.id}">${dev!=='ipad'&&f.win?f.win:f.l}</label><input id="${f.id}" autocomplete="off" spellcheck="false" inputmode="${f.k==='mac'?'text':f.k==='ip'?'decimal':'numeric'}" value="${esc(ST.u[f.id]||'')}"><div class="ckres" id="${f.id}-fb" aria-live="polite">${fb(f)}</div></div>`).join('')}</div><div>${d.o}<p class="legend">Beispielausgabe: Bei Ihnen stehen andere Werte.</p></div></div><details><summary>Lösung und Erklärung</summary><p>${e.sol}</p></details>`;
   el.appendChild(x);
   e.f.forEach(f=>{const inp=x.querySelector('#'+f.id);inp.addEventListener('input',()=>{ST.u[f.id]=inp.value;save();x.querySelector('#'+f.id+'-fb').textContent=fb(f)})});
  });

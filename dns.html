@@ -10,7 +10,7 @@
     - Domain-Zerleger: beliebigen Namen oder Link eingeben, Ebenen von rechts nach links mit Zuständigen und Fragenkette
     - Cache-Labor: Namen aufrufen und die Uhr vorspulen, Treffer und Fehlversuche mit Zeit
     - Quiz mit sofortiger Rückmeldung und Begründung
-  Praktische Übungen: 4 Übungen mit Umschalter Windows/iPad (ipconfig /all, nslookup, ipconfig /displaydns; iPad über Einstellungen und dns.google in Safari), Eingaben werden geprüft, Beispielausgaben
+  Praktische Übungen: 4 Übungen mit Umschalter Windows/Mac/iPad (ipconfig /all, nslookup, ipconfig /displaydns; iPad über Einstellungen und dns.google in Safari), Eingaben werden geprüft, Beispielausgaben
   Begriffe: antippbar (Popover mit Erklärung und Alltagsvergleich), Glossar mit Suche
   Datenhaltung: pro Browser (Gerätewahl, Fall der Animation, Quiz- und Übungsstand)
   Export: keiner
@@ -22,8 +22,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DNS: Was passiert, wenn Sie eine Adresse eintippen?</title>
-<meta name="claude:search" content="Interaktive Lernseite zum DNS für Schüler:innen: Schritt-für-Schritt-Animation, was nach dem Eintippen einer Webadresse passiert (Resolver, Root-Server, .ch-Server, autoritativer Nameserver), Domain-Zerleger, Cache-und-TTL-Labor, Eintragstypen, Übungen für Windows und iPad, Quiz und Glossar.">
-<meta name="description" content="Schritt-für-Schritt-Animation zum Domain Name System: Resolver, Root-Server, Top-Level-Domain, Cache und TTL, mit Übungen für Windows und iPad.">
+<meta name="claude:search" content="Interaktive Lernseite zum DNS für Schüler:innen: Schritt-für-Schritt-Animation, was nach dem Eintippen einer Webadresse passiert (Resolver, Root-Server, .ch-Server, autoritativer Nameserver), Domain-Zerleger, Cache-und-TTL-Labor, Eintragstypen, Übungen für Windows, Mac und iPad, Quiz und Glossar.">
+<meta name="description" content="Schritt-für-Schritt-Animation zum Domain Name System: Resolver, Root-Server, Top-Level-Domain, Cache und TTL, mit Übungen für Windows, Mac und iPad.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,400;0,600;1,400&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <style>
 /* VOICE everyday: Lernmaterial für Schüler:innen, neugierig, mit Alltagsvergleichen
@@ -238,6 +238,11 @@ td.m{font-family:var(--mono);white-space:nowrap}
 .ipad .urlb{background:var(--nord6);border-radius:10px;padding:6px 10px;font:13px var(--mono);color:var(--nord3);margin-bottom:10px;overflow-wrap:anywhere}
 .ipad pre{margin:0;background:var(--nord6);border-radius:10px;padding:10px 12px;font:13px/1.5 var(--mono);overflow-x:auto;white-space:pre}
 .ipad pre .hl{background:var(--nord13);border-radius:3px;padding:0 2px}
+.ipad.macw{border:1px solid var(--nord3);border-radius:12px;padding:0 14px 14px;margin-bottom:12px;box-shadow:0 6px 18px rgb(46 52 64/.18)}
+.macw .nav{margin:0 -14px 10px;padding:8px 12px;background:var(--nord4);border-radius:11px 11px 0 0;color:var(--nord0);justify-content:flex-start;gap:6px;align-items:center;display:flex;font-weight:600}
+.macw .nav i{width:11px;height:11px;border-radius:50%;background:var(--nord11);display:inline-block}
+.macw .nav i:nth-child(2){background:var(--nord13)}.macw .nav i:nth-child(3){background:var(--nord14)}
+.macw .nav b{margin-left:10px}
 .legend{font-size:14px;color:var(--muted);margin:8px 0 0}
 .inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:10px 0}
 /* Quiz */
@@ -419,6 +424,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <p>Jetzt schauen Sie Ihrem eigenen Gerät beim Nachschlagen zu. Wählen Sie aus, womit Sie arbeiten. Ihre Eingaben bleiben nur in Ihrem Browser.</p>
   <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
     <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
+    <button type="button" data-d="mac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Mac</button>
     <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
   </div>
   <div id="exs"></div>
@@ -717,12 +723,17 @@ const PAD=(nav,groups)=>`<div class="ipad"><div class="nav"><span>‹ Zurück</s
 const WEB=(url,body)=>`<div class="ipad"><div class="urlb">🔒 ${url}</div><pre>${body}</pre></div><p class="legend">Beispielausgabe, gekürzt. Das Aussehen kann leicht anders sein.</p>`;
 const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`;
 const dg=(n,t)=>`https://dns.google/query?name=${n}${t?'&amp;rr_type='+t:''}`;
+const pm=s=>`<span class="pr">~ %</span> ${s}`;
+const MACW=(title,groups)=>`<div class="ipad macw"><div class="nav"><i></i><i></i><i></i><b>${title}</b></div>${groups.map(g=>`${g[0]?`<div class="grp">${g[0]}</div>`:''}<div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
+const OPEN_TERM='Öffnen Sie das <b>Terminal</b>: Drücken Sie Befehlstaste (⌘) + Leertaste, tippen Sie <b>Terminal</b> und drücken Sie Enter.';
 const EX=[
  {t:'Welchen DNS-Server benutzen Sie?',goal:'Sie finden heraus, wen Ihr Gerät nach Namen fragt.',
   win:{s:['Drücken Sie die Windows-Taste, tippen Sie <b>cmd</b> und öffnen Sie die <b>Eingabeaufforderung</b>.','Tippen Sie <code>ipconfig /all</code> und drücken Sie Enter.','Suchen Sie beim WLAN- oder Ethernet-Adapter die Zeile <b>DNS-Server</b>. Manchmal stehen dort mehrere Adressen; nehmen Sie die erste IPv4-Adresse.'],
    o:T('Eingabeaufforderung',pr('ipconfig /all')+`\n\nDrahtlos-LAN-Adapter WLAN:\n\n   IPv4-Adresse  . . . . . . . . . . : 192.168.1.23\n   Subnetzmaske  . . . . . . . . . . : 255.255.255.0\n   Standardgateway . . . . . . . . . : 192.168.1.1\n   DHCP-Server . . . . . . . . . . . : 192.168.1.1\n   ${hl('DNS-Server  . . . . . . . . . . . : 192.168.1.1')}\n   NetBIOS über TCP/IP . . . . . . . : Aktiviert`)},
   ipad:{s:['Öffnen Sie <b>Einstellungen › WLAN</b> und tippen Sie beim verbundenen Netz auf das <b>ⓘ</b>.','Scrollen Sie nach unten zu <b>DNS konfigurieren</b> und tippen Sie darauf.','Bei «Automatisch» steht darunter die Adresse des DNS-Servers, die das iPad vom Router bekommen hat. Ändern Sie hier nichts.'],
    o:PAD('DNS konfigurieren',[['',[['Automatisch','✓'],['Manuell','']]],['DNS-SERVER',[['','192.168.1.1',1]]]])},
+  mac:{s:['Öffnen Sie <b>Systemeinstellungen › WLAN</b> und klicken Sie beim verbundenen Netz auf <b>Details …</b>.','Wählen Sie links <b>DNS</b>. Unter <b>DNS-Server</b> steht die Adresse, die der Mac vom Router bekommen hat (grau, wenn sie automatisch kommt). Ändern Sie hier nichts.','Im Terminal geht es auch: <code>scutil --dns | grep nameserver</code>.'],
+   o:MACW('Schul-WLAN › DNS',[['DNS-Server',[['IPv4','192.168.1.1',1]]],['Suchdomains',[['','home']]]])+T('Terminal',pm('scutil --dns | grep nameserver')+`\n  nameserver[0] : ${hl('192.168.1.1')}\n  nameserver[0] : 192.168.1.1`)},
   f:[{id:'u1',l:'Adresse Ihres DNS-Servers',k:'dns'}],
   sol:'Zuhause steht oft die Adresse Ihres Routers, zum Beispiel 192.168.1.1. Der Router nimmt die Fragen entgegen und reicht sie an den Resolver des Providers weiter. Steht dort 1.1.1.1, 8.8.8.8 oder 9.9.9.9, benutzt Ihr Gerät einen öffentlichen Resolver von Cloudflare, Google oder Quad9. In der Schule ist es meist ein eigener DNS-Server der Schule.'},
  {t:'Einen Namen selbst auflösen',goal:'Sie übersetzen einen Namen in eine IP-Adresse, wie es der Browser tut.',
@@ -730,6 +741,8 @@ const EX=[
    o:T('Eingabeaufforderung',pr('nslookup www.wikipedia.org')+`\nServer:  UnKnown\nAddress:  192.168.1.1\n\nNicht autorisierende Antwort:\nName:    dyna.wikimedia.org\nAddresses:  2a02:ec80:300:ed1a::1\n          ${hl('185.15.59.224')}\nAliases:  www.wikipedia.org`)},
   ipad:{s:['Öffnen Sie Safari und gehen Sie auf <a href="'+dg('www.wikipedia.org')+'" target="_blank" rel="noopener">dns.google/query?name=www.wikipedia.org</a>. Das ist eine Webseite, mit der Sie den Resolver von Google direkt befragen können.','Unter <b>Answer</b> stehen die Einträge. <b>type 5</b> ist ein CNAME, <b>type 1</b> ein A-Eintrag mit der IPv4-Adresse unter <b>data</b>.','Ändern Sie in der Adresszeile den Namen auf <code>www.admin.ch</code> und laden Sie neu.'],
    o:WEB('dns.google/query?name=www.wikipedia.org',`"Status": 0 /* NOERROR */,\n"Answer": [\n {\n  "name": "www.wikipedia.org.",\n  "type": 5 /* CNAME */,\n  "TTL": 21417,\n  "data": "dyna.wikimedia.org."\n },\n {\n  "name": "dyna.wikimedia.org.",\n  "type": 1 /* A */,\n  "TTL": 452,\n  ${hl('"data": "185.15.59.224"')}\n }\n]`)},
+  mac:{s:[OPEN_TERM,'Tippen Sie <code>nslookup www.wikipedia.org</code> und drücken Sie Enter.','Oben stehen <b>Server</b> und <b>Address</b>: Das ist Ihr DNS-Server aus Übung 1 (<b>#53</b> ist der DNS-Port).','Unter <b>Non-authoritative answer</b> stehen die IP-Adressen. Eine mit Doppelpunkten ist IPv6, eine mit vier Zahlen IPv4.','Wiederholen Sie es mit <code>nslookup www.admin.ch</code>.'],
+   o:T('Terminal',pm('nslookup www.wikipedia.org')+`\nServer:\t\t192.168.1.1\nAddress:\t192.168.1.1#53\n\nNon-authoritative answer:\nwww.wikipedia.org\tcanonical name = dyna.wikimedia.org.\nName:\tdyna.wikimedia.org\nAddress: ${hl('185.15.59.224')}\nName:\tdyna.wikimedia.org\nAddress: 2a02:ec80:300:ed1a::1`)},
   f:[{id:'u2',l:'IPv4-Adresse von www.wikipedia.org',k:'ip4'}],
   sol:'«Nicht autorisierende Antwort» heisst: Die Antwort kommt nicht direkt vom Nameserver von wikipedia.org, sondern vom Resolver, oft aus seinem Cache. www.wikipedia.org ist ein CNAME für dyna.wikimedia.org; der Resolver hat diesen Umweg selbst aufgelöst. Grosse Webseiten haben Rechenzentren auf mehreren Kontinenten. Je nach Ort kann die Antwort deshalb eine andere Adresse enthalten als die Beispielausgabe.'},
  {t:'Dem Cache beim Ablaufen zuschauen',goal:'Sie sehen, wie die TTL einer gespeicherten Antwort heruntergezählt wird.',
@@ -737,6 +750,8 @@ const EX=[
    o:T('Eingabeaufforderung',pr('ipconfig /displaydns')+`\n\nWindows-IP-Konfiguration\n\n    www.admin.ch\n    ----------------------------------------\n    Eintragsname . . . . . : www.admin.ch\n    Eintragstyp. . . . . . : 1\n    ${hl('Gültigkeitsdauer . . . : 254')}\n    Datenlänge . . . . . . : 4\n    Abschnitt. . . . . . . : Antwort\n    (Host-)A-Eintrag . . . : 198.51.100.80`)},
   ipad:{s:['Das iPad zeigt seinen eigenen Cache nicht an. Sie schauen deshalb dem Cache des Google-Resolvers zu.','Öffnen Sie <a href="'+dg('www.admin.ch','A')+'" target="_blank" rel="noopener">dns.google/query?name=www.admin.ch</a> und notieren Sie beim A-Eintrag (type 1) den Wert <b>TTL</b>.','Warten Sie etwa eine Minute, laden Sie die Seite neu und notieren Sie den neuen Wert. (Google hat viele Server; wenn der Wert springt, haben Sie einen anderen erwischt. Versuchen Sie es dann nochmals.)'],
    o:WEB('dns.google/query?name=www.admin.ch&amp;rr_type=A',`"Answer": [\n {\n  "name": "www.admin.ch.",\n  "type": 1 /* A */,\n  ${hl('"TTL": 254')},\n  "data": "198.51.100.80"\n }\n]`)},
+  mac:{s:['Der Mac zeigt seinen eigenen DNS-Cache nicht an. Sie schauen deshalb dem Cache Ihres DNS-Servers zu, mit dem Befehl <code>dig</code>.','Tippen Sie im Terminal <code>dig www.admin.ch</code>. Unter <b>ANSWER SECTION</b> steht nach dem Namen die verbleibende TTL in Sekunden. Notieren Sie sie.','Warten Sie etwa eine Minute, tippen Sie den Befehl nochmals und notieren Sie den neuen Wert. (Ist der Wert gestiegen, war der Eintrag abgelaufen und wurde neu geholt. Versuchen Sie es dann nochmals.)'],
+   o:T('Terminal',pm('dig www.admin.ch')+`\n\n;; Got answer:\n;; ->>HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 41721\n\n;; ANSWER SECTION:\nwww.admin.ch.\t\t${hl('254')}\tIN\tA\t198.51.100.80\n\n;; Query time: 3 msec\n;; SERVER: 192.168.1.1#53(192.168.1.1)`)},
   f:[{id:'u3',l:'TTL beim ersten Mal (Sekunden)',k:'num'},{id:'u4',l:'TTL beim zweiten Mal',k:'num'}],chk:'ttl',
   sol:'Der zweite Wert ist kleiner, ungefähr um die Zeit, die Sie gewartet haben. Ist die TTL bei 0 angekommen, wird der Eintrag gelöscht. Beim nächsten Aufruf wird neu nachgefragt, und die TTL beginnt wieder beim vollen Wert, den der Nameserver der Domain festgelegt hat. Kurze TTLs von wenigen Minuten sind bei grossen Webseiten häufig, weil sie ihre Server schnell wechseln wollen.'},
  {t:'Andere Einträge: Wer nimmt die E-Mails an?',goal:'Sie fragen nach MX- und NS-Einträgen statt nach IP-Adressen.',
@@ -744,10 +759,12 @@ const EX=[
    o:T('Eingabeaufforderung',pr('nslookup -type=MX gmail.com')+`\nServer:  UnKnown\nAddress:  192.168.1.1\n\nNicht autorisierende Antwort:\ngmail.com       MX preference = 5, mail exchanger = ${hl('gmail-smtp-in.l.google.com')}\ngmail.com       MX preference = 10, mail exchanger = alt1.gmail-smtp-in.l.google.com\ngmail.com       MX preference = 20, mail exchanger = alt2.gmail-smtp-in.l.google.com\n\n`+pr('nslookup -type=NS ch.')+`\nNicht autorisierende Antwort:\nch      nameserver = a.nic.ch\nch      nameserver = b.nic.ch\nch      nameserver = d.nic.ch\n…`)},
   ipad:{s:['Öffnen Sie <a href="'+dg('gmail.com','MX')+'" target="_blank" rel="noopener">dns.google/query?name=gmail.com&amp;rr_type=MX</a>. Unter <b>data</b> steht zuerst eine Zahl (die Reihenfolge, kleiner heisst zuerst) und dann der Name des Mailservers.','Ändern Sie die Adresse auf <a href="'+dg('ch','NS')+'" target="_blank" rel="noopener">name=ch&amp;rr_type=NS</a>. Jetzt sehen Sie die Nameserver der Top-Level-Domain .ch.','Probieren Sie zum Schluss <code>name=.&amp;rr_type=NS</code> für die Root-Server.'],
    o:WEB('dns.google/query?name=gmail.com&amp;rr_type=MX',`"Answer": [\n {\n  "name": "gmail.com.",\n  "type": 15 /* MX */,\n  "TTL": 3600,\n  ${hl('"data": "5 gmail-smtp-in.l.google.com."')}\n },\n {\n  "name": "gmail.com.",\n  "type": 15 /* MX */,\n  "TTL": 3600,\n  "data": "10 alt1.gmail-smtp-in.l.google.com."\n }\n …\n]`)},
+  mac:{s:['Tippen Sie im Terminal <code>dig +short MX gmail.com</code>. Sie sehen die Mailserver von Gmail. Die Zahl vorne gibt die Reihenfolge an: kleiner heisst zuerst probieren.','Tippen Sie <code>dig +short NS ch</code>. Jetzt sehen Sie die Nameserver der Top-Level-Domain .ch, also die Server aus Schritt 7 der Animation.','Probieren Sie <code>dig +short NS .</code> für die Root-Server. (<code>nslookup -type=MX gmail.com</code> funktioniert auf dem Mac ebenfalls.)'],
+   o:T('Terminal',pm('dig +short MX gmail.com')+`\n5 ${hl('gmail-smtp-in.l.google.com.')}\n10 alt1.gmail-smtp-in.l.google.com.\n20 alt2.gmail-smtp-in.l.google.com.\n30 alt3.gmail-smtp-in.l.google.com.\n40 alt4.gmail-smtp-in.l.google.com.\n\n`+pm('dig +short NS ch')+`\na.nic.ch.\nb.nic.ch.\nd.nic.ch.\n…`)},
   f:[{id:'u5',l:'Mailserver mit der kleinsten Zahl',k:'mx'}],
   sol:'Eine E-Mail an jemand@gmail.com geht zuerst an gmail-smtp-in.l.google.com. Ist dieser Server nicht erreichbar, probiert der absendende Mailserver die nächsten. Für die Adresse dieses Mailservers braucht es dann noch eine zweite Frage nach dem A- oder AAAA-Eintrag. Bei <code>NS .</code> sehen Sie die 13 Root-Server a.root-servers.net bis m.root-servers.net.'}];
 ST.u=ST.u||{};
-let dev=ST.dev==='ipad'?'ipad':'win';
+let dev=['win','mac','ipad'].includes(ST.dev)?ST.dev:'win';
 const pIP=v=>{const p=v.split('.');return p.length===4&&p.every(x=>/^\d{1,3}$/.test(x)&&+x<=255)};
 const isV6=v=>/^[0-9a-f:]+$/i.test(v)&&v.includes(':')&&v.split(':').length>=3;
 function fb(f){

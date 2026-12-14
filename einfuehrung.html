@@ -8,7 +8,7 @@
   Datenhaltung: pro Browser (nur gewählte Variante und Quiz-Stand)
   Export: keiner; Kopierknopf an Codeblöcken
   Rückmeldung Quiz: sofort, mit Begründung
-  Praktische Übungen: 5 Übungen mit Umschalter Windows/iPad (ipconfig, ipconfig /all, nslookup, ping, tracert; iPad über Einstellungen bzw. App «Network Analyzer»), Eingabefelder mit Rückmeldung, Lösungen einblendbar, Beispielausgaben
+  Praktische Übungen: 5 Übungen mit Umschalter Windows/Mac/iPad (ipconfig, ipconfig /all, nslookup, ping, tracert; iPad über Einstellungen bzw. App «Network Analyzer»), Eingabefelder mit Rückmeldung, Lösungen einblendbar, Beispielausgaben
   Interne/externe IP: Mehrfamilienhaus-Vergleich, Vergleichstabelle, NAT-Simulation mit Umschlag und Router-Tabelle, Übung 2 «Externe IP-Adresse finden»
   Begriffe: Fachbegriffe im Text antippbar (Popover mit Erklärung und Alltagsvergleich, je Abschnitt beim ersten Vorkommen), Glossar als Karten mit Suche
   Visualisierungen: Netz der Netze, Heimnetz/NAT, DNS-Telefonbuch, Router-Netz mit kappbaren Leitungen, Kapselung Sender/Router/Empfänger, TCP/UDP-Ablaufdiagramm
@@ -225,6 +225,11 @@ dt{font-weight:600}dd{margin:0}
 .ipad .row span:last-child{color:var(--nord3);font-family:var(--mono);font-size:14px;text-align:right}
 .ipad .row.hl{background:color-mix(in srgb,var(--nord13) 55%,var(--nord6))}
 .ipad .row.hl span:last-child{color:var(--nord0);font-weight:600}
+.ipad.macw{border:1px solid var(--nord3);border-radius:12px;padding:0 14px 14px;margin-bottom:12px;box-shadow:0 6px 18px rgb(46 52 64/.18)}
+.macw .nav{margin:0 -14px 10px;padding:8px 12px;background:var(--nord4);border-radius:11px 11px 0 0;color:var(--nord0);justify-content:flex-start;gap:6px;align-items:center;display:flex;font-weight:600}
+.macw .nav i{width:11px;height:11px;border-radius:50%;background:var(--nord11);display:inline-block}
+.macw .nav i:nth-child(2){background:var(--nord13)}.macw .nav i:nth-child(3){background:var(--nord14)}
+.macw .nav b{margin-left:10px}
 .legend{font-size:14px;color:var(--muted);margin:8px 0 0}
 .note{font-size:15px;background:var(--surface);border-radius:10px;padding:10px 14px;margin-top:10px}
 .inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:10px 0}
@@ -490,10 +495,11 @@ HTTP/1.1 <span class="nu">200</span> <span class="k">OK</span>
   <p>Jetzt untersuchen Sie Ihr eigenes Gerät. Wählen Sie aus, womit Sie arbeiten. Tragen Sie Ihre Ergebnisse in die Felder ein; sie bleiben nur in Ihrem Browser.</p>
   <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
     <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
+    <button type="button" data-d="mac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Mac</button>
     <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
   </div>
   <div id="exs"></div>
-  <div class="box info"><b>Wenn etwas nicht geht</b><span class="dw">Ist die Eingabeaufforderung auf dem Schulcomputer gesperrt, finden Sie IP-Adresse, DNS-Server und MAC-Adresse auch unter Einstellungen › Netzwerk und Internet › WLAN (oder Ethernet) › Hardwareeigenschaften. Für Übung 4 bis 6 können Sie dann mit den Beispielausgaben arbeiten.</span><span class="di">Für Übung 4 bis 6 braucht das iPad eine Netzwerk-App, zum Beispiel die kostenlose App «Network Analyzer». Fragen Sie zuerst, ob Sie sie installieren dürfen. Ohne App arbeiten Sie mit den Beispielausgaben weiter.</span></div>
+  <div class="box info"><b>Wenn etwas nicht geht</b><span class="dw">Ist die Eingabeaufforderung auf dem Schulcomputer gesperrt, finden Sie IP-Adresse, DNS-Server und MAC-Adresse auch unter Einstellungen › Netzwerk und Internet › WLAN (oder Ethernet) › Hardwareeigenschaften. Für Übung 4 bis 6 können Sie dann mit den Beispielausgaben arbeiten.</span><span class="dm">Ist das Terminal gesperrt, finden Sie IP-Adresse, Router und DNS-Server auch unter Systemeinstellungen › WLAN › Details … (TCP/IP und DNS). Für Übung 3 bis 6 können Sie dann mit den Beispielausgaben arbeiten.</span><span class="di">Für Übung 4 bis 6 braucht das iPad eine Netzwerk-App, zum Beispiel die kostenlose App «Network Analyzer». Fragen Sie zuerst, ob Sie sie installieren dürfen. Ohne App arbeiten Sie mit den Beispielausgaben weiter.</span></div>
 </div></section>
 
 <section class="band alt" id="quiz"><div class="wrap">
@@ -798,6 +804,9 @@ seq('sqU',[{l:'Paket 1'},{l:'Paket 2',lost:1},{l:'Paket 3'},{l:'Paket 4'},{l:'Pa
 /* ---------- Übungen ---------- */
 const T=(title,lines)=>`<div class="term"><div class="bar"><span>${title}</span><span>Beispielausgabe</span></div><pre>${lines}</pre></div>`;
 const P=(back,title,groups)=>`<div class="ipad" aria-label="So sieht es auf dem iPad aus"><div class="nav"><span>‹ ${back}</span><b>${title}</b><span></span></div>${groups.map(([g,rows])=>`${g?`<div class="grp">${g}</div>`:''}<div class="rows">${rows.map(([a,b,hl])=>`<div class="row${hl?' hl':''}"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`).join('')}</div>`;
+const pm=s=>`<span class="pr">~ %</span> ${s}`;
+const MACW=(title,groups)=>`<div class="ipad macw"><div class="nav"><i></i><i></i><i></i><b>${title}</b></div>${groups.map(g=>`${g[0]?`<div class="grp">${g[0]}</div>`:''}<div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
+const OPEN_TERM='Öffnen Sie das <b>Terminal</b>: Drücken Sie Befehlstaste (⌘) + Leertaste, tippen Sie <b>Terminal</b> und drücken Sie Enter.';
 const RES=(title,rows)=>`<div class="term"><div class="bar"><span>${title}</span><span>Beispielergebnis</span></div><pre>${rows}</pre></div>`;
 const EX=[
  {t:'Eigene IP-Adresse und Router finden',goal:'Sie finden heraus, welche Adresse Ihr Gerät im Netz hat und über welchen Router es ins Internet geht.',
@@ -807,6 +816,9 @@ const EX=[
   ipad:{steps:['Öffnen Sie <b>Einstellungen</b> und tippen Sie links auf <b>WLAN</b>.','Tippen Sie beim verbundenen Netz rechts auf das <b>ⓘ</b>.','Scrollen Sie zum Abschnitt «IPv4-Adresse».'],
    vis:P('WLAN','Schulnetz',[['IPv4-Adresse',[['IP konfigurieren','Automatisch'],['IP-Adresse','192.168.1.25',1],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1',1]]]]),
    leg:'Gelb: Ihre IP-Adresse und der Router.'},
+  mac:{steps:['Klicken Sie oben links auf das Apple-Menü und wählen Sie <b>Systemeinstellungen</b>. Klicken Sie links auf <b>WLAN</b>.','Klicken Sie beim verbundenen Netz auf <b>Details …</b> und wählen Sie links <b>TCP/IP</b>.'],
+   vis:MACW('Schulnetz › TCP/IP',[['',[['IPv4 konfigurieren','DHCP-Server verwenden'],['IP-Adresse','192.168.1.24',1],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1',1]]]]),
+   leg:'Gelb: Ihre IP-Adresse und der Router.'},
   inputs:[['e1ip','Ihre IP-Adresse','192.168.1.23'],['e1rt','Router','192.168.1.1']],check:'ipcheck',
   q:'Ist Ihre Adresse privat oder öffentlich? Vergleichen Sie mit Ihrer Banknachbarin oder Ihrem Banknachbarn: Was ist gleich, was ist anders?',
   sol:'<p>In fast allen Heim- und Schulnetzen ist die Adresse privat (beginnt mit 192.168, 10 oder 172.16 bis 172.31). Im selben Netz haben Sie denselben Router und die ersten Zahlen der IP-Adresse sind gleich; nur die letzte Zahl unterscheidet sich. Das zeigt: Sie sind im selben lokalen Netz, und der Router bringt Sie ins Internet (siehe «Interne und externe IP-Adressen»).</p>'},
@@ -815,6 +827,9 @@ const EX=[
    vis:RES('Browser: Suche «what is my ip»',`Ihre öffentliche IP-Adresse:\n\n<span class="hl">198.51.100.7</span>`),
    leg:'Das ist die externe Adresse Ihres Routers, nicht die Ihres Geräts.'},
   ipad:{steps:['Öffnen Sie Safari.','Suchen Sie nach <code>what is my ip</code>. Viele Suchmaschinen und Webseiten zeigen Ihnen dann direkt Ihre öffentliche Adresse an.','Vergleichen Sie sie mit der internen Adresse aus Übung 1.','Zusatz für Handys oder iPads mit SIM-Karte: Schalten Sie das WLAN aus und suchen Sie nochmals.'],
+   vis:RES('Safari: Suche «what is my ip»',`Ihre öffentliche IP-Adresse:\n\n<span class="hl">198.51.100.7</span>`),
+   leg:'Das ist die externe Adresse Ihres Routers, nicht die Ihres Geräts.'},
+  mac:{steps:['Öffnen Sie Safari oder einen anderen Browser.','Suchen Sie nach <code>what is my ip</code>. Viele Suchmaschinen und Webseiten zeigen Ihnen dann direkt Ihre öffentliche Adresse an.','Vergleichen Sie sie mit der internen Adresse aus Übung 1.'],
    vis:RES('Safari: Suche «what is my ip»',`Ihre öffentliche IP-Adresse:\n\n<span class="hl">198.51.100.7</span>`),
    leg:'Das ist die externe Adresse Ihres Routers, nicht die Ihres Geräts.'},
   inputs:[['e6ext','Ihre externe IP-Adresse','198.51.100.7']],check:'ext',
@@ -827,6 +842,9 @@ const EX=[
   ipad:{steps:['Öffnen Sie <b>Einstellungen › Allgemein › Info</b>.','Suchen Sie die Zeile <b>WLAN-Adresse</b>. Das ist die eingebaute MAC-Adresse.','Gehen Sie nun zu <b>Einstellungen › WLAN › ⓘ</b> beim verbundenen Netz und schauen Sie sich die <b>WLAN-Adresse</b> dort an.'],
    vis:P('Allgemein','Info',[['',[['Name','iPad'],['Softwareversion','18.1'],['WLAN-Adresse','3C:9C:0F:12:AB:7E',1],['Bluetooth','3C:9C:0F:12:AB:7F']]]]),
    leg:'Die MAC-Adresse besteht aus 6 Byte in Hexadezimal, getrennt durch Doppelpunkte.'},
+  mac:{steps:[OPEN_TERM,'Tippen Sie <code>networksetup -listallhardwareports</code> und drücken Sie Enter.','Suchen Sie den Block <b>Hardware Port: WLAN</b> (oder «Wi-Fi»). Die eingebaute MAC-Adresse steht bei <b>Ethernet Address</b>.','Unter <b>Systemeinstellungen › WLAN › Details …</b> sehen Sie bei <b>Private WLAN-Adresse</b>, ob der Mac in diesem Netz eine andere Adresse benutzt (ab macOS 15).'],
+   vis:T('Terminal',pm('networksetup -listallhardwareports')+`\n\nHardware Port: WLAN\nDevice: en0\n<span class="hl">Ethernet Address: 3c:9c:0f:12:ab:7e</span>\n\nHardware Port: Thunderbolt Bridge\nDevice: bridge0\nEthernet Address: 3c:9c:0f:12:ab:80`),
+   leg:'Die MAC-Adresse besteht aus 6 Byte in Hexadezimal, getrennt durch Doppelpunkte.'},
   inputs:[['e2mac','Ihre MAC-Adresse','3C-9C-0F-12-AB-7E']],
   q:'Wie viele Bit hat eine MAC-Adresse? Warum zeigt das iPad im WLAN-Menü eventuell eine andere Adresse als unter «Info»?',
   sol:'<p>6 Byte = 48 Bit. Jedes Zeichenpaar ist ein Byte in Hexadezimal (00 bis FF). Die ersten drei Byte verraten oft den Hersteller der Netzwerkkarte.</p><p>iPads und neuere Windows-Geräte können pro WLAN eine <b>private WLAN-Adresse</b> verwenden, die sich von der eingebauten unterscheidet. So kann Sie niemand über verschiedene WLANs hinweg anhand der MAC-Adresse verfolgen.</p>'},
@@ -837,6 +855,9 @@ const EX=[
   ipad:{steps:['Öffnen Sie die Netzwerk-App (z. B. «Network Analyzer») und wählen Sie <b>DNS Lookup</b>.','Geben Sie <code>www.wikipedia.org</code> ein und starten Sie die Abfrage.','Wiederholen Sie es mit <code>www.admin.ch</code> und der Webseite Ihrer Schule.'],
    vis:RES('DNS Lookup: www.wikipedia.org',`Name     www.wikipedia.org\nCNAME    dyna.wikimedia.org\n<span class="hl">A        185.15.59.224\nAAAA     2a02:ec80:300:ed1a::1</span>`),
    leg:'A = IPv4-Adresse, AAAA = IPv6-Adresse, CNAME = Alias auf einen anderen Namen. Die App sieht je nach Version etwas anders aus.'},
+  mac:{steps:[OPEN_TERM,'Tippen Sie <code>nslookup www.wikipedia.org</code> und drücken Sie Enter.','Wiederholen Sie es mit zwei weiteren Adressen, zum Beispiel <code>www.admin.ch</code> und der Webseite Ihrer Schule.'],
+   vis:T('Terminal',pm('nslookup www.wikipedia.org')+`\nServer:\t\t192.168.1.1\nAddress:\t192.168.1.1#53\n\nNon-authoritative answer:\nwww.wikipedia.org\tcanonical name = dyna.wikimedia.org.\nName:\tdyna.wikimedia.org\n<span class="hl">Address: 185.15.59.224</span>\nName:\tdyna.wikimedia.org\nAddress: 2a02:ec80:300:ed1a::1`),
+   leg:'Oben steht, welcher DNS-Server gefragt wurde (#53 ist der DNS-Port), unten die gefundenen Adressen (IPv4 und IPv6). Der Mac antwortet auf Englisch.'},
   inputs:[['e3a','IP von www.wikipedia.org','185.15.59.224'],['e3b','IP von www.admin.ch',''],['e3c','IP Ihrer Schulwebseite','']],
   q:'Geben Sie die gefundene IPv4-Adresse oben im IP-Rechner ein. Ist sie öffentlich? Fragt Ihre Nachbarin dieselbe Domain ab: Bekommt sie dieselbe Adresse?',
   sol:'<p>Webserver haben öffentliche Adressen, sonst wären sie nicht erreichbar. Grosse Webseiten haben oft mehrere Adressen und Rechenzentren auf der ganzen Welt. Der DNS-Server gibt Ihnen meist ein nahegelegenes Rechenzentrum zurück; deshalb können die Antworten je nach Ort verschieden sein.</p>'},
@@ -847,6 +868,9 @@ const EX=[
   ipad:{steps:['Öffnen Sie in der Netzwerk-App <b>Ping</b>.','Pingen Sie nacheinander Ihren Router (Adresse aus Übung 1), <code>www.admin.ch</code> und <code>www.australia.gov.au</code>.','Notieren Sie jeweils die durchschnittliche Zeit («avg»).'],
    vis:RES('Ping: www.wikipedia.org',`#1  185.15.59.224   14 ms\n#2  185.15.59.224   13 ms\n#3  185.15.59.224   15 ms\n#4  185.15.59.224   14 ms\n\nsent 4  received 4  loss 0 %\n<span class="hl">min 13 ms  avg 14 ms  max 15 ms</span>`),
    leg:'Zeit = Hin- und Rückweg in Millisekunden. Antwortet ein Server nicht, blockiert er eventuell Ping.'},
+  mac:{steps:['Tippen Sie im Terminal <code>ping -c 4 192.168.1.1</code> (Ihre Router-Adresse aus Übung 1). Ohne <code>-c 4</code> pingt der Mac endlos; dann stoppen Sie mit <b>control</b> + <b>C</b>.','Tippen Sie <code>ping -c 4 www.admin.ch</code> (Server in der Schweiz).','Tippen Sie <code>ping -c 4 www.australia.gov.au</code> (weit weg).','Notieren Sie jeweils den Mittelwert: In der letzten Zeile ist es die zweite Zahl (<b>avg</b>).'],
+   vis:T('Terminal',pm('ping -c 4 www.wikipedia.org')+`\nPING dyna.wikimedia.org (185.15.59.224): 56 data bytes\n64 bytes from 185.15.59.224: icmp_seq=0 ttl=57 time=14.1 ms\n64 bytes from 185.15.59.224: icmp_seq=1 ttl=57 time=13.2 ms\n64 bytes from 185.15.59.224: icmp_seq=2 ttl=57 time=15.1 ms\n64 bytes from 185.15.59.224: icmp_seq=3 ttl=57 time=13.8 ms\n\n--- dyna.wikimedia.org ping statistics ---\n4 packets transmitted, 4 packets received, 0.0% packet loss\n<span class="hl">round-trip min/avg/max/stddev = 13.2/14.0/15.1/0.7 ms</span>`),
+   leg:'time = Hin- und Rückweg in Millisekunden. Der Mittelwert ist der zweite Wert (avg). Antwortet ein Server nicht, erscheint «Request timeout»: Manche Server blockieren Ping.'},
   inputs:[['e4a','Router (ms)','2'],['e4b','www.admin.ch (ms)','12'],['e4c','www.australia.gov.au (ms)','290']],check:'bars',
   q:'Ordnen Sie die drei Zeiten. Warum dauert es nach Australien so viel länger? Rechnen Sie: Licht in Glasfaser schafft etwa 200 000 km pro Sekunde, Australien ist rund 16 500 km entfernt.',
   sol:'<p>Hin und zurück sind das mindestens 33 000 km, also etwa 33 000 / 200 000 s = 0,165 s = 165 ms, selbst bei schnurgerader Leitung. Echte Kabel machen Umwege, und jeder Router auf dem Weg braucht etwas Zeit. Deshalb sind 250 bis 330 ms typisch. Der Router zu Hause ist nur wenige Meter entfernt: 1 bis 5 ms.</p>'},
@@ -857,15 +881,18 @@ const EX=[
   ipad:{steps:['Öffnen Sie in der Netzwerk-App <b>Traceroute</b>.','Geben Sie <code>www.wikipedia.org</code> ein und starten Sie.','Zählen Sie die Hops. Jede Zeile ist ein Router.'],
    vis:RES('Traceroute: www.wikipedia.org',`<span class="hl">1  192.168.1.1      2 ms</span>\n2  198.51.100.1     8 ms\n3  198.51.100.65    9 ms\n4  *\n5  203.0.113.9     13 ms\n<span class="hl">6  185.15.59.224   14 ms</span>`),
    leg:'Hop 1 ist Ihr Router, der letzte Hop der Zielserver. Sterne bedeuten: Dieser Router antwortet nicht.'},
+  mac:{steps:['Tippen Sie im Terminal <code>traceroute -n www.wikipedia.org</code>. Das <code>-n</code> macht es schneller, weil keine Namen nachgeschlagen werden.','Warten Sie, bis wieder die Eingabezeile mit <code>%</code> erscheint. Das kann eine Minute dauern.','Zählen Sie die Hops (nummerierte Zeilen). Jede Zeile ist ein Router.'],
+   vis:T('Terminal',pm('traceroute -n www.wikipedia.org')+`\ntraceroute to dyna.wikimedia.org (185.15.59.224), 64 hops max, 40 byte packets\n<span class="hl"> 1  192.168.1.1  2.034 ms  1.512 ms  1.733 ms</span>\n 2  198.51.100.1  8.112 ms  7.540 ms  7.921 ms\n 3  198.51.100.65  9.310 ms  9.122 ms  9.804 ms\n 4  * * *\n 5  203.0.113.9  12.871 ms  12.502 ms  13.016 ms\n<span class="hl"> 6  185.15.59.224  14.215 ms  13.902 ms  14.117 ms</span>`),
+   leg:'Hop 1 ist Ihr Router, der letzte Hop der Zielserver. Sterne bedeuten: Dieser Router antwortet nicht, leitet aber trotzdem weiter.'},
   inputs:[['e5a','Anzahl Hops bis wikipedia.org','6'],['e5b','Anzahl Hops bis www.australia.gov.au','']],
   q:'Welcher Hop ist Ihr eigener Router? Ab welchem Hop sind Sie ausserhalb Ihres Heim- oder Schulnetzes? Hat Australien mehr Hops?',
   sol:'<p>Hop 1 ist der eigene Router (dieselbe Adresse wie das Standardgateway aus Übung 1). Ab Hop 2 ist das Paket beim Provider, also ausserhalb des lokalen Netzes: Die Adressen sind dort öffentlich. Weit entfernte Ziele haben meist mehr Hops, aber nicht zwingend: Ein einzelner Hop kann auch ein Unterseekabel über tausende Kilometer sein. Das erkennen Sie an einem grossen Sprung in der Zeit.</p>'}];
-let dev='win';try{dev=localStorage.getItem('nw-dev')||'win'}catch(e){}
+let dev='win';try{dev=localStorage.getItem('nw-dev')||'win'}catch(e){}if(!['win','mac','ipad'].includes(dev))dev='win';
 let exv={};try{exv=JSON.parse(localStorage.getItem('nw-ex')||'{}')}catch(e){}
 const exs=document.getElementById('exs');
 function rEx(){
  document.querySelectorAll('#uedev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dev));
- document.querySelectorAll('.dw').forEach(e=>e.hidden=dev!=='win');document.querySelectorAll('.di').forEach(e=>e.hidden=dev!=='ipad');
+ document.querySelectorAll('.dw').forEach(e=>e.hidden=dev!=='win');document.querySelectorAll('.di').forEach(e=>e.hidden=dev!=='ipad');document.querySelectorAll('.dm').forEach(e=>e.hidden=dev!=='mac');
  exs.innerHTML=EX.map((x,i)=>{const d=x[dev];return`<article class="ex"><h3><span class="exn">${i+1}</span>${x.t}</h3><p>${x.goal}</p><div class="exg"><div><ol>${d.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
   <div class="inrow">${x.inputs.map(([id,l,ph])=>`<div class="field"><label for="${id}">${l}</label><input id="${id}" data-k="${id}" placeholder="${ph?'z. B. '+ph:''}" autocomplete="off" spellcheck="false"></div>`).join('')}</div>
   <div class="msg" id="${'fb'+i}"></div><p style="margin-top:10px"><b>Auftrag:</b> ${x.q}</p></div>
