@@ -11,7 +11,7 @@
     - Entscheider «Direkt oder über den Router?» (IP, Subnetzmaske, Ziel-IP)
     - Zuordnungsübung «MAC, IP oder beide?» mit sofortiger Begründung
     - Quiz mit sofortiger Rückmeldung und Begründung
-  Praktische Übungen: 4 Übungen mit Umschalter Windows/iPad (getmac, ipconfig /all, arp -a; iPad über Einstellungen), Eingaben werden direkt mit dem MAC-Zerleger geprüft, Beispielausgaben
+  Praktische Übungen: 4 Übungen mit Umschalter Windows/Mac/iPad (getmac, ipconfig /all, arp -a; Mac über Terminal und Systemeinstellungen; iPad über Einstellungen), Eingaben werden direkt mit dem MAC-Zerleger geprüft, Beispielausgaben
   Begriffe: antippbar (Popover mit Erklärung und Alltagsvergleich), Glossar mit Suche
   Datenhaltung: pro Browser (Gerätewahl, Quiz- und Übungsstand)
   Export: keiner
@@ -228,6 +228,12 @@ dt{font-weight:600}dd{margin:0}
 .ipad .row span:last-child{color:var(--nord3);font-family:var(--mono);font-size:14px;text-align:right}
 .ipad .row.hl{background:color-mix(in srgb,var(--nord13) 55%,var(--nord6))}
 .ipad .row.hl span:last-child{color:var(--nord0);font-weight:600}
+.ipad.macw{border:1px solid var(--nord3);border-radius:12px;padding:0 14px 14px;box-shadow:0 6px 18px rgb(46 52 64/.18)}
+.macw .nav{margin:0 -14px 10px;padding:8px 12px;background:var(--nord4);border-radius:11px 11px 0 0;color:var(--nord0);justify-content:flex-start;gap:6px;align-items:center}
+.macw .nav i{width:11px;height:11px;border-radius:50%;background:var(--nord11);display:inline-block}
+.macw .nav i:nth-child(2){background:var(--nord13)}.macw .nav i:nth-child(3){background:var(--nord14)}
+.macw .nav b{margin-left:10px}
+.exo>*+*{margin-top:12px}
 .legend{font-size:14px;color:var(--muted);margin:8px 0 0}
 .note{font-size:15px;background:var(--surface);border-radius:10px;padding:10px 14px;margin-top:10px}
 .inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:10px 0}
@@ -504,6 +510,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <p>Jetzt untersuchen Sie Ihr eigenes Gerät. Wählen Sie aus, womit Sie arbeiten. Ihre Eingaben bleiben nur in Ihrem Browser.</p>
   <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
     <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
+    <button type="button" data-d="mac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Mac</button>
     <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
   </div>
   <div id="exs"></div>
@@ -600,7 +607,9 @@ $('#glq').addEventListener('input',rGl);rGl();
 /* ---------- MAC-Zerleger ---------- */
 const HEX='0123456789ABCDEF';
 function parseMac(s){
- const h=String(s||'').toUpperCase().replace(/[\s:.\-]/g,'');
+ const t=String(s||'').trim(),g=t.split(/[:\-]/);
+ if(g.length===6&&g.every(x=>/^[0-9A-Fa-f]{1,2}$/.test(x)))return g.map(x=>x.toUpperCase().padStart(2,'0'));
+ const h=t.toUpperCase().replace(/[\s:.\-]/g,'');
  if(!/^[0-9A-F]{12}$/.test(h))return null;
  return h.match(/../g);
 }
@@ -766,13 +775,17 @@ rSo();
 /* ---------- Übungen ---------- */
 const T=(title,lines)=>`<div class="term"><div class="bar"><span>${title}</span><span>Beispielausgabe</span></div><pre>${lines}</pre></div>`;
 const PAD=(nav,groups)=>`<div class="ipad"><div class="nav"><span>‹ Zurück</span><b>${nav}</b><span></span></div>${groups.map(g=>`<div class="grp">${g[0]}</div><div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
-const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`;
+const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`,pm=s=>`<span class="pr">~ %</span> ${s}`;
+const MACW=(title,groups)=>`<div class="ipad macw"><div class="nav"><i></i><i></i><i></i><b>${title}</b></div>${groups.map(g=>`${g[0]?`<div class="grp">${g[0]}</div>`:''}<div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
+const OPEN_TERM='Öffnen Sie das <b>Terminal</b>: Drücken Sie Befehlstaste (⌘) + Leertaste, tippen Sie <b>Terminal</b> und drücken Sie Enter.';
 const EX=[
  {t:'Ihre MAC-Adresse finden',
   win:{s:['Drücken Sie die Windows-Taste, tippen Sie <b>cmd</b> und öffnen Sie die <b>Eingabeaufforderung</b>.','Tippen Sie <code>getmac /v</code> und drücken Sie Enter.','Suchen Sie die Zeile Ihres WLAN- oder Ethernet-Adapters. Die MAC-Adresse steht unter <b>Physische Adresse</b>.','Alternative: <code>ipconfig /all</code> zeigt sie ebenfalls als «Physische Adresse».'],
    o:T('Eingabeaufforderung',pr('getmac /v')+`\n\nVerbindungsname  Netzwerkadapter   Physische Adresse\n================ ================= =================\nWLAN             Intel(R) Wi-Fi 6  ${hl('00-00-5E-00-53-20')}\nEthernet         Realtek USB GbE   Medium getrennt`)},
   ipad:{s:['Öffnen Sie <b>Einstellungen › Allgemein › Info</b>.','Scrollen Sie nach unten zur Zeile <b>WLAN-Adresse</b>. Das ist die fest eingebaute MAC-Adresse Ihres iPads.','Apple trennt die Bytes mit Doppelpunkten. Sie können sie genau so eintragen.'],
    o:PAD('Info',[['',[['Name','iPad von Mia'],['iPadOS-Version','18.1'],['Modellname','iPad'],['WLAN-Adresse','00:00:5E:00:53:20',1],['Bluetooth','00:00:5E:00:53:21']]]])},
+  mac:{s:[OPEN_TERM,'Tippen Sie <code>networksetup -listallhardwareports</code> und drücken Sie Enter.','Suchen Sie den Block mit <b>Hardware Port: WLAN</b> (oder «Wi-Fi»). Bei <b>Ethernet Address</b> steht die fest eingebaute MAC-Adresse, auch wenn der Mac im WLAN eine private Adresse benutzt.','Sie können die Adresse mit Doppelpunkten genau so eintragen.'],
+   o:T('Terminal',pm('networksetup -listallhardwareports')+`\n\nHardware Port: WLAN\nDevice: en0\nEthernet Address: ${hl('00:00:5e:00:53:20')}\n\nHardware Port: Thunderbolt Bridge\nDevice: bridge0\nEthernet Address: 00:00:5e:00:53:21`)},
   f:[{id:'u1',l:'Ihre MAC-Adresse',k:'mac'}],
   sol:'Steht beim Bit 1 «weltweit eindeutig», können Sie die ersten sechs Hex-Ziffern im <a href="https://regauth.standards.ieee.org/standards-ra-web/pub/view.html#registries" target="_blank" rel="noopener">IEEE-Verzeichnis</a> suchen und herausfinden, wer Ihre Netzwerkkarte gebaut hat. Die Beispieladresse 00-00-5E-00-53-20 gehört zum Bereich der IANA, der für Lehrmittel reserviert ist.'},
  {t:'Private WLAN-Adresse entdecken',
@@ -780,6 +793,8 @@ const EX=[
    o:PAD('WLAN',[['Einstellungen',[['Zufällige Hardwareadressen','Ein',1]]],['Eigenschaften: Schul-WLAN',[['IPv4-Adresse','192.168.1.20'],['Physische Adresse (MAC)','7A-3F-91-0C-5B-E2',1]]]])},
   ipad:{s:['Öffnen Sie <b>Einstellungen › WLAN</b> und tippen Sie beim verbundenen Netz auf das <b>ⓘ</b>.','Schauen Sie bei <b>Private WLAN-Adresse</b>: Steht dort «Fest» oder «Rotierend», benutzt das iPad in diesem Netz eine erfundene Adresse. In älteren Versionen ist es ein Schalter.','Darunter steht die <b>WLAN-Adresse</b>, die dieses Netz von Ihnen sieht.'],
    o:PAD('Schul-WLAN',[['',[['Private WLAN-Adresse','Fest',1],['WLAN-Adresse','7A:3F:91:0C:5B:E2',1]]],['IPV4-ADRESSE',[['IP-Adresse','192.168.1.20'],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1']]]])},
+  mac:{s:['Öffnen Sie <b>Systemeinstellungen › WLAN</b> und klicken Sie beim verbundenen Netz auf <b>Details …</b>.','Schauen Sie bei <b>Private WLAN-Adresse</b>: Steht dort «Fest» oder «Rotierend», benutzt der Mac in diesem Netz eine erfundene Adresse. Ältere macOS-Versionen (vor macOS 15) haben diese Einstellung nicht.','Welche Adresse das WLAN gerade sieht, zeigt das Terminal: Tippen Sie <code>ifconfig en0 | grep ether</code> und drücken Sie Enter.'],
+   o:MACW('Schul-WLAN',[['',[['Private WLAN-Adresse','Fest',1],['Netzwerk mit geringem Datenvolumen','Aus']]]])+T('Terminal',pm('ifconfig en0 | grep ether')+`\n\tether ${hl('7a:3f:91:0c:5b:e2')}`)},
   f:[{id:'u2',l:'Adresse, die das WLAN sieht',k:'mac',cmp:'u1'}],
   sol:'Ist die private Adresse eingeschaltet, unterscheidet sie sich von Übung 1. Deren zweite Hex-Ziffer ist 2, 6, A oder E, und der Zerleger meldet «lokal verwaltet». Das schützt Ihre Privatsphäre: Fremde WLANs können Sie nicht über die MAC-Adresse wiedererkennen. Nachteil: Ein MAC-Filter im Schul-WLAN erkennt Ihr Gerät dann nicht.'},
  {t:'Die MAC-Adresse Ihres Routers finden',
@@ -787,17 +802,21 @@ const EX=[
    o:T('Eingabeaufforderung',pr('arp -a')+`\n\nSchnittstelle: 192.168.1.20 --- 0x7\n  Internetadresse    Physische Adresse   Typ\n  ${hl('192.168.1.1        00-00-5e-00-53-01')}   dynamisch\n  192.168.1.30       00-00-5e-00-53-30   dynamisch\n  192.168.1.255      ff-ff-ff-ff-ff-ff   statisch\n  224.0.0.251        01-00-5e-00-00-fb   statisch`)},
   ipad:{s:['Die IP-Adresse Ihres Routers finden Sie unter <b>Einstellungen › WLAN › ⓘ</b>, Zeile <b>Router</b>.','Eine ARP-Tabelle zeigt das iPad nicht an, und Apps dürfen die MAC-Adressen anderer Geräte normalerweise nicht auslesen.','Lesen Sie die MAC-Adresse des Routers deshalb aus der Beispielausgabe eines Windows-Computers rechts ab.'],
    o:T('Windows: arp -a',pr('arp -a')+`\n\nSchnittstelle: 192.168.1.20 --- 0x7\n  Internetadresse    Physische Adresse   Typ\n  ${hl('192.168.1.1        00-00-5e-00-53-01')}   dynamisch\n  192.168.1.30       00-00-5e-00-53-30   dynamisch\n  192.168.1.255      ff-ff-ff-ff-ff-ff   statisch\n  224.0.0.251        01-00-5e-00-00-fb   statisch`)},
+  mac:{s:[OPEN_TERM,'Tippen Sie <code>route -n get default</code>. Hinter <b>gateway</b> steht die IP-Adresse Ihres Routers.','Tippen Sie <code>arp -a</code>. Das ist die ARP-Tabelle Ihres Mac. Suchen Sie die Zeile mit der IP-Adresse des Routers; die MAC-Adresse steht nach <b>at</b>.','Achtung: macOS lässt führende Nullen weg. <code>0:0:5e:0:53:1</code> ist dasselbe wie 00:00:5E:00:53:01. Sie können die Adresse so eintragen, wie sie dasteht.'],
+   o:T('Terminal',pm('route -n get default')+`\n   route to: default\ndestination: default\n       mask: default\n    gateway: ${hl('192.168.1.1')}\n  interface: en0\n\n`+pm('arp -a')+`\n? (${hl('192.168.1.1')}) at ${hl('0:0:5e:0:53:1')} on en0 ifscope [ethernet]\n? (192.168.1.30) at 0:0:5e:0:53:30 on en0 ifscope [ethernet]\n? (192.168.1.255) at ff:ff:ff:ff:ff:ff on en0 ifscope [ethernet]\n? (224.0.0.251) at 1:0:5e:0:0:fb on en0 ifscope permanent [ethernet]`)},
   f:[{id:'u3',l:'IP-Adresse des Routers',k:'ip'},{id:'u4',l:'MAC-Adresse des Routers',k:'mac'}],
-  sol:'In der Beispielausgabe hat der Router 192.168.1.1 die MAC-Adresse 00-00-5e-00-53-01. Die Zeile 192.168.1.255 mit ff-ff-ff-ff-ff-ff ist die Broadcast-Adresse, 224.0.0.251 mit 01-00-5e-00-00-fb eine Gruppenadresse (Bit 0 ist 1). Kleinbuchstaben sind übrigens gleichwertig: ff und FF ist dasselbe.'},
+  sol:'In der Beispielausgabe hat der Router 192.168.1.1 die MAC-Adresse 00-00-5e-00-53-01. Die Zeile 192.168.1.255 mit ff-ff-ff-ff-ff-ff ist die Broadcast-Adresse, 224.0.0.251 mit 01-00-5e-00-00-fb eine Gruppenadresse (Bit 0 ist 1). Kleinbuchstaben sind übrigens gleichwertig: ff und FF ist dasselbe. Der Mac schreibt die gleichen Adressen ohne führende Nullen, also 0:0:5e:0:53:1 statt 00-00-5e-00-53-01.'},
  {t:'Direkt oder über den Router? Mit Ihren Adressen',
   win:{s:['Tippen Sie <code>ipconfig</code> und notieren Sie <b>IPv4-Adresse</b> und <b>Subnetzmaske</b>.','Tragen Sie beides oben im <a href="#direkt">Entscheider</a> ein.','Prüfen Sie drei Ziele: Ihr Standardgateway, <code>8.8.8.8</code> und die IP-Adresse eines Geräts neben Ihnen im gleichen WLAN.'],
    o:T('Eingabeaufforderung',pr('ipconfig')+`\n\nDrahtlos-LAN-Adapter WLAN:\n\n   IPv4-Adresse  . . . . . . . . . . : ${hl('192.168.1.20')}\n   Subnetzmaske  . . . . . . . . . . : ${hl('255.255.255.0')}\n   Standardgateway . . . . . . . . . : 192.168.1.1`)},
   ipad:{s:['Öffnen Sie <b>Einstellungen › WLAN › ⓘ</b> und notieren Sie <b>IP-Adresse</b> und <b>Teilnetzmaske</b>.','Tragen Sie beides oben im <a href="#direkt">Entscheider</a> ein.','Prüfen Sie drei Ziele: Ihren Router, <code>8.8.8.8</code> und die IP-Adresse eines Geräts neben Ihnen im gleichen WLAN.'],
    o:PAD('Schul-WLAN',[['IPV4-ADRESSE',[['IP-Adresse','192.168.1.20',1],['Teilnetzmaske','255.255.255.0',1],['Router','192.168.1.1']]]])},
+  mac:{s:['Öffnen Sie <b>Systemeinstellungen › WLAN</b>, klicken Sie beim verbundenen Netz auf <b>Details …</b> und wählen Sie links <b>TCP/IP</b>.','Notieren Sie <b>IP-Adresse</b> und <b>Teilnetzmaske</b>.','Tragen Sie beides oben im <a href="#direkt">Entscheider</a> ein.','Prüfen Sie drei Ziele: Ihren Router, <code>8.8.8.8</code> und die IP-Adresse eines Geräts neben Ihnen im gleichen WLAN.'],
+   o:MACW('Schul-WLAN › TCP/IP',[['',[['IPv4 konfigurieren','DHCP-Server verwenden'],['IP-Adresse','192.168.1.20',1],['Teilnetzmaske','255.255.255.0',1],['Router','192.168.1.1']]]])},
   f:[{id:'u5',l:'Ihre IP-Adresse',k:'ip'}],
   sol:'Router und das Gerät neben Ihnen sind im gleichen Netz: Ihr Gerät holt per ARP deren MAC-Adresse und schickt direkt. 8.8.8.8 liegt in einem anderen Netz: Das Paket geht mit der MAC-Adresse des Routers als Ziel-MAC hinaus, die Ziel-IP bleibt 8.8.8.8.'}];
 ST.u=ST.u||{};
-let dev=ST.dev==='ipad'?'ipad':'win';
+let dev=['win','mac','ipad'].includes(ST.dev)?ST.dev:'win';
 function fb(f){
  const v=(ST.u[f.id]||'').trim();if(!v)return'';
  if(f.k==='ip'){return pIP(v)?'✓ Gültige IPv4-Adresse.'+(/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(v)?' Sie ist privat, also nur in Ihrem lokalen Netz gültig.':''):'✗ Eine IPv4-Adresse hat vier Zahlen von 0 bis 255, getrennt durch Punkte.'}
@@ -810,7 +829,7 @@ function rEx(){
  $$('#uedev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dev));
  const el=$('#exs');el.innerHTML='';
  EX.forEach((e,i)=>{const d=e[dev],x=document.createElement('div');x.className='ex';
-  x.innerHTML=`<h3><span class="exn">${i+1}</span>${e.t}</h3><div class="exg"><div><ol>${d.s.map(s=>`<li>${s}</li>`).join('')}</ol>${e.f.map(f=>`<div class="field" style="margin-bottom:10px"><label for="${f.id}">${f.l}</label><input id="${f.id}" autocomplete="off" spellcheck="false" value="${esc(ST.u[f.id]||'')}"><div class="ckres" id="${f.id}-fb" aria-live="polite">${fb(f)}</div></div>`).join('')}<details><summary>Lösung und Erklärung</summary><p style="margin:10px 0 0">${e.sol}</p></details></div><div>${d.o}</div></div>`;
+  x.innerHTML=`<h3><span class="exn">${i+1}</span>${e.t}</h3><div class="exg"><div><ol>${d.s.map(s=>`<li>${s}</li>`).join('')}</ol>${e.f.map(f=>`<div class="field" style="margin-bottom:10px"><label for="${f.id}">${f.l}</label><input id="${f.id}" autocomplete="off" spellcheck="false" value="${esc(ST.u[f.id]||'')}"><div class="ckres" id="${f.id}-fb" aria-live="polite">${fb(f)}</div></div>`).join('')}<details><summary>Lösung und Erklärung</summary><p style="margin:10px 0 0">${e.sol}</p></details></div><div class="exo">${d.o}</div></div>`;
   el.appendChild(x);
   e.f.forEach(f=>{const inp=x.querySelector('#'+f.id);inp.addEventListener('input',()=>{ST.u[f.id]=inp.value;save();x.querySelector('#'+f.id+'-fb').textContent=fb(f);if(f.id==='u1'){const o=$('#u2-fb');if(o)o.textContent=fb(EX[1].f[0])}})});
  });
