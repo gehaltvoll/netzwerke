@@ -15,7 +15,7 @@
     - ARP-Spoofing: Schritt-Ansicht, Schutzmassnahmen
     - Reihenfolge-Übung (antippen in richtiger Reihenfolge)
     - Quiz mit sofortiger Rückmeldung und Begründung
-  Praktische Übungen: 3 Übungen mit Umschalter Windows/iPad (ipconfig /all + Lease erneuern, arp -a vor/nach ping, private WLAN-Adresse ein/aus)
+  Praktische Übungen: 3 Übungen mit Umschalter Windows/Mac/iPad (ipconfig /all bzw. ipconfig getpacket en0 + Lease erneuern, arp -a vor/nach ping, private WLAN-Adresse ein/aus; Hinweis en0/en1)
   Begriffe: antippbar (Popover mit Erklärung und Alltagsvergleich), Glossar mit Suche
   Datenhaltung: pro Browser (Gerätewahl, Übungs-, Detektiv-, Reihenfolge- und Quizstand), Schlüssel zus-v1
   Export: keiner
@@ -27,7 +27,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zusammenspiel von MAC und IP</title>
-<meta name="claude:search" content="Interaktive Lernseite zum Zusammenspiel von MAC- und IP-Adressen in einem Heimnetz. Man schickt im Netz-Labor Rahmen zwischen Laptop, Drucker, Tablet und Router und sieht, wie ARP-Anfragen, die MAC-Tabelle des Switches und die ARP-Caches sich füllen. Dazu DHCP Schritt für Schritt, ein Fehlerdetektiv, ARP-Spoofing, Übungen für Windows und iPad und ein Quiz. Hell, Nord-Farben.">
+<meta name="claude:search" content="Interaktive Lernseite zum Zusammenspiel von MAC- und IP-Adressen in einem Heimnetz. Man schickt im Netz-Labor Rahmen zwischen Laptop, Drucker, Tablet und Router und sieht, wie ARP-Anfragen, die MAC-Tabelle des Switches und die ARP-Caches sich füllen. Dazu DHCP Schritt für Schritt, ein Fehlerdetektiv, ARP-Spoofing, Übungen für Windows, Mac und iPad und ein Quiz. Hell, Nord-Farben.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,400;0,600;1,400&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <style>
 /* VOICE everyday: Lernmaterial für Schüler:innen, klar und neugierig
@@ -345,6 +345,11 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 .order button.ok{border-color:var(--nord14);background:color-mix(in srgb,var(--nord14) 25%,var(--bg))}
 .order button.no{border-color:var(--nord11);background:color-mix(in srgb,var(--nord11) 18%,var(--bg))}
 .order button:disabled{cursor:default}
+.macw{border:1px solid var(--nord3);border-radius:12px;padding:0 14px 14px;box-shadow:0 6px 18px rgb(46 52 64/.18)}
+.macw .nav{margin:0 -14px 10px;padding:8px 12px;background:var(--nord4);border-radius:11px 11px 0 0;color:var(--nord0);justify-content:flex-start;gap:6px;align-items:center}
+.macw .nav i{width:11px;height:11px;border-radius:50%;background:var(--nord11);display:inline-block}
+.macw .nav i:nth-child(2){background:var(--nord13)}.macw .nav i:nth-child(3){background:var(--nord14)}
+.macw .nav b{margin-left:10px}
 .order button:focus-visible,.macsw button:focus-visible,.scen button:focus-visible,.devsw button:focus-visible,select:focus-visible{outline:3px solid var(--nord13);outline-offset:2px}
 </style>
 </head>
@@ -493,6 +498,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <p>Jetzt beobachten Sie das Zusammenspiel an Ihrem eigenen Gerät. Wählen Sie aus, womit Sie arbeiten. Ihre Eingaben bleiben nur in Ihrem Browser.</p>
   <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
     <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
+    <button type="button" data-d="mac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Mac</button>
     <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
   </div>
   <div id="exs"></div>
@@ -742,7 +748,10 @@ drender();
 
 /* ---------- Fehlerdetektiv ---------- */
 const T=(title,lines)=>`<div class="term"><div class="bar"><span>${title}</span><span>Beispielausgabe</span></div><pre>${lines}</pre></div>`;
-const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`;
+const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`,pm=s=>`<span class="pr">~ %</span> ${s}`;
+const MACW=(title,groups)=>`<div class="ipad macw"><div class="nav"><i></i><i></i><i></i><b>${title}</b></div>${groups.map(g=>`${g[0]?`<div class="grp">${g[0]}</div>`:''}<div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
+const OPEN_TERM='Öffnen Sie das <b>Terminal</b>: Drücken Sie Befehlstaste (⌘) + Leertaste, tippen Sie <b>Terminal</b> und drücken Sie Enter.';
+const EN0='Die Befehle benutzen <code>en0</code>, auf den meisten Macs die WLAN-Schnittstelle. Bei Macs mit Ethernet-Anschluss ist WLAN oft <code>en1</code>; welche es ist, zeigt <code>networksetup -listallhardwareports</code> bei <b>Hardware Port: WLAN</b> unter <b>Device</b>.';
 const FD=[
  {t:'Drucken ja, Internet nein',sym:'Seit Luca die Netzwerkeinstellungen von Hand eingetragen hat, druckt sein Laptop problemlos auf dem Drucker im Büro. Aber keine einzige Webseite lädt.',
   ev:T('Eingabeaufforderung',pr('ipconfig')+`\n\n   IPv4-Adresse  . . . : 192.168.1.20\n   Subnetzmaske  . . . : 255.255.255.0\n   Standardgateway . . : ${hl('192.168.1.254')}\n\n`+pr('arp -a')+`\n\n  Internetadresse    Physische Adresse   Typ\n  192.168.1.30       00-00-5e-00-53-30   dynamisch\n  192.168.1.255      ff-ff-ff-ff-ff-ff   statisch`),
@@ -827,29 +836,35 @@ $('#oreset').onclick=oShuffle;oShuffle();
 /* ---------- Übungen ---------- */
 const PAD=(nav,groups)=>`<div class="ipad"><div class="nav"><span>‹ WLAN</span><b>${nav}</b><span></span></div>${groups.map(g=>`<div class="grp">${g[0]}</div><div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
 const pIP=s=>{const p=String(s).trim().split('.');return p.length===4&&p.every(x=>/^\d{1,3}$/.test(x)&&+x<=255)?p.map(Number):null};
-const pMac=s=>{const h=String(s||'').toUpperCase().replace(/[\s:.\-]/g,'');return/^[0-9A-F]{12}$/.test(h)?h.match(/../g).join('-'):null};
+const pMac=s=>{let t=String(s||'').trim().toUpperCase();const sp=t.split(/[:\-]/);if(sp.length===6&&sp.every(x=>/^[0-9A-F]{1,2}$/.test(x)))t=sp.map(x=>x.padStart(2,'0')).join('');const h=t.replace(/[\s:.\-]/g,'');return/^[0-9A-F]{12}$/.test(h)?h.match(/../g).join('-'):null};
 const ARPW=T('Eingabeaufforderung',pr('arp -a')+`\n\nSchnittstelle: 192.168.1.20 --- 0x7\n  Internetadresse    Physische Adresse   Typ\n  192.168.1.1        00-00-5e-00-53-01   dynamisch\n  192.168.1.255      ff-ff-ff-ff-ff-ff   statisch\n\n`+pr('ping 192.168.1.40')+`\n\nAntwort von 192.168.1.40: Bytes=32 Zeit=4ms TTL=64\n...\n\n`+pr('arp -a')+`\n\nSchnittstelle: 192.168.1.20 --- 0x7\n  Internetadresse    Physische Adresse   Typ\n  192.168.1.1        00-00-5e-00-53-01   dynamisch\n  ${hl('192.168.1.40       00-00-5e-00-53-40')}   dynamisch\n  192.168.1.255      ff-ff-ff-ff-ff-ff   statisch`);
 const EX=[
  {t:'Ihre DHCP-Daten ansehen',
   win:{s:['Öffnen Sie die <b>Eingabeaufforderung</b> (Windows-Taste, <b>cmd</b>).','Tippen Sie <code>ipconfig /all</code> und suchen Sie Ihren WLAN-Adapter.','Lesen Sie ab: <b>Physische Adresse</b> (Ihre MAC), <b>DHCP aktiviert</b>, <b>IPv4-Adresse</b>, <b>Lease erhalten</b>, <b>Lease läuft ab</b>, <b>Standardgateway</b> und <b>DHCP-Server</b>.','Tippen Sie <code>ipconfig /renew</code>. Ihr Laptop durchläuft DHCP neu. Bekommen Sie dieselbe IP-Adresse?'],
    o:T('Eingabeaufforderung',pr('ipconfig /all')+`\n\nDrahtlos-LAN-Adapter WLAN:\n   Physische Adresse . . . . . : ${hl('00-00-5E-00-53-20')}\n   DHCP aktiviert. . . . . . . : Ja\n   IPv4-Adresse  . . . . . . . : ${hl('192.168.1.20')}(Bevorzugt)\n   Subnetzmaske  . . . . . . . : 255.255.255.0\n   Lease erhalten. . . . . . . : Montag, 14. Dezember 2026 08:02:11\n   Lease läuft ab. . . . . . . : Dienstag, 15. Dezember 2026 08:02:11\n   Standardgateway . . . . . . : ${hl('192.168.1.1')}\n   DHCP-Server . . . . . . . . : ${hl('192.168.1.1')}`)},
+  mac:{s:['Öffnen Sie <b>Systemeinstellungen › WLAN</b>, klicken Sie beim verbundenen Netz auf <b>Details …</b> und wählen Sie links <b>TCP/IP</b>.','Bei <b>IPv4 konfigurieren</b> steht <b>DHCP</b>. Lesen Sie <b>IP-Adresse</b> und <b>Router</b> ab.',OPEN_TERM+' Tippen Sie <code>ipconfig getpacket en0</code>. Das ist die letzte DHCP-Antwort des Routers: <b>yiaddr</b> ist Ihre IP-Adresse, <b>chaddr</b> Ihre MAC-Adresse, <b>server_identifier</b> der DHCP-Server, <b>lease_time</b> die Mietdauer in Sekunden (hexadezimal). '+EN0,'Klicken Sie in den TCP/IP-Details auf <b>DHCP-Lease erneuern</b>. Der Mac durchläuft DHCP neu. Bekommen Sie dieselbe IP-Adresse?'],
+   o:MACW('WLAN › Heim-WLAN › TCP/IP',[['',[['IPv4 konfigurieren','DHCP',1],['IP-Adresse','192.168.1.20',1],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1',1],['','DHCP-Lease erneuern']]]])+'<div style="height:10px"></div>'+T('Terminal',pm('ipconfig getpacket en0')+`\nop = BOOTREPLY\nyiaddr = ${hl('192.168.1.20')}\nchaddr = ${hl('0:0:5e:0:53:20')}\noptions:\nsubnet_mask (ip): 255.255.255.0\nrouter (ip_mult): {${hl('192.168.1.1')}}\nlease_time (uint32): 0x15180\nserver_identifier (ip): ${hl('192.168.1.1')}`)},
   ipad:{s:['Öffnen Sie <b>Einstellungen › WLAN</b> und tippen Sie beim verbundenen Netz auf <b>ⓘ</b>.','Unter <b>IPv4-Adresse</b> steht <b>IP konfigurieren: Automatisch</b>. Das bedeutet DHCP.','Lesen Sie <b>IP-Adresse</b> und <b>Router</b> ab. Den DHCP-Server zeigt das iPad nicht an; im Heimnetz ist es fast immer der Router.','Tippen Sie ganz unten auf <b>Lease erneuern</b>. Das iPad durchläuft DHCP neu. Bekommen Sie dieselbe IP-Adresse?'],
    o:PAD('Heim-WLAN',[['',[['Private WLAN-Adresse','Fest'],['WLAN-Adresse','00:00:5E:00:53:20']]],['IPV4-ADRESSE',[['IP konfigurieren','Automatisch',1],['IP-Adresse','192.168.1.20',1],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1',1]]],['',[['Lease erneuern','']]]])},
   f:[{id:'e1',l:'Ihre IP-Adresse',k:'ip'},{id:'e2',l:'Ihr Standardgateway (Router)',k:'ip'},{id:'e3',l:'IP-Adresse nach «Lease erneuern»',k:'ip',cmp:'e1'}],
   sol:'Meistens ist die IP-Adresse nach dem Erneuern gleich. Der Router hat Ihre MAC-Adresse in seiner DHCP-Liste und gibt Ihnen dieselbe Adresse wieder, wie in der DHCP-Animation oben. Unter Windows sehen Sie zusätzlich, dass DHCP-Server und Standardgateway im Heimnetz dasselbe Gerät sind: der Router. In Schulnetzen ist der DHCP-Server oft ein eigener Server.'},
  {t:'Zuschauen, wie der ARP-Cache wächst',
   win:{s:['Finden Sie die IP-Adresse eines anderen Geräts in Ihrem WLAN, zum Beispiel Ihres Handys (Einstellungen › WLAN › Netz antippen).','Tippen Sie <code>arp -a</code> und schauen Sie, ob diese IP schon in der Liste steht.','Tippen Sie <code>ping</code> und die IP-Adresse des Handys, zum Beispiel <code>ping 192.168.1.40</code>.','Tippen Sie nochmals <code>arp -a</code>. Jetzt steht das Handy mit seiner MAC-Adresse da. Ihr Computer hat vor dem Ping per ARP gefragt.'],o:ARPW},
+  mac:{s:['Finden Sie die IP-Adresse eines anderen Geräts in Ihrem WLAN, zum Beispiel Ihres Handys (Einstellungen › WLAN › Netz antippen).',OPEN_TERM+' Tippen Sie <code>arp -a</code> und schauen Sie, ob diese IP schon in der Liste steht.','Tippen Sie <code>ping -c 3</code> und die IP-Adresse des Handys, zum Beispiel <code>ping -c 3 192.168.1.40</code>. Ohne <code>-c 3</code> pingt der Mac endlos; dann stoppen Sie mit <kbd>ctrl</kbd> + <kbd>C</kbd>.','Tippen Sie nochmals <code>arp -a</code>. Jetzt steht das Handy mit seiner MAC-Adresse nach <b>at</b> da. macOS lässt führende Nullen weg: <code>0:0:5e:0:53:40</code> ist 00:00:5E:00:53:40. Sie können die Adresse so eintragen.'],
+   o:T('Terminal',pm('arp -a')+`\n? (192.168.1.1) at 0:0:5e:0:53:1 on en0 ifscope [ethernet]\n? (192.168.1.255) at ff:ff:ff:ff:ff:ff on en0 ifscope [ethernet]\n\n`+pm('ping -c 3 192.168.1.40')+`\n64 bytes from 192.168.1.40: icmp_seq=0 ttl=64 time=4.1 ms\n...\n\n`+pm('arp -a')+`\n? (192.168.1.1) at 0:0:5e:0:53:1 on en0 ifscope [ethernet]\n${hl('? (192.168.1.40) at 0:0:5e:0:53:40')} on en0 ifscope [ethernet]\n? (192.168.1.255) at ff:ff:ff:ff:ff:ff on en0 ifscope [ethernet]`)},
   ipad:{s:['Das iPad zeigt seinen ARP-Cache nicht an. Arbeiten Sie mit der Windows-Beispielausgabe rechts.','Vergleichen Sie die erste und die zweite Ausgabe von <code>arp -a</code>. Welche Zeile ist dazugekommen?','Überlegen Sie: Warum stand 192.168.1.40 vor dem Ping noch nicht in der Tabelle?','Tragen Sie die neue MAC-Adresse unten ein.'],o:ARPW},
   f:[{id:'e4',l:'MAC-Adresse, die neu dazugekommen ist',k:'mac'}],
   sol:'Vor dem Ping hatte Ihr Computer noch nie mit diesem Gerät gesprochen. Für den Ping braucht er aber dessen MAC-Adresse. Darum hat er zuerst per ARP gefragt «Wer hat 192.168.1.40?», die Antwort bekommen und in den ARP-Cache geschrieben. In der Beispielausgabe ist das 00-00-5e-00-53-40. Wartet man einige Minuten, verschwindet der Eintrag wieder. Antwortet ein Handy nicht auf Ping, steht es trotzdem im ARP-Cache: ARP funktioniert auch dann, wenn das Gerät Pings ignoriert.'},
  {t:'Neue MAC-Adresse, neue IP-Adresse?',
   win:{s:['Machen Sie diese Übung nur im <b>Heim-WLAN</b>. In Schulnetzen kann ein MAC-Filter Sie danach aussperren.','Notieren Sie mit <code>ipconfig /all</code> <b>Physische Adresse</b> und <b>IPv4-Adresse</b>.','Öffnen Sie <b>Einstellungen › Netzwerk und Internet › WLAN › Eigenschaften des Heimnetzes</b> und ändern Sie <b>Zufällige Hardwareadressen</b> (Aus ↔ Ein oder «Täglich ändern»).','Trennen Sie die WLAN-Verbindung und verbinden Sie neu. Schauen Sie mit <code>ipconfig /all</code> wieder nach. Setzen Sie die Einstellung danach zurück.'],
    o:T('Vorher und nachher',pr('ipconfig /all')+`\n   Physische Adresse . . : 00-00-5E-00-53-20\n   IPv4-Adresse  . . . . : 192.168.1.20\n\n`+pr('ipconfig /all')+`\n   Physische Adresse . . : ${hl('7A-3F-91-0C-5B-E2')}\n   IPv4-Adresse  . . . . : ${hl('192.168.1.21')}`)},
+  mac:{s:['Machen Sie diese Übung nur im <b>Heim-WLAN</b>. In Schulnetzen kann ein MAC-Filter Sie danach aussperren.',OPEN_TERM+' Tippen Sie <code>ifconfig en0 | grep ether</code> (MAC-Adresse, die das WLAN sieht) und <code>ipconfig getifaddr en0</code> (IP-Adresse) und notieren Sie beides. '+EN0,'Öffnen Sie <b>Systemeinstellungen › WLAN › Details …</b> beim Heimnetz und ändern Sie <b>Private WLAN-Adresse</b> (zum Beispiel von «Aus» auf «Fest» oder «Rotierend»). Ältere macOS-Versionen (vor macOS 15) haben diese Einstellung nicht; dann können Sie die Übung nur mit der Beispielausgabe nachvollziehen.','Der Mac verbindet sich neu. Tippen Sie die beiden Befehle noch einmal. Setzen Sie die Einstellung danach zurück.'],
+   o:T('Terminal: vorher und nachher',pm('ifconfig en0 | grep ether')+`\n\tether 0:0:5e:0:53:20\n`+pm('ipconfig getifaddr en0')+`\n192.168.1.20\n\n`+pm('ifconfig en0 | grep ether')+`\n\tether ${hl('7a:3f:91:c:5b:e2')}\n`+pm('ipconfig getifaddr en0')+`\n${hl('192.168.1.21')}`)},
   ipad:{s:['Machen Sie diese Übung nur im <b>Heim-WLAN</b>. In Schulnetzen kann ein MAC-Filter Sie danach aussperren.','Öffnen Sie <b>Einstellungen › WLAN › ⓘ</b> und notieren Sie <b>WLAN-Adresse</b> und <b>IP-Adresse</b>.','Ändern Sie <b>Private WLAN-Adresse</b> (zum Beispiel von «Aus» auf «Fest» oder «Rotierend»). Das iPad verbindet sich neu.','Notieren Sie wieder WLAN-Adresse und IP-Adresse. Setzen Sie die Einstellung danach zurück.'],
    o:PAD('Heim-WLAN',[['',[['Private WLAN-Adresse','Fest',1],['WLAN-Adresse','7A:3F:91:0C:5B:E2',1]]],['IPV4-ADRESSE',[['IP konfigurieren','Automatisch'],['IP-Adresse','192.168.1.21',1],['Router','192.168.1.1']]]])},
   f:[{id:'e5',l:'IP-Adresse vorher',k:'ip'},{id:'e6',l:'IP-Adresse nachher',k:'ip',cmp:'e5'}],
   sol:'Mit einer neuen MAC-Adresse ist Ihr Gerät für den Router ein Fremder. Er findet die MAC nicht in seiner DHCP-Liste und vergibt meistens eine andere IP-Adresse. In der Router-Übersicht der verbundenen Geräte erscheint Ihr Gerät dann zweimal. Bleibt die IP-Adresse gleich, hat sich vermutlich auch die MAC nicht geändert, oder Ihr Router vergibt Adressen nach einem anderen Verfahren.'}];
-let dev=ST.dev==='ipad'?'ipad':'win';ST.u=ST.u||{};
+let dev=['win','mac','ipad'].includes(ST.dev)?ST.dev:'win';ST.u=ST.u||{};
 function efb(f){
  const v=(ST.u[f.id]||'').trim();if(!v)return'';
  if(f.k==='mac'){const m=pMac(v);if(!m)return'✗ Eine MAC-Adresse hat 12 Hex-Ziffern, zum Beispiel 00-00-5e-00-53-40.';return m==='FF-FF-FF-FF-FF-FF'?'Das ist die Broadcast-Adresse, nicht die eines Geräts.':'✓ Gültige MAC-Adresse.'}
