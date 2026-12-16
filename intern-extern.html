@@ -404,6 +404,26 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 .ic.pubbg{background:var(--nord14)}.ic.privbg{background:var(--nord8)}.ic.cgbg{background:var(--nord12)}.ic.redbg{background:var(--nord11)}.ic.yelbg{background:var(--nord13)}
 @media (prefers-reduced-motion:reduce){.fill,.meter div,.rtr,.dev{transition:none}}
 .tile:hover{filter:brightness(1.08)}
+
+/* Private Bereiche */
+.prg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:12px}
+.prc{background:var(--bg);border:2px solid var(--nord8);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px}
+.prc h3{margin:0;font:700 clamp(19px,2vw,23px) var(--mono);letter-spacing:0;min-height:2.3em;display:flex;align-items:center}
+.prc .use{margin:0;font-weight:600}
+.oct{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:3px;font:600 15px var(--mono);text-align:center}
+.oct>b,.oct>span{border-radius:8px;padding:8px 2px;overflow-wrap:anywhere}
+.oct>b{background:var(--nord8);color:var(--nord0)}
+.oct>span{background:var(--surface);border:1px dashed var(--nord3);font-weight:400}
+.oct>i{font-style:normal;font-weight:700}
+.octl{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:-4px 0 0}
+.octl i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.octl i.f{background:var(--nord8)}.octl i.v{border:1px dashed var(--nord3);background:var(--surface)}
+.prc dl{grid-template-columns:max-content minmax(0,1fr);margin:0;font-size:15px;gap:4px 12px}
+.prc dd{font-family:var(--mono)}
+@media(max-width:520px){.prc dl{grid-template-columns:max-content minmax(0,1fr)}.prc dd{margin:0}}
+.psz{height:12px;background:var(--surface);border-radius:6px;overflow:hidden}
+.psz div{height:100%;background:var(--nord8);min-width:3px}
+.rule{font-size:15px;background:color-mix(in srgb,var(--nord8) 16%,var(--bg));border-radius:10px;padding:8px 12px;margin:0}
 </style>
 </head>
 <body>
@@ -413,7 +433,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <p class="lead">Warum Ihr Laptop zu Hause dieselbe Adresse haben darf wie Millionen andere, und wie das extrem viele öffentliche Adressen spart.</p>
 </div></header>
 <nav class="toc" aria-label="Inhalt">
-  <a href="#knapp">Zu wenig Adressen</a><a href="#strasse">Strasse ohne und mit NAT</a><a href="#welt">Hochrechnung</a><a href="#gleich">Zweimal dieselbe Adresse</a><a href="#ports">Port-Labor</a><a href="#provider">Provider-NAT</a><a href="#sortieren">Privat oder öffentlich?</a><a href="#preis">Preis und IPv6</a><a href="#uebungen">Übungen</a><a href="#quiz">Quiz</a><a href="#glossar">Glossar</a>
+  <a href="#knapp">Zu wenig Adressen</a><a href="#strasse">Strasse ohne und mit NAT</a><a href="#welt">Hochrechnung</a><a href="#gleich">Zweimal dieselbe Adresse</a><a href="#ports">Port-Labor</a><a href="#provider">Provider-NAT</a><a href="#privat">Private Bereiche</a><a href="#sortieren">Privat oder öffentlich?</a><a href="#preis">Preis und IPv6</a><a href="#uebungen">Übungen</a><a href="#quiz">Quiz</a><a href="#glossar">Glossar</a>
 </nav>
 
 <section class="band" id="start"><div class="wrap">
@@ -573,9 +593,46 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   </div>
 </div></section>
 
-<section class="band alt" id="sortieren"><div class="wrap">
+<section class="band alt" id="privat"><div class="wrap">
+  <h2>Die drei privaten Bereiche auf einen Blick</h2>
+  <p>Nur diese drei Bereiche sind privat. Jedes Heim-, Schul- oder Firmennetz darf sie benutzen, so oft es will. Alles andere ist öffentlich oder für Spezialaufgaben reserviert.</p>
+  <p class="octl"><span><i class="f"></i>fest: daran erkennen Sie den Bereich</span><span><i class="v"></i>frei: vergibt das Netz selbst</span></p>
+  <div class="prg">
+    <div class="prc">
+      <h3>10.x.x.x</h3>
+      <div class="oct" aria-hidden="true"><b>10</b><i>.</i><span>0–255</span><i>.</i><span>0–255</span><i>.</i><span>0–255</span></div>
+      <p class="rule">Die erste Zahl ist <b>10</b>. Die anderen drei sind frei.</p>
+      <dl><dt>Von</dt><dd>10.0.0.0</dd><dt>Bis</dt><dd>10.255.255.255</dd><dt>Anzahl</dt><dd>16'777'216</dd><dt>Kurzform</dt><dd>10.0.0.0/8</dd></dl>
+      <div><div class="small">Grösse im Vergleich</div><div class="psz"><div style="width:100%"></div></div></div>
+      <p class="use">Grosse Netze: Firmen, Schulen, Spitäler, Universitäten</p>
+    </div>
+    <div class="prc">
+      <h3>172.16.x.x – 172.31.x.x</h3>
+      <div class="oct" aria-hidden="true"><b>172</b><i>.</i><span style="background:color-mix(in srgb,var(--nord8) 40%,var(--bg));border-style:solid;font-weight:600">16–31</span><i>.</i><span>0–255</span><i>.</i><span>0–255</span></div>
+      <p class="rule">Die erste Zahl ist <b>172</b> und die zweite liegt zwischen <b>16 und 31</b>.</p>
+      <dl><dt>Von</dt><dd>172.16.0.0</dd><dt>Bis</dt><dd>172.31.255.255</dd><dt>Anzahl</dt><dd>1'048'576</dd><dt>Kurzform</dt><dd>172.16.0.0/12</dd></dl>
+      <div><div class="small">Grösse im Vergleich</div><div class="psz"><div style="width:6.25%"></div></div></div>
+      <p class="use">Mittlere Netze, oft in Firmen und bei virtuellen Maschinen</p>
+    </div>
+    <div class="prc">
+      <h3>192.168.x.x</h3>
+      <div class="oct" aria-hidden="true"><b>192</b><i>.</i><b>168</b><i>.</i><span>0–255</span><i>.</i><span>0–255</span></div>
+      <p class="rule">Die ersten zwei Zahlen sind <b>192.168</b>. Nur die letzten zwei sind frei.</p>
+      <dl><dt>Von</dt><dd>192.168.0.0</dd><dt>Bis</dt><dd>192.168.255.255</dd><dt>Anzahl</dt><dd>65'536</dd><dt>Kurzform</dt><dd>192.168.0.0/16</dd></dl>
+      <div><div class="small">Grösse im Vergleich</div><div class="psz"><div style="width:0.39%"></div></div></div>
+      <p class="use">Heimnetze: fast jeder Heimrouter benutzt diesen Bereich</p>
+    </div>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div class="box info"><b>Achtung, knapp daneben ist öffentlich</b><code>172.15.0.1</code> und <code>172.32.0.1</code> sind öffentlich, weil die zweite Zahl nicht zwischen 16 und 31 liegt. Dasselbe gilt für <code>192.169.0.1</code> und <code>11.0.0.1</code>.</div>
+    <div class="box"><b>Nicht verwechseln</b><code>100.64.x.x</code> bis <code>100.127.x.x</code> gehört Ihrem Internetanbieter (Provider-NAT), und <code>169.254.x.x</code> gibt sich ein Gerät selbst, wenn kein DHCP-Server antwortet. Beides sind keine Bereiche für Ihr Heimnetz.</div>
+  </div>
+  <p class="cap" style="margin-top:14px">Die Kurzform mit Schrägstrich gibt an, wie viele Bit fest sind: /8 heisst, die ersten 8 Bit (die erste Zahl) sind fest. Mehr dazu im <a href="subnetting.html">Subnetting-Trainer</a>.</p>
+</div></section>
+
+<section class="band" id="sortieren"><div class="wrap">
   <h2>Privat, öffentlich oder speziell?</h2>
-  <p>Die privaten Bereiche sind <code>10.x.x.x</code>, <code>172.16.x.x</code> bis <code>172.31.x.x</code> und <code>192.168.x.x</code>. Dazu kommen einige Spezialadressen, die weder ins Heimnetz noch ins Internet gehören. Ordnen Sie zu. Achtung, es hat Fallen.</p>
+  <p>Testen Sie sich: Ordnen Sie jede Adresse zu. Die <a href="#privat">Übersicht oben</a> hilft. Achtung, es hat Fallen.</p>
   <div class="sorts" id="sorts"></div>
   <p class="ckres" id="sortres" aria-live="polite"></p>
   <div class="chk">
@@ -584,7 +641,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   </div>
 </div></section>
 
-<section class="band" id="preis"><div class="wrap">
+<section class="band alt" id="preis"><div class="wrap">
   <h2>Der Preis von NAT und die eigentliche Lösung</h2>
   <p>NAT ist ein sehr erfolgreicher Trick, aber eben ein Trick. Er hat Nebenwirkungen.</p>
   <div class="grid">
@@ -602,7 +659,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <p class="small">Rechnung: IPv6 hat 2<sup>96</sup> ≈ 7,9 × 10<sup>28</sup>-mal mehr Adressen als IPv4. 7,9 × 10<sup>28</sup> mm sind 7,9 × 10<sup>25</sup> m, und ein Lichtjahr ist rund 9,5 × 10<sup>15</sup> m.</p>
 </div></section>
 
-<section class="band alt" id="uebungen"><div class="wrap">
+<section class="band" id="uebungen"><div class="wrap">
   <h2>Praktische Übungen</h2>
   <p>Jetzt untersuchen Sie Ihr eigenes Netz. Wählen Sie aus, womit Sie arbeiten. Ihre Eingaben bleiben nur in Ihrem Browser.</p>
   <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
@@ -613,7 +670,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <div id="exs"></div>
 </div></section>
 
-<section class="band" id="quiz"><div class="wrap">
+<section class="band alt" id="quiz"><div class="wrap">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px">
     <h2>Testen Sie Ihr Wissen</h2>
     <div><span class="score" id="score"></span> <button class="btn" id="qreset" type="button">Neu starten</button></div>
@@ -621,7 +678,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <div id="qs"></div>
 </div></section>
 
-<section class="band alt" id="glossar"><div class="wrap">
+<section class="band" id="glossar"><div class="wrap">
   <h2>Glossar</h2>
   <p>Alle Fachbegriffe dieser Seite mit Erklärung und Alltagsvergleich. Im Text können Sie jeden gepunktet unterstrichenen Begriff antippen.</p>
   <div class="field" style="margin-bottom:16px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. Port" autocomplete="off"></div>
