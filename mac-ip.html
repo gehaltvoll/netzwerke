@@ -353,6 +353,13 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 .ckres{font-size:15px;margin-top:8px}
 @media(max-width:640px){.net{overflow-x:auto}.net svg{min-width:620px}.scen{border-radius:22px}}
 @media(max-width:600px){.stack td:first-child{padding-left:0;font-size:16px}}
+
+.weiter{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:stretch;padding:24px max(5vw,16px) 0;max-width:1180px;margin:0 auto}
+.weiter a{flex:1 1 240px;display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:14px;border:1px solid var(--surface2);background:var(--surface);color:var(--text);text-decoration:none}
+.weiter a:hover{border-color:var(--accent)}
+.weiter a.n{text-align:right}
+.weiter small{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.weiter b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -530,6 +537,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <div class="field" style="margin-bottom:16px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. ARP" autocomplete="off"></div>
   <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
 </div></section>
+<nav class="weiter" aria-label="Weiter im Lernpfad"><a href="einfuehrung.html"><small>Zurück zur Einführung</small><b>← Einführung</b></a><a class="n" href="zusammenspiel.html"><small>Weiter: Vertiefung 2</small><b>Zusammenspiel von MAC und IP →</b></a></nav>
 <footer>Die MAC-Adressen 00-00-5E-00-53-xx und die IP-Adressen 198.51.100.x und 203.0.113.x sind für Beispiele reserviert. Die Adressen 192.168.x.x sind private Adressen, wie sie in fast jedem Heimnetz vorkommen.</footer>
 
 <script>

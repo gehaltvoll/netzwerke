@@ -424,6 +424,13 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 .psz{height:12px;background:var(--surface);border-radius:6px;overflow:hidden}
 .psz div{height:100%;background:var(--nord8);min-width:3px}
 .rule{font-size:15px;background:color-mix(in srgb,var(--nord8) 16%,var(--bg));border-radius:10px;padding:8px 12px;margin:0}
+
+.weiter{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:stretch;padding:24px max(5vw,16px) 0;max-width:1180px;margin:0 auto}
+.weiter a{flex:1 1 240px;display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:14px;border:1px solid var(--surface2);background:var(--surface);color:var(--text);text-decoration:none}
+.weiter a:hover{border-color:var(--accent)}
+.weiter a.n{text-align:right}
+.weiter small{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.weiter b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -685,6 +692,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
 </div></section>
 
+<nav class="weiter" aria-label="Weiter im Lernpfad"><a href="zusammenspiel.html"><small>Zurück: Vertiefung 2</small><b>← Zusammenspiel von MAC und IP</b></a><a class="n" href="subnetting.html"><small>Weiter: Vertiefung 4</small><b>Subnetting-Trainer →</b></a></nav>
 <footer>Die IP-Adressen 198.51.100.x und 203.0.113.x sind für Beispiele reserviert. Die Adressen 192.168.x.x sind private Adressen, wie sie in fast jedem Heimnetz vorkommen, 100.64.x.x ist der Bereich für Provider-NAT. Zahlen zur Weltbevölkerung und zur Anzahl Geräte sind gerundet.</footer>
 <script>
 {

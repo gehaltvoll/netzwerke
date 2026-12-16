@@ -189,6 +189,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--nord10)}
 .gcard p{font-size:15px;margin:0 0 6px}
 .gcard .tv{color:var(--muted)}
 footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
+
+.weiter{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:stretch;padding:24px max(5vw,16px) 0;max-width:1180px;margin:0 auto}
+.weiter a{flex:1 1 240px;display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:14px;border:1px solid var(--surface2);background:var(--surface);color:var(--text);text-decoration:none}
+.weiter a:hover{border-color:var(--accent)}
+.weiter a.n{text-align:right}
+.weiter small{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.weiter b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -278,6 +285,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <div class="field" style="margin-bottom:16px;max-width:360px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. Broadcast" autocomplete="off" style="font:16px var(--font);padding:10px 12px;border:1px solid var(--nord3);border-radius:10px;background:var(--bg)"></div>
   <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
 </div></section>
+<nav class="weiter" aria-label="Weiter im Lernpfad"><a href="intern-extern.html"><small>Zurück: Vertiefung 3</small><b>← Interne und externe IP-Adressen</b></a><a class="n" href="routing.html"><small>Weiter: Vertiefung 5</small><b>Routing und Pakete →</b></a></nav>
 <footer>Die Beispiele verwenden private Adressbereiche (10.x.x.x, 172.16.x.x bis 172.31.x.x, 192.168.x.x), wie sie in Heim- und Schulnetzen vorkommen. Ihre Statistik bleibt nur in diesem Browser gespeichert.</footer>
 
 <script>
