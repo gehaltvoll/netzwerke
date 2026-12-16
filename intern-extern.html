@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<!-- Entscheidungen:
+  Einsatztyp: Lernmaterial Informatik (Vertiefung zu «Interne und externe IP-Adressen» aus der Einführung, ohne deren Inhalte zu wiederholen)
+  Zielgruppe: Schüler:innen, Selbststudium (Projektstandard), Sie-Form, Schweizer Beispiele
+  Gerät: gemischt (Desktop, iPad, Handy)
+  Sprache: Deutsch, Schweizer Rechtschreibung
+  Schwerpunkt: Warum NAT so viele öffentliche Adressen spart (Wiederverwendung privater Adressen, Ports, Provider-NAT)
+  Interaktivität: voll
+    - IPv4-Adressraum als 256 Felder (je ein /8-Block) zum Antippen, private und spezielle Bereiche markiert
+    - Strasse ohne/mit NAT: Haushalte und Geräte einstellen, Zähler der öffentlichen Adressen, gleiche private Adressen hervorheben
+    - Hochrechnung auf die Welt mit Balken gegen die Grenze von rund 3,7 Mrd nutzbaren Adressen, mit Provider-NAT-Regler
+    - Schritt-Animation: zwei Haushalte mit derselben privaten Adresse 192.168.1.23 rufen denselben Server auf, NAT-Tabellen beider Router
+    - Port-Labor: Verbindungen öffnen, NAT-Tabelle mit Portzuteilung, Kollision gleicher interner Ports, Auslastungsbalken
+    - Provider-NAT (CGNAT) als Diagramm in drei Stufen
+    - Zuordnung privat / öffentlich / speziell und Adress-Prüfer
+    - Nachteile von NAT und IPv6 mit Grössenvergleich
+    - Quiz mit sofortiger Rückmeldung
+  Praktische Übungen: 3 Übungen mit Umschalter Windows/Mac/iPad (intern/extern vergleichen und Ersparnis berechnen, Provider-NAT per Traceroute erkennen, eigene Verbindungen und Ports mit netstat)
+  Begriffe: antippbar (Popover mit Erklärung und Alltagsvergleich), Glossar mit Suche
+  Datenhaltung: pro Browser (Gerätewahl, Übungs-, Zuordnungs- und Quizstand), Schlüssel nat-v1
+  Export: keiner
+  Beispieladressen: privat 192.168.1.x, Provider-NAT 100.64.x.x, öffentlich nur Dokumentationsbereiche 198.51.100.x und 203.0.113.x
+  Design: nur Variante «Klar» (Projektstandard), CSS-Grundlage aus zusammenspiel.html übernommen
+-->
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interne und externe IP-Adressen</title>
+<meta name="claude:search" content="Interaktive Lernseite zu internen (privaten) und externen (öffentlichen) IP-Adressen. Zeigt, warum IPv4-Adressen knapp sind, wie NAT mit privaten Adressen und Ports extrem viele öffentliche Adressen spart, mit Strassen-Simulation, Hochrechnung, NAT-Animation, Port-Labor, Provider-NAT, Übungen für Windows, Mac und iPad und Quiz.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,400;0,600;1,400&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* VOICE everyday: Lernmaterial für Schüler:innen, klar und neugierig
+   IDEA drinnen dürfen sich Adressen wiederholen, draussen nicht: darum reicht eine öffentliche Adresse pro Haushalt
+   PICTURE eine Strasse mit Häusern; ohne NAT leuchtet jedes Gerät grün (öffentlich), mit NAT nur noch das Dach
+   COLOUR Nord: Aurora grün (nord14) = öffentlich/extern, Frost (nord8) = privat/intern, nord12 = Provider-NAT, nord13 = neu/hervorgehoben, nord11 = zu viel / verworfen
+   TYPE Open Sans 700/600/400 + Google Sans Code für Adressen
+   LAYOUT wie die übrigen Seiten: Titel, Inhaltsleiste, Kapitel in Bändern */
+:root{
+--nord0:#2E3440;--nord1:#3B4252;--nord2:#434C5E;--nord3:#4C566A;--nord4:#D8DEE9;--nord5:#E5E9F0;--nord6:#ECEFF4;
+--nord7:#8FBCBB;--nord8:#88C0D0;--nord9:#81A1C1;--nord10:#5E81AC;--nord11:#BF616A;--nord12:#D08770;--nord13:#EBCB8B;--nord14:#A3BE8C;--nord15:#B48EAD;
+color-scheme:light dark;
+--figink:var(--text);
+--font:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"Google Sans Code",ui-monospace,"Cascadia Code",Consolas,"SF Mono",monospace;
+--r:18px;
+--bg:var(--nord6);
+--surface:var(--nord5);
+--surface2:var(--nord4);
+--text:var(--nord0);
+--muted:var(--nord3);
+--accent:var(--nord10);
+--line:var(--nord9);
+--figbg:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--line:var(--nord9);--figbg:var(--nord1);}}
+:root[data-theme=dark]{color-scheme:dark;--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--line:var(--nord9);--figbg:var(--nord1);}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--font);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:underline}
+code,kbd,samp,pre{font-family:var(--mono)}
+code{font-size:.9em;background:var(--surface);padding:.05em .35em;border-radius:4px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 1em;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.band.alt{background:var(--surface)}
+header.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;padding:24px max(5vw,16px) 16px}
+.lead{color:var(--muted);font-size:18px;margin:0}
+nav.toc{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--surface2);background:var(--bg)}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+nav.toc a{flex:none;text-decoration:none;color:var(--text);padding:6px 12px;border-radius:999px;background:var(--surface);font-size:15px}
+nav.toc a:hover{background:var(--surface2)}
+/* Simulation */
+.sim{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:380px;background:var(--figbg);border-radius:var(--r);border:1px solid var(--surface2);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:600 13px var(--font);fill:var(--figink)}
+.panel{background:var(--surface);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:12px}
+.stepno{font:600 14px var(--mono);color:var(--muted)}
+.panel h3{margin:0}
+.panel p{margin:0}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.btn{border:1px solid var(--surface2);background:var(--bg);min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--nord10);border-color:var(--nord10);color:var(--nord6)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,a:focus-visible,input:focus-visible,.opt:focus-visible,.layer:focus-visible{outline:3px solid var(--nord13);outline-offset:2px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer;font:600 12px var(--mono);padding:0}
+.dots button[aria-current=true]{background:var(--nord8);border-color:var(--nord8);color:var(--nord0)}
+.tag{display:inline-block;font:600 13px var(--mono);background:var(--figbg);border:1px solid var(--surface2);border-radius:6px;padding:2px 8px}
+/* Karten */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:18px}
+.band.alt .card{background:var(--bg)}
+.card h3{display:flex;gap:10px;align-items:center}
+.ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--nord0)}
+.ic svg{width:20px;height:20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border-radius:var(--r);padding:16px 18px;border-left:6px solid var(--nord15);background:color-mix(in srgb,var(--nord15) 14%,var(--bg))}
+.box.info{border-color:var(--nord8);background:color-mix(in srgb,var(--nord8) 14%,var(--bg))}
+.box b:first-child{display:block;margin-bottom:4px}
+/* Tabellen */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--surface2);vertical-align:top}
+th{font-weight:600}
+td.m{font-family:var(--mono);white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--surface2)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7.5em}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;font-weight:600}}
+/* IP-Rechner */
+.field{display:flex;flex-direction:column;gap:6px;max-width:360px}
+.field label{font-weight:600}
+.field input{font:16px var(--mono);padding:10px 12px;border:1px solid var(--nord3);border-radius:8px;background:var(--bg)}
+.msg{font-weight:600}
+/* Pakete */
+/* Schichten */
+/* Code */
+.code{position:relative;background:var(--nord0);color:var(--nord6);border-radius:var(--r);margin:0 0 1em}
+.code code{background:none;padding:0;border-radius:0;font-size:1em;color:var(--nord6)}
+.code pre{margin:0;padding:16px;font-size:.9em;line-height:1.5;overflow-x:auto}
+.code .cp{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 12px;border-radius:6px;border:1px solid var(--nord3);background:var(--nord1);color:var(--nord6);cursor:pointer;font-size:13px}
+.k{color:var(--nord9)}.s{color:var(--nord14)}.nu{color:var(--nord15)}.c{color:var(--nord4);font-style:italic}.f{color:var(--nord8)}
+/* Quiz */
+.q{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.q h3{font-size:18px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--surface2);background:var(--surface);cursor:pointer}
+.opt.ok{background:color-mix(in srgb,var(--nord14) 35%,var(--bg));border-color:var(--nord14)}
+.opt.no{background:color-mix(in srgb,var(--nord11) 25%,var(--bg));border-color:var(--nord11)}
+.fb{margin-top:10px;font-size:16px}
+.score{font:600 20px var(--mono)}
+details{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:12px 0 0}
+dt{font-weight:600}dd{margin:0}
+@media(max-width:520px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+/* Diagramme */
+.dia{background:var(--figbg);border:1px solid var(--surface2);border-radius:var(--r);padding:8px;margin:18px 0}
+.dia svg{display:block;width:100%;height:auto;min-width:560px}
+.dia.narrow svg{min-width:0}
+.dia text{fill:var(--figink);font:14px var(--font)}
+.dia text.sm{font-size:12px;opacity:.85}
+.dia text.b{font-weight:700}
+.dia text.mono{font-family:var(--mono)}
+.cap{font-size:15px;color:var(--muted);margin:-8px 0 18px}
+@media(min-width:900px){nav.toc{flex-wrap:wrap}}
+.gt{all:unset;cursor:help;text-decoration:underline dotted 2px;text-decoration-color:var(--accent);text-underline-offset:3px}
+.gt:hover{background:color-mix(in srgb,var(--nord8) 25%,transparent);border-radius:3px}
+.gt:focus-visible{outline:3px solid var(--nord13);outline-offset:1px;border-radius:3px}
+.tip{position:fixed;z-index:50;background:var(--bg);color:var(--text);border:1px solid var(--surface2);border-left:6px solid var(--nord8);border-radius:12px;padding:12px 40px 12px 14px;box-shadow:0 8px 24px rgba(46,52,64,.25);font-size:15px;line-height:1.5}
+.tip b{display:block;font-size:17px;margin-bottom:4px}
+.tip p{margin:0 0 6px}
+.tv span{font-weight:600}
+.tx{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:6px;background:var(--surface);cursor:pointer}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.gcard{background:var(--surface);border-radius:var(--r);padding:14px 16px;border-top:4px solid var(--nord9)}
+.gcard h3{font-size:18px;margin-bottom:6px}
+.gcard p{font-size:15px;margin:0 0 6px}
+.gcard .tv{color:var(--muted)}
+/* Übungen */
+.devsw{display:inline-flex;gap:4px;background:var(--surface2);padding:4px;border-radius:999px;margin:4px 0 18px}
+.devsw button{border:0;background:none;min-height:44px;padding:8px 18px;border-radius:999px;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+.devsw button[aria-pressed=true]{background:var(--nord10);color:var(--nord6)}
+.devsw svg{width:20px;height:20px}
+.ex{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:20px;margin-bottom:18px}
+.ex>h3{display:flex;gap:12px;align-items:center;font-size:22px}
+.exn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--mono);background:var(--nord8);color:var(--nord0)}
+.exg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media(max-width:820px){.exg{grid-template-columns:minmax(0,1fr)}}
+.ex ol{margin:0 0 12px;padding-left:1.3em}
+.ex li{margin-bottom:6px}
+.term{background:var(--nord0);color:var(--nord6);border-radius:10px;overflow:hidden;border:1px solid var(--nord2)}
+.term .bar{background:var(--nord1);padding:6px 12px;font:13px var(--font);color:var(--nord4);display:flex;justify-content:space-between;gap:8px}
+.term pre{margin:0;padding:12px 14px;font:13px/1.5 var(--mono);overflow-x:auto}
+.term .hl{background:var(--nord13);color:var(--nord0);border-radius:3px;padding:0 2px}
+.term .pr{color:var(--nord8)}
+.ipad{background:var(--nord5);color:var(--nord0);border:10px solid var(--nord1);border-radius:26px;padding:12px 14px;font:15px var(--font)}
+.ipad .nav{display:flex;justify-content:space-between;color:var(--nord10);font-weight:600;margin-bottom:10px}
+.ipad .nav b{color:var(--nord0)}
+.ipad .grp{font-size:12px;color:var(--nord3);margin:10px 4px 4px}
+.ipad .rows{background:var(--nord6);border-radius:10px}
+.ipad .row{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--nord4)}
+.ipad .row:last-child{border-bottom:0}
+.ipad .row span:last-child{color:var(--nord3);font-family:var(--mono);font-size:14px;text-align:right}
+.ipad .row.hl{background:color-mix(in srgb,var(--nord13) 55%,var(--nord6))}
+.ipad .row.hl span:last-child{color:var(--nord0);font-weight:600}
+.legend{font-size:14px;color:var(--muted);margin:8px 0 0}
+.note{font-size:15px;background:var(--surface);border-radius:10px;padding:10px 14px;margin-top:10px}
+.inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:10px 0}
+.inrow .field input{width:100%}
+.ex details{margin-top:12px}
+.ex details p:last-child{margin-bottom:0}
+footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
+/* ---------- MAC-Seite ---------- */
+.mac-c{--c:var(--nord8)}.ip-c{--c:var(--nord14)}
+.pill{display:inline-block;font:600 13px var(--mono);border-radius:999px;padding:2px 10px;color:var(--nord0);background:var(--c,var(--nord8))}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:8px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.adr{border-radius:var(--r);padding:18px;background:color-mix(in srgb,var(--c) 22%,var(--bg));border:2px solid var(--c)}
+.adr .big{font:600 clamp(20px,3vw,26px) var(--mono);letter-spacing:.02em;overflow-wrap:anywhere;margin:6px 0 10px}
+.adr ul{margin:0;padding-left:1.2em}
+.adr li{margin-bottom:4px}
+.merk{font-size:clamp(19px,2.4vw,23px);font-weight:600;line-height:1.4;padding:18px 20px;border-radius:var(--r);background:color-mix(in srgb,var(--nord15) 18%,var(--bg));border-left:8px solid var(--nord15);margin:22px 0 0}
+.merk .mac{background:color-mix(in srgb,var(--nord8) 45%,transparent);border-radius:6px;padding:0 6px}
+.merk .ip{background:color-mix(in srgb,var(--nord14) 50%,transparent);border-radius:6px;padding:0 6px}
+/* MAC-Zerleger */
+/* Simulation */
+.scen{display:inline-flex;gap:4px;background:var(--surface2);padding:4px;border-radius:999px;margin:0 0 14px;flex-wrap:wrap}
+.scen button{border:0;background:none;min-height:44px;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600}
+.scen button[aria-pressed=true]{background:var(--nord10);color:var(--nord6)}
+.net{background:var(--figbg);border:1px solid var(--surface2);border-radius:var(--r);overflow:hidden}
+.net svg{display:block;width:100%;height:auto}
+.net text{fill:var(--figink);font:600 19px var(--font)}
+.net text.sm{font:16px var(--mono);opacity:.85}
+.net text.zone{font:600 17px var(--font);opacity:.7}
+.net .nd rect.bg{fill:var(--bg);stroke:var(--surface2);stroke-width:2}
+.net .nd.act rect.bg{stroke:var(--nord13);stroke-width:5}
+.net .nd.dim{opacity:.35}
+.net line.ln{stroke:var(--nord9);stroke-width:4}
+.net line.ln.on{stroke:var(--nord13);stroke-width:7}
+.simg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+@media(max-width:900px){.simg{grid-template-columns:minmax(0,1fr)}}
+.frame{border-radius:14px;padding:10px;background:color-mix(in srgb,var(--nord8) 30%,var(--bg));border:2px solid var(--nord8);font-size:14px}
+.frame>.t,.inner>.t{font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.frame>.t small,.inner>.t small{font-weight:600;color:var(--muted)}
+.flds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+@media(max-width:420px){.flds{grid-template-columns:minmax(0,1fr)}}
+.fl{background:var(--bg);border-radius:8px;padding:6px 10px;border:1px solid var(--surface2)}
+.fl span{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.fl code{background:none;padding:0;font-size:15px;font-weight:600}
+.fl.chg{background:var(--nord13);border-color:var(--nord13);color:var(--nord0)}
+.fl.chg span{color:var(--nord0)}
+.fl.chg span::after{content:" · neu"}
+.inner{margin-top:10px;border-radius:12px;padding:10px;background:color-mix(in srgb,var(--nord14) 32%,var(--bg));border:2px solid var(--nord14)}
+.inner.arp{background:color-mix(in srgb,var(--nord15) 30%,var(--bg));border-color:var(--nord15)}
+.inner .msgx{font:600 15px var(--mono);background:var(--bg);border-radius:8px;padding:8px 10px}
+.data{margin-top:8px;font-size:13px;background:var(--bg);border:1px dashed var(--nord3);border-radius:8px;padding:6px 10px;color:var(--muted)}
+.log td,.log th{font-size:14px;padding:7px 8px}
+.log td{font-family:var(--mono);white-space:nowrap}
+.log td:first-child{font-family:var(--font);white-space:normal}
+.log td.chg{background:color-mix(in srgb,var(--nord13) 55%,var(--bg))}
+.log tr.cur td:first-child{font-weight:700}
+.arpt{font:14px var(--mono)}
+.arpt td{padding:6px 8px}
+.arpt tr.new td{background:color-mix(in srgb,var(--nord13) 55%,var(--bg))}
+.small{font-size:15px;color:var(--muted)}
+/* Entscheider */
+.verdict{border-radius:var(--r);padding:14px 16px;font-weight:600;border-left:6px solid var(--nord14);background:color-mix(in srgb,var(--nord14) 20%,var(--bg))}
+.verdict.r{border-color:var(--nord12);background:color-mix(in srgb,var(--nord12) 18%,var(--bg))}
+.verdict.e{border-color:var(--nord11);background:color-mix(in srgb,var(--nord11) 15%,var(--bg))}
+/* Zuordnung */
+.sorts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.sort{background:var(--bg);border:1px solid var(--surface2);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+.sort p{margin:0;font-weight:600}
+.sort .ch{display:flex;gap:6px;flex-wrap:wrap}
+.sort .ch button{flex:1 1 70px;min-height:44px;border-radius:10px;border:1px solid var(--surface2);background:var(--surface);cursor:pointer;font-weight:600}
+.sort .ch button.ok{background:color-mix(in srgb,var(--nord14) 45%,var(--bg));border-color:var(--nord14)}
+.sort .ch button.no{background:color-mix(in srgb,var(--nord11) 30%,var(--bg));border-color:var(--nord11)}
+.sort .why{font-size:15px;margin:0}
+.ckres{font-size:15px;margin-top:8px}
+@media(max-width:640px){.net{overflow-x:auto}.net svg{min-width:620px}.scen{border-radius:22px}}
+@media(max-width:600px){.stack td:first-child{padding-left:0;font-size:16px}}
+
+.macw{border:1px solid var(--nord3);border-radius:12px;padding:0 14px 14px;box-shadow:0 6px 18px rgb(46 52 64/.18)}
+.macw .nav{margin:0 -14px 10px;padding:8px 12px;background:var(--nord4);border-radius:11px 11px 0 0;color:var(--nord0);justify-content:flex-start;gap:6px;align-items:center}
+.macw .nav i{width:11px;height:11px;border-radius:50%;background:var(--nord11);display:inline-block}
+.macw .nav i:nth-child(2){background:var(--nord13)}.macw .nav i:nth-child(3){background:var(--nord14)}
+.macw .nav b{margin-left:10px}
+.order button:focus-visible,.macsw button:focus-visible,.scen button:focus-visible,.devsw button:focus-visible,select:focus-visible{outline:3px solid var(--nord13);outline-offset:2px}
+
+/* ---------- Intern / Extern ---------- */
+.pub-c{--c:var(--nord14)}.priv-c{--c:var(--nord8)}.cg-c{--c:var(--nord12)}
+.pv{background:color-mix(in srgb,var(--nord8) 40%,transparent);border-radius:6px;padding:0 6px}
+.pb{background:color-mix(in srgb,var(--nord14) 50%,transparent);border-radius:6px;padding:0 6px}
+/* Balken Knappheit */
+.bars{display:grid;gap:12px;margin:18px 0}
+.barrow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:620px){.barrow{grid-template-columns:minmax(0,1fr);gap:4px}}
+.barrow .lb{font-weight:600;font-size:16px}
+.barrow .lb small{display:block;font:14px var(--font);color:var(--muted);font-weight:400}
+.track{position:relative;height:34px;background:var(--surface);border-radius:10px;overflow:visible}
+.band.alt .track{background:var(--bg)}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:var(--c,var(--nord9));transition:width .5s ease;min-width:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font:600 14px var(--mono);color:var(--nord0);white-space:nowrap}
+.fill.over{background:var(--nord11);color:var(--nord6)}
+.fill.out{justify-content:flex-start}
+.fill.out span{position:absolute;left:calc(100% + 8px);color:var(--text)}
+.limit{position:absolute;top:-5px;bottom:-5px;width:0;border-left:3px dashed var(--nord11);z-index:2}
+.limit span{position:absolute;top:-22px;left:-4px;font:600 12px var(--font);color:var(--nord11);white-space:nowrap;transform:translateX(-50%)}
+/* Adressraum */
+.space{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:10px}
+@media(max-width:860px){.space{grid-template-columns:minmax(0,1fr)}}
+.tiles{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;background:var(--figbg);border:1px solid var(--surface2);border-radius:var(--r);padding:10px}
+.tile{aspect-ratio:1;border:0;border-radius:4px;padding:0;cursor:pointer;font:600 9px var(--mono);color:var(--nord0);background:color-mix(in srgb,var(--nord14) 70%,var(--figbg));display:grid;place-items:center;overflow:hidden}
+.tile span{opacity:.75}
+@media(max-width:520px){.tile span{display:none}}
+.tile.priv{background:var(--nord8)}
+.tile.spec{background:var(--surface2);color:var(--text)}
+.tile.multi{background:color-mix(in srgb,var(--nord15) 55%,var(--figbg))}
+.tile.part{background:linear-gradient(to top,var(--pc) var(--pp),color-mix(in srgb,var(--nord14) 70%,var(--figbg)) var(--pp))}
+.tile[aria-pressed=true]{outline:3px solid var(--nord13);outline-offset:1px}
+.tile:focus-visible{outline:3px solid var(--nord13);outline-offset:1px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;margin:10px 0 0;padding:0;list-style:none}
+.leg li{display:flex;gap:6px;align-items:center}
+.leg i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.tinfo{background:var(--surface);border-radius:var(--r);padding:18px}
+.band.alt .tinfo{background:var(--bg)}
+.tinfo .big{font:600 24px var(--mono);margin:0 0 4px}
+.tinfo p{margin:0 0 8px}
+.time{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.time li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;font-size:15px}
+.time b{font-family:var(--mono)}
+/* Strasse */
+.ctlrow{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin:4px 0 16px}
+.rng{display:flex;flex-direction:column;gap:2px;min-width:200px;flex:1 1 200px;max-width:320px}
+.rng label{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.rng label output{font-family:var(--mono)}
+.rng input{width:100%;accent-color:var(--nord10);min-height:32px}
+.street{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,18em);gap:18px;align-items:start}
+@media(max-width:860px){.street{grid-template-columns:minmax(0,1fr)}}
+.houses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px;background:var(--figbg);border:1px solid var(--surface2);border-radius:var(--r);padding:14px}
+.house{position:relative;border:2px solid var(--surface2);border-top:0;border-radius:0 0 12px 12px;padding:8px 8px 10px;margin-top:26px;background:var(--bg)}
+.house::before{content:"";position:absolute;left:-2px;right:-2px;top:-26px;height:26px;background:var(--surface2);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.house h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.rtr{display:flex;justify-content:space-between;gap:6px;align-items:center;border-radius:8px;padding:4px 8px;font-size:13px;font-weight:600;margin-bottom:6px;background:var(--surface);border:2px solid transparent;transition:background .3s,border-color .3s}
+.rtr code{background:none;padding:0;font-size:12.5px}
+.rtr.pub{background:color-mix(in srgb,var(--nord14) 45%,var(--bg));border-color:var(--nord14)}
+.devs{display:grid;gap:4px}
+.dev{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:6px;border-radius:8px;padding:3px 8px;font-size:13px;cursor:pointer;border:2px solid transparent;transition:background .3s}
+.dev code{background:none;padding:0;font-size:12.5px}
+.dev.pub{background:color-mix(in srgb,var(--nord14) 45%,var(--bg))}
+.dev.priv{background:color-mix(in srgb,var(--nord8) 30%,var(--bg))}
+.dev.same{border-color:var(--nord13);background:color-mix(in srgb,var(--nord13) 50%,var(--bg))}
+.dev:focus-visible{outline:3px solid var(--nord13)}
+.count{background:var(--surface);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;position:sticky;top:70px}
+.band.alt .count{background:var(--bg)}
+.count .n{font:700 46px/1 var(--mono)}
+.count .n small{font-size:16px;font-weight:600;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chips i{width:12px;height:12px;border-radius:3px;background:var(--nord14);display:block}
+.chips i.off{background:transparent;border:1px dashed var(--nord3);opacity:.6}
+.save{font-weight:600;font-size:17px}
+/* Hochrechnung */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:start}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+.calc .rng{max-width:none}
+.hint{font-size:14px;color:var(--muted);margin:0}
+/* Animation */
+.net2{background:var(--figbg);border:1px solid var(--surface2);border-radius:var(--r);overflow:hidden}
+.net2 svg{display:block;width:100%;height:auto}
+@media(max-width:640px){.net2{overflow-x:auto}.net2 svg{min-width:640px}}
+.net2 text{fill:var(--figink);font:600 17px var(--font)}
+.net2 text.sm{font:15px var(--mono);opacity:.9}
+.net2 text.zone{font:600 15px var(--font);opacity:.65}
+.net2 .nd rect.bg{fill:var(--bg);stroke:var(--surface2);stroke-width:2}
+.net2 .nd.act rect.bg{stroke:var(--nord13);stroke-width:5}
+.net2 .nd.drop rect.bg{stroke:var(--nord11);stroke-width:4;stroke-dasharray:7 5}
+.net2 line.ln{stroke:var(--nord9);stroke-width:4}
+.net2 line.ln.on{stroke:var(--nord13);stroke-width:7}
+.net2 line.ln.bad{stroke:var(--nord11);stroke-width:7;stroke-dasharray:10 7}
+.net2 .home{fill:color-mix(in srgb,var(--nord8) 12%,transparent);stroke:var(--nord8);stroke-width:2;stroke-dasharray:6 6}
+.net2 .cloud{fill:color-mix(in srgb,var(--nord14) 14%,transparent);stroke:var(--nord14);stroke-width:2}
+.net2 .env rect{fill:var(--nord13);stroke:var(--nord0);stroke-width:1.5}
+.net2 .env path{fill:none;stroke:var(--nord0);stroke-width:1.5}
+.net2 .qm{font:700 26px var(--font);fill:var(--nord11)}
+.natt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:4px}
+.natt .arpc h4{display:flex;justify-content:space-between;gap:6px}
+.pkt{border-radius:12px;padding:10px;background:color-mix(in srgb,var(--nord14) 26%,var(--bg));border:2px solid var(--nord14)}
+.pkt .t{font-weight:700;font-size:14px;margin-bottom:6px}
+.svv{font:600 15px var(--mono);background:var(--bg);border-radius:8px;padding:8px 10px;border:1px solid var(--surface2)}
+/* Port-Labor */
+.plab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:start}
+@media(max-width:860px){.plab{grid-template-columns:minmax(0,1fr)}}
+.pbtns{display:grid;gap:8px}
+.pbtns .btn{text-align:left;display:flex;justify-content:space-between;gap:10px}
+.pbtns .btn code{background:none;font-size:13px;opacity:.8}
+.meter{height:16px;background:var(--surface);border-radius:8px;overflow:hidden;border:1px solid var(--surface2)}
+.meter div{height:100%;background:var(--nord14);width:0;transition:width .4s}
+.ptab td,.ptab th{font-size:14px;padding:6px 8px}
+.ptab td{font-family:var(--mono);white-space:nowrap}
+.ptab tr.new td{background:color-mix(in srgb,var(--nord13) 50%,var(--bg))}
+.ptab tr.col td.ip{box-shadow:inset 4px 0 0 var(--nord11)}
+/* CGNAT */
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:18px 0}
+.stg{border-radius:var(--r);padding:14px 16px;background:color-mix(in srgb,var(--c) 18%,var(--bg));border:2px solid var(--c)}
+.stg .num{font:600 13px var(--mono);color:var(--muted)}
+.stg h3{margin:2px 0 6px;font-size:19px}
+.stg p{margin:0;font-size:15px}
+.stg .big{font:600 15px var(--mono);margin:6px 0 0}
+/* Prüfer */
+.chk{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0 6px}
+.chk .field{flex:1 1 220px}
+.chk .verdict{flex:2 1 300px}
+/* IPv6 */
+.scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:14px 0}
+.scale .card .big{font:700 30px var(--mono);margin:4px 0}
+.ic.pubbg{background:var(--nord14)}.ic.privbg{background:var(--nord8)}.ic.cgbg{background:var(--nord12)}.ic.redbg{background:var(--nord11)}.ic.yelbg{background:var(--nord13)}
+@media (prefers-reduced-motion:reduce){.fill,.meter div,.rtr,.dev{transition:none}}
+.tile:hover{filter:brightness(1.08)}
+
+/* Private Bereiche */
+.prg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:12px}
+.prc{background:var(--bg);border:2px solid var(--nord8);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px}
+.prc h3{margin:0;font:700 clamp(19px,2vw,23px) var(--mono);letter-spacing:0;min-height:2.3em;display:flex;align-items:center}
+.prc .use{margin:0;font-weight:600}
+.oct{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:3px;font:600 15px var(--mono);text-align:center}
+.oct>b,.oct>span{border-radius:8px;padding:8px 2px;overflow-wrap:anywhere}
+.oct>b{background:var(--nord8);color:var(--nord0)}
+.oct>span{background:var(--surface);border:1px dashed var(--nord3);font-weight:400}
+.oct>i{font-style:normal;font-weight:700}
+.octl{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:-4px 0 0}
+.octl i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.octl i.f{background:var(--nord8)}.octl i.v{border:1px dashed var(--nord3);background:var(--surface)}
+.prc dl{grid-template-columns:max-content minmax(0,1fr);margin:0;font-size:15px;gap:4px 12px}
+.prc dd{font-family:var(--mono)}
+@media(max-width:520px){.prc dl{grid-template-columns:max-content minmax(0,1fr)}.prc dd{margin:0}}
+.psz{height:12px;background:var(--surface);border-radius:6px;overflow:hidden}
+.psz div{height:100%;background:var(--nord8);min-width:3px}
+.rule{font-size:15px;background:color-mix(in srgb,var(--nord8) 16%,var(--bg));border-radius:10px;padding:8px 12px;margin:0}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <p style="margin:0 0 8px" id="back"><a href="index.html">← Übersicht</a></p>
+  <h1>Interne und externe IP-Adressen</h1>
+  <p class="lead">Warum Ihr Laptop zu Hause dieselbe Adresse haben darf wie Millionen andere, und wie das extrem viele öffentliche Adressen spart.</p>
+</div></header>
+<nav class="toc" aria-label="Inhalt">
+  <a href="#knapp">Zu wenig Adressen</a><a href="#strasse">Strasse ohne und mit NAT</a><a href="#welt">Hochrechnung</a><a href="#gleich">Zweimal dieselbe Adresse</a><a href="#ports">Port-Labor</a><a href="#provider">Provider-NAT</a><a href="#privat">Private Bereiche</a><a href="#sortieren">Privat oder öffentlich?</a><a href="#preis">Preis und IPv6</a><a href="#uebungen">Übungen</a><a href="#quiz">Quiz</a><a href="#glossar">Glossar</a>
+</nav>
+
+<section class="band" id="start"><div class="wrap">
+  <div class="hero">
+    <div class="adr priv-c">
+      <span class="pill">intern · privat</span>
+      <div class="big">192.168.1.23</div>
+      <ul>
+        <li>gilt nur im eigenen Heim- oder Schulnetz</li>
+        <li>darf sich in jedem Netz wiederholen</li>
+        <li>vergibt Ihr Router, kostet nichts</li>
+      </ul>
+    </div>
+    <div class="adr pub-c">
+      <span class="pill">extern · öffentlich</span>
+      <div class="big">198.51.100.7</div>
+      <ul>
+        <li>gilt im ganzen Internet</li>
+        <li>muss weltweit einmalig sein</li>
+        <li>vergibt Ihr Internetanbieter, ist knapp</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:18px">Die Grundlagen kennen Sie aus der <a href="einfuehrung.html#adressen">Einführung</a>: Ihr Gerät hat eine interne Adresse, und der Router tritt mit seiner externen Adresse für alle auf (NAT). Diese Seite zeigt, <b>warum</b> das so gemacht wird: Ohne diesen Trick wären die Adressen im Internet schon lange aufgebraucht.</p>
+  <p class="merk">Intern dürfen sich Adressen <span class="ip" style="background:color-mix(in srgb,var(--nord8) 45%,transparent);border-radius:6px;padding:0 6px">wiederholen</span>, extern müssen sie <span class="ip">einmalig</span> sein. Darum braucht ein ganzer Haushalt nur eine einzige öffentliche Adresse.</p>
+</div></section>
+
+<section class="band alt" id="knapp"><div class="wrap">
+  <h2>Das Problem: Zu wenig Adressen</h2>
+  <p>Eine IPv4-Adresse besteht aus 32 Bit. Damit gibt es genau 2<sup>32</sup> = <b>4'294'967'296</b> verschiedene Adressen, also rund 4,3 Milliarden. Das klingt nach viel. Aber es leben über 8 Milliarden Menschen auf der Erde, und viele davon haben Handy, Laptop, Tablet, Fernseher und Uhr.</p>
+  <div class="bars" aria-label="Vergleich der Anzahl Adressen und Menschen">
+    <div class="barrow"><div class="lb">Alle IPv4-Adressen<small>2³² ≈ 4,3 Mrd</small></div><div class="track"><div class="fill" style="width:52%;--c:var(--nord9)"></div></div></div>
+    <div class="barrow"><div class="lb">davon im Internet nutzbar<small>≈ 3,7 Mrd</small></div><div class="track"><div class="fill" style="width:45%;--c:var(--nord14)"></div></div></div>
+    <div class="barrow"><div class="lb">Menschen auf der Erde<small>&gt; 8 Mrd</small></div><div class="track"><div class="fill" style="width:100%;--c:var(--nord13)"></div></div></div>
+  </div>
+  <p>Nicht einmal alle 4,3 Milliarden sind im Internet brauchbar. Ganze Blöcke sind für Spezialaufgaben reserviert. Tippen Sie in der Karte auf ein Feld: Jedes Feld steht für alle Adressen, die mit derselben ersten Zahl beginnen, also je 16'777'216 Adressen.</p>
+  <div class="space">
+    <div>
+      <div class="tiles" id="tiles" role="group" aria-label="IPv4-Adressraum in 256 Blöcken"></div>
+      <ul class="leg">
+        <li><i style="background:color-mix(in srgb,var(--nord14) 70%,var(--figbg))"></i>öffentlich</li>
+        <li><i style="background:var(--nord8)"></i>privat</li>
+        <li><i style="background:var(--nord12)"></i>Provider-NAT</li>
+        <li><i style="background:color-mix(in srgb,var(--nord15) 55%,var(--figbg))"></i>Multicast</li>
+        <li><i style="background:var(--surface2)"></i>reserviert, speziell</li>
+      </ul>
+    </div>
+    <div>
+      <div class="tinfo" id="tinfo" aria-live="polite"></div>
+      <ul class="time">
+        <li><b>1981</b><span>IPv4 wird festgelegt. Damals gab es nur wenige hundert Computer im Netz.</span></li>
+        <li><b>1996</b><span>Die privaten Bereiche werden reserviert. Sie dürfen in jedem lokalen Netz wiederverwendet werden.</span></li>
+        <li><b>2011</b><span>Die zentrale Vergabestelle IANA verteilt ihre letzten freien Blöcke an die fünf Regionen der Welt.</span></li>
+        <li><b>2019</b><span>Die Vergabestelle für Europa (RIPE NCC), also auch für die Schweiz, hat keine freien IPv4-Adressen mehr.</span></li>
+      </ul>
+    </div>
+  </div>
+  <p class="merk">Die privaten Bereiche sind nur ein winziger Teil des Adressraums, rund 0,4 Prozent. Trotzdem stecken weltweit Milliarden Geräte darin, weil jedes Netz sie <span class="ip" style="background:color-mix(in srgb,var(--nord8) 45%,transparent);border-radius:6px;padding:0 6px">von Neuem</span> benutzt.</p>
+</div></section>
+
+<section class="band" id="strasse"><div class="wrap">
+  <h2>Eine Strasse ohne und mit NAT</h2>
+  <p>Stellen Sie eine Strasse zusammen und zählen Sie, wie viele öffentliche Adressen gebraucht werden. Grün heisst: Diese Adresse muss im Internet einmalig sein. Blau heisst: Diese Adresse gilt nur im Haus.</p>
+  <div class="ctlrow">
+    <div class="scen" role="group" aria-label="Modus" id="smode"><button type="button" data-m="0">Ohne NAT</button><button type="button" data-m="1">Mit NAT</button></div>
+    <div class="rng"><label for="sh">Haushalte <output id="sho"></output></label><input type="range" id="sh" min="2" max="12" value="6"></div>
+    <div class="rng"><label for="sd">Geräte pro Haushalt <output id="sdo"></output></label><input type="range" id="sd" min="1" max="8" value="5"></div>
+  </div>
+  <div class="street">
+    <div class="houses" id="houses"></div>
+    <div class="count" aria-live="polite">
+      <div class="small">Öffentliche Adressen in Gebrauch</div>
+      <div class="n" id="scount"></div>
+      <div class="chips" id="schips" aria-hidden="true"></div>
+      <div class="save" id="ssave"></div>
+      <p class="small" id="shint" style="margin:0"></p>
+    </div>
+  </div>
+  <p class="cap" style="margin-top:12px">Tippen Sie auf ein Gerät. Mit NAT sehen Sie dann, wie oft dieselbe private Adresse in der Strasse vorkommt.</p>
+</div></section>
+
+<section class="band alt" id="welt"><div class="wrap">
+  <h2>Hochrechnung auf die ganze Welt</h2>
+  <p>Jetzt dasselbe im Grossen. Die Zahlen sind Annahmen, die Sie selbst verändern können. Die gestrichelte Linie ist die Grenze: Mehr als rund 3,7 Milliarden öffentliche Adressen gibt es nicht.</p>
+  <div class="calc">
+    <div style="display:grid;gap:14px">
+      <div class="rng"><label for="wh">Internetanschlüsse weltweit <output id="who"></output></label><input type="range" id="wh" min="200" max="3000" step="100" value="1500"><p class="hint">Haushalte, Firmen, Schulen, Spitäler, Mobilfunkkunden …</p></div>
+      <div class="rng"><label for="wd">Geräte pro Anschluss <output id="wdo"></output></label><input type="range" id="wd" min="1" max="20" value="8"><p class="hint">Handys, Laptops, Fernseher, aber auch Kassen, Kameras, Sensoren</p></div>
+      <div class="rng"><label for="wc">Anschlüsse pro öffentlicher Adresse <output id="wco"></output></label><input type="range" id="wc" min="1" max="64" value="1"><p class="hint">1 = jeder Router hat eine eigene Adresse. Mehr als 1 = der Internetanbieter teilt eine Adresse zusätzlich (Provider-NAT, siehe unten).</p></div>
+    </div>
+    <div>
+      <div class="bars" id="wbars" style="margin-top:4px"></div>
+      <div class="verdict" id="wverd" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="gleich"><div class="wrap">
+  <h2>Zweimal 192.168.1.23: Warum das klappt</h2>
+  <p>Familie Meier in Bern und Familie Rossi in Lugano haben beide einen Laptop mit der Adresse <code>192.168.1.23</code>. Beide rufen gleichzeitig dieselbe Webseite auf. Gehen Sie Schritt für Schritt durch.</p>
+  <div class="net2" id="gnet"></div>
+  <div class="simg">
+    <div class="panel">
+      <div class="stepno" id="gno"></div>
+      <h3 id="gt"></h3>
+      <p id="gx"></p>
+      <div id="gpkt"></div>
+      <div class="dots" id="gdots" role="group" aria-label="Schritte"></div>
+      <div class="ctl"><button class="btn" id="gprev" type="button">← Zurück</button><button class="btn pri" id="gnext" type="button">Weiter →</button></div>
+    </div>
+    <div>
+      <h3>NAT-Tabellen der beiden Router</h3>
+      <div class="natt" id="gtabs"></div>
+      <p class="legend">Jeder Router führt seine eigene Tabelle. Die beiden wissen nichts voneinander, und das müssen sie auch nicht.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="ports"><div class="wrap">
+  <h2>Port-Labor: Wie viele Geräte passen hinter eine Adresse?</h2>
+  <p>Hinter einer öffentlichen Adresse sitzen viele Geräte, und jedes hat viele Verbindungen offen: eine Webseite allein öffnet oft ein Dutzend. Der Router unterscheidet sie an der <b>Portnummer</b>. Ein Port ist eine 16-Bit-Zahl, es gibt also 65'536 davon. Öffnen Sie Verbindungen und schauen Sie in die NAT-Tabelle.</p>
+  <div class="plab">
+    <div style="display:grid;gap:14px">
+      <div class="pbtns" id="pbtns"></div>
+      <div>
+        <div class="small" style="display:flex;justify-content:space-between;gap:8px"><span>Belegte externe Ports</span><span id="pmeterl" style="font-family:var(--mono)"></span></div>
+        <div class="meter" aria-hidden="true"><div id="pmeter"></div></div>
+      </div>
+      <div class="box info" id="pmsg" aria-live="polite"><b>So geht's</b>Tippen Sie auf ein Gerät. Es öffnet eine Verbindung zu einem Server im Internet.</div>
+      <button class="btn" id="preset" type="button" style="justify-self:start">Tabelle leeren</button>
+    </div>
+    <div>
+      <h3>NAT-Tabelle des Routers <code>198.51.100.7</code></h3>
+      <div class="scroll"><table class="ptab"><thead><tr><th>Intern (Gerät:Port)</th><th>Extern (Router:Port)</th><th>Ziel</th></tr></thead><tbody id="ptab"></tbody></table></div>
+      <p class="legend" id="pmore"></p>
+    </div>
+  </div>
+  <p class="merk" style="margin-top:22px">Die öffentliche Adresse sagt: <span class="ip">welcher Haushalt</span>. Der Port sagt dem Router: <span class="ip" style="background:color-mix(in srgb,var(--nord8) 45%,transparent);border-radius:6px;padding:0 6px">welches Gerät, welche Verbindung</span>.</p>
+</div></section>
+
+<section class="band" id="provider"><div class="wrap">
+  <h2>Doppelt gespart: Provider-NAT</h2>
+  <p>Manche Internetanbieter, vor allem im Mobilfunk, gehen noch einen Schritt weiter. Ihr Router bekommt dann gar keine öffentliche Adresse, sondern wieder eine private aus dem Bereich <code>100.64.0.0</code> bis <code>100.127.255.255</code>. Erst ein grosser Router beim Anbieter übersetzt ein zweites Mal. Fachleute nennen das Carrier-Grade NAT (CGNAT).</p>
+  <div class="stages">
+    <div class="stg priv-c"><div class="num">Stufe 1 · bei Ihnen</div><h3>Ihre Geräte</h3><p>Laptop, Handy und Tablet haben private Adressen.</p><div class="big">192.168.1.23<br>192.168.1.24<br>192.168.1.25</div></div>
+    <div class="stg cg-c"><div class="num">Stufe 2 · Ihr Router</div><h3>NAT Nummer 1</h3><p>Ihr Router übersetzt auf eine Adresse des Anbieters, die auch nicht öffentlich ist.</p><div class="big">100.64.12.7</div></div>
+    <div class="stg cg-c"><div class="num">Stufe 3 · beim Anbieter</div><h3>NAT Nummer 2</h3><p>Der Anbieter übersetzt die Adressen vieler Kundinnen und Kunden auf wenige öffentliche.</p><div class="big">100.64.12.7<br>100.64.12.8<br>100.64.12.9 …</div></div>
+    <div class="stg pub-c"><div class="num">Stufe 4 · Internet</div><h3>Eine öffentliche Adresse</h3><p>Im Internet treten viele Haushalte gemeinsam mit derselben Adresse auf.</p><div class="big">203.0.113.9</div></div>
+  </div>
+  <div class="two">
+    <div>
+      <h3>Was das bringt</h3>
+      <p>Teilen sich zum Beispiel 20 Anschlüsse eine öffentliche Adresse und hat jeder Anschluss 8 Geräte, dann reicht eine Adresse für 160 Geräte. Probieren Sie es in der <a href="#welt">Hochrechnung</a> mit dem dritten Regler aus.</p>
+      <p>Ob Sie selbst hinter Provider-NAT sitzen, finden Sie in Übung 2 heraus.</p>
+    </div>
+    <div class="box info"><b>Woran man es erkennt</b>Zeigt Ihr Router als eigene externe Adresse etwas mit <code>100.64.</code> bis <code>100.127.</code> (oder eine andere private Adresse), und zeigt eine Webseite wie «what is my ip» eine ganz andere Adresse, dann übersetzt Ihr Anbieter ein zweites Mal.</div>
+  </div>
+</div></section>
+
+<section class="band alt" id="privat"><div class="wrap">
+  <h2>Die drei privaten Bereiche auf einen Blick</h2>
+  <p>Nur diese drei Bereiche sind privat. Jedes Heim-, Schul- oder Firmennetz darf sie benutzen, so oft es will. Alles andere ist öffentlich oder für Spezialaufgaben reserviert.</p>
+  <p class="octl"><span><i class="f"></i>fest: daran erkennen Sie den Bereich</span><span><i class="v"></i>frei: vergibt das Netz selbst</span></p>
+  <div class="prg">
+    <div class="prc">
+      <h3>10.x.x.x</h3>
+      <div class="oct" aria-hidden="true"><b>10</b><i>.</i><span>0–255</span><i>.</i><span>0–255</span><i>.</i><span>0–255</span></div>
+      <p class="rule">Die erste Zahl ist <b>10</b>. Die anderen drei sind frei.</p>
+      <dl><dt>Von</dt><dd>10.0.0.0</dd><dt>Bis</dt><dd>10.255.255.255</dd><dt>Anzahl</dt><dd>16'777'216</dd><dt>Kurzform</dt><dd>10.0.0.0/8</dd></dl>
+      <div><div class="small">Grösse im Vergleich</div><div class="psz"><div style="width:100%"></div></div></div>
+      <p class="use">Grosse Netze: Firmen, Schulen, Spitäler, Universitäten</p>
+    </div>
+    <div class="prc">
+      <h3>172.16.x.x – 172.31.x.x</h3>
+      <div class="oct" aria-hidden="true"><b>172</b><i>.</i><span style="background:color-mix(in srgb,var(--nord8) 40%,var(--bg));border-style:solid;font-weight:600">16–31</span><i>.</i><span>0–255</span><i>.</i><span>0–255</span></div>
+      <p class="rule">Die erste Zahl ist <b>172</b> und die zweite liegt zwischen <b>16 und 31</b>.</p>
+      <dl><dt>Von</dt><dd>172.16.0.0</dd><dt>Bis</dt><dd>172.31.255.255</dd><dt>Anzahl</dt><dd>1'048'576</dd><dt>Kurzform</dt><dd>172.16.0.0/12</dd></dl>
+      <div><div class="small">Grösse im Vergleich</div><div class="psz"><div style="width:6.25%"></div></div></div>
+      <p class="use">Mittlere Netze, oft in Firmen und bei virtuellen Maschinen</p>
+    </div>
+    <div class="prc">
+      <h3>192.168.x.x</h3>
+      <div class="oct" aria-hidden="true"><b>192</b><i>.</i><b>168</b><i>.</i><span>0–255</span><i>.</i><span>0–255</span></div>
+      <p class="rule">Die ersten zwei Zahlen sind <b>192.168</b>. Nur die letzten zwei sind frei.</p>
+      <dl><dt>Von</dt><dd>192.168.0.0</dd><dt>Bis</dt><dd>192.168.255.255</dd><dt>Anzahl</dt><dd>65'536</dd><dt>Kurzform</dt><dd>192.168.0.0/16</dd></dl>
+      <div><div class="small">Grösse im Vergleich</div><div class="psz"><div style="width:0.39%"></div></div></div>
+      <p class="use">Heimnetze: fast jeder Heimrouter benutzt diesen Bereich</p>
+    </div>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div class="box info"><b>Achtung, knapp daneben ist öffentlich</b><code>172.15.0.1</code> und <code>172.32.0.1</code> sind öffentlich, weil die zweite Zahl nicht zwischen 16 und 31 liegt. Dasselbe gilt für <code>192.169.0.1</code> und <code>11.0.0.1</code>.</div>
+    <div class="box"><b>Nicht verwechseln</b><code>100.64.x.x</code> bis <code>100.127.x.x</code> gehört Ihrem Internetanbieter (Provider-NAT), und <code>169.254.x.x</code> gibt sich ein Gerät selbst, wenn kein DHCP-Server antwortet. Beides sind keine Bereiche für Ihr Heimnetz.</div>
+  </div>
+  <p class="cap" style="margin-top:14px">Die Kurzform mit Schrägstrich gibt an, wie viele Bit fest sind: /8 heisst, die ersten 8 Bit (die erste Zahl) sind fest. Mehr dazu im <a href="subnetting.html">Subnetting-Trainer</a>.</p>
+</div></section>
+
+<section class="band" id="sortieren"><div class="wrap">
+  <h2>Privat, öffentlich oder speziell?</h2>
+  <p>Testen Sie sich: Ordnen Sie jede Adresse zu. Die <a href="#privat">Übersicht oben</a> hilft. Achtung, es hat Fallen.</p>
+  <div class="sorts" id="sorts"></div>
+  <p class="ckres" id="sortres" aria-live="polite"></p>
+  <div class="chk">
+    <div class="field"><label for="chkin">Eigene Adresse prüfen</label><input id="chkin" value="172.20.4.1" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+    <div class="verdict" id="chkout" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="preis"><div class="wrap">
+  <h2>Der Preis von NAT und die eigentliche Lösung</h2>
+  <p>NAT ist ein sehr erfolgreicher Trick, aber eben ein Trick. Er hat Nebenwirkungen.</p>
+  <div class="grid">
+    <div class="card"><h3><span class="ic redbg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h13"/><path d="M12 7l5 5-5 5"/><path d="M20 4v16"/></svg></span>Von aussen geschlossen</h3><p>Kommt ein Paket von aussen, das niemand bestellt hat, weiss der Router nicht, für welches Gerät es ist. Wer einen Spielserver oder eine Kamera von unterwegs erreichen will, muss im Router eine <b>Portweiterleitung</b> einrichten.</p></div>
+    <div class="card"><h3><span class="ic yelbg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5s6 2 6 5"/></svg></span>Geteilte Adresse, geteilter Ruf</h3><p>Sperrt eine Webseite eine Adresse, weil jemand Unfug gemacht hat, trifft es alle dahinter, zum Beispiel die ganze Schule. Bei Provider-NAT sogar fremde Haushalte.</p></div>
+    <div class="card"><h3><span class="ic cgbg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span>Tricks für direkte Verbindungen</h3><p>Videotelefonie und Online-Spiele wollen Geräte direkt verbinden. Hinter NAT brauchen sie Hilfsserver, die zwischen den Routern vermitteln.</p></div>
+    <div class="card"><h3><span class="ic privbg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>Kein echter Schutz</h3><p>Weil Unbestelltes von aussen nicht durchkommt, wirkt NAT ein wenig wie ein Schutz. Eine <b>Firewall</b> ersetzt es aber nicht: Schadsoftware, die Sie selbst herunterladen, kommt trotzdem herein.</p></div>
+  </div>
+  <h3 style="margin-top:32px">Die eigentliche Lösung: IPv6</h3>
+  <p>IPv6-Adressen haben 128 statt 32 Bit, zum Beispiel <code>2001:db8:4f2a::1c3</code>. Damit gibt es 2<sup>128</sup> Adressen, eine Zahl mit 39 Stellen. Jedes Gerät kann wieder eine eigene, weltweit einmalige Adresse bekommen, und NAT wird überflüssig. Viele Netze, auch in der Schweiz, sprechen heute schon beide Versionen.</p>
+  <div class="scale">
+    <div class="card"><div class="small">IPv4</div><div class="big">≈ 4,3 × 10⁹</div><p style="margin:0">Wäre der ganze IPv4-Adressraum <b>1 Millimeter</b> lang …</p></div>
+    <div class="card"><div class="small">IPv6</div><div class="big">≈ 3,4 × 10³⁸</div><p style="margin:0">… dann wäre der IPv6-Adressraum etwa <b>8 Milliarden Lichtjahre</b> lang.</p></div>
+  </div>
+  <p class="small">Rechnung: IPv6 hat 2<sup>96</sup> ≈ 7,9 × 10<sup>28</sup>-mal mehr Adressen als IPv4. 7,9 × 10<sup>28</sup> mm sind 7,9 × 10<sup>25</sup> m, und ein Lichtjahr ist rund 9,5 × 10<sup>15</sup> m.</p>
+</div></section>
+
+<section class="band" id="uebungen"><div class="wrap">
+  <h2>Praktische Übungen</h2>
+  <p>Jetzt untersuchen Sie Ihr eigenes Netz. Wählen Sie aus, womit Sie arbeiten. Ihre Eingaben bleiben nur in Ihrem Browser.</p>
+  <div class="devsw" role="group" aria-label="Gerät wählen" id="uedev">
+    <button type="button" data-d="win"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5l7-1v7H3zM11 4l10-1.5V11H11zM3 12h7v7l-7-1zM11 12h10v8.5L11 19z"/></svg>Windows</button>
+    <button type="button" data-d="mac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Mac</button>
+    <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
+  </div>
+  <div id="exs"></div>
+</div></section>
+
+<section class="band alt" id="quiz"><div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px">
+    <h2>Testen Sie Ihr Wissen</h2>
+    <div><span class="score" id="score"></span> <button class="btn" id="qreset" type="button">Neu starten</button></div>
+  </div>
+  <div id="qs"></div>
+</div></section>
+
+<section class="band" id="glossar"><div class="wrap">
+  <h2>Glossar</h2>
+  <p>Alle Fachbegriffe dieser Seite mit Erklärung und Alltagsvergleich. Im Text können Sie jeden gepunktet unterstrichenen Begriff antippen.</p>
+  <div class="field" style="margin-bottom:16px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. Port" autocomplete="off"></div>
+  <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
+</div></section>
+
+<footer>Die IP-Adressen 198.51.100.x und 203.0.113.x sind für Beispiele reserviert. Die Adressen 192.168.x.x sind private Adressen, wie sie in fast jedem Heimnetz vorkommen, 100.64.x.x ist der Bereich für Provider-NAT. Zahlen zur Weltbevölkerung und zur Anzahl Geräte sind gerundet.</footer>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ST={};try{ST=JSON.parse(localStorage.getItem('nat-v1'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('nat-v1',JSON.stringify(ST))}catch(e){}};
+const nf=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,"'");
+const dc=(x,d)=>x.toFixed(d).replace('.',',');
+
+/* ---------- Begriffe ---------- */
+const G=[
+ {k:'Adressraum',m:'Adressraums?',d:'Alle Adressen, die es mit einer bestimmten Anzahl Bit geben kann. Bei IPv4 sind das 2 hoch 32, also rund 4,3 Milliarden.',v:'Alle Nummern, die es auf einem sechsstelligen Nummernschild geben kann.'},
+ {k:'APIPA',m:'APIPA',d:'Automatic Private IP Addressing. Findet ein Gerät keinen DHCP-Server, gibt es sich selbst eine Adresse aus 169.254.x.x. Damit kommt es nicht ins Internet.',v:'Ein Gast ohne Zimmerschlüssel, der sich ein Schild «Zimmer irgendwo» macht.'},
+ {k:'Bit',m:'Bit',d:'Kleinste Informationseinheit: 0 oder 1. Mit 32 Bit gibt es 2 hoch 32 verschiedene Kombinationen.',v:'Ein Lichtschalter: an oder aus.'},
+ {k:'DHCP',m:'DHCP(?:-Servers?)?',d:'Dynamic Host Configuration Protocol. Damit vergibt der Router automatisch interne IP-Adressen an die Geräte im Netz.',v:'Die Rezeption im Hotel, die Ihnen beim Einchecken eine Zimmernummer gibt.'},
+ {k:'Firewall',m:'Firewalls?',d:'Filter, der nach Regeln entscheidet, welche Pakete durchgelassen werden. Steckt oft im Router oder im Betriebssystem.',v:'Die Türsteherin mit Gästeliste.'},
+ {k:'HTTPS',m:'HTTPS',d:'Verschlüsselte Variante von HTTP für Webseiten. Server warten dafür normalerweise auf Port 443.',v:'Ein Brief in einem versiegelten Umschlag statt auf einer Postkarte.'},
+ {k:'IANA',m:'IANA',d:'Internet Assigned Numbers Authority. Die zentrale Stelle, die grosse Adressblöcke an die fünf regionalen Vergabestellen der Welt verteilt.',v:'Die Zentrale, die jeder Region ein Kontingent an Telefonnummern gibt.'},
+ {k:'Internetanbieter',m:'Internetanbieters?|Providers?',d:'Firma, die Ihren Anschluss ans Internet betreibt und Ihrem Router die öffentliche Adresse gibt. Auch Provider oder ISP genannt.',v:'Die Post, die Ihrem Haus eine Adresse am öffentlichen Strassennetz gibt.'},
+ {k:'IP-Adresse',m:'IP-Adressen?',d:'Adresse eines Geräts im Netz. Bei IPv4 vier Zahlen von 0 bis 255, zum Beispiel 192.168.1.23.',v:'Die Postadresse, an der ein Gerät gerade wohnt.'},
+ {k:'IPv4',m:'IPv4(?:-Adress(?:en?|raum|raums))?',d:'Die verbreitetste Version des Internet-Protokolls, mit 32-Bit-Adressen. Damit gibt es rund 4,3 Milliarden Adressen.',v:'Ein Telefonnummernplan, der für viel weniger Menschen gedacht war.'},
+ {k:'IPv6',m:'IPv6(?:-Adress(?:en?|raum|raums))?',d:'Die neuere Version des Internet-Protokolls, mit 128-Bit-Adressen. Es gibt so viele Adressen, dass jedes Gerät eine eigene öffentliche bekommen kann.',v:'Ein neuer Nummernplan, bei dem jedes Sandkorn eine Nummer bekommen könnte.'},
+ {k:'Loopback',m:'Loopback',d:'Die Adresse 127.0.0.1 (und der ganze Block 127.x.x.x). Ein Gerät spricht damit mit sich selbst; Pakete verlassen es nie.',v:'Sich selbst einen Zettel an den Kühlschrank kleben.'},
+ {k:'Multicast',m:'Multicast',d:'Pakete an eine ganze Gruppe von Geräten gleichzeitig. Dafür ist der Bereich 224.x.x.x bis 239.x.x.x reserviert.',v:'Ein Rundbrief an alle Mitglieder eines Vereins.'},
+ {k:'NAT',m:'NAT',d:'Network Address Translation. Der Router ersetzt die private Absenderadresse durch seine öffentliche und merkt sich in der NAT-Tabelle, wem die Antwort gehört.',v:'Der Hauswart, der alle Post unter der Hausadresse verschickt und Antworten an die richtige Wohnung bringt.'},
+ {k:'NAT-Tabelle',m:'NAT-Tabellen?',d:'Liste im Router: Welche interne Adresse mit welchem Port gehört zu welchem externen Port? So findet die Antwort zurück zum richtigen Gerät.',v:'Die Liste des Hauswarts: Antwort auf Brief Nr. 40001 geht an Wohnung 23.'},
+ {k:'Öffentliche IP-Adresse',m:'[Öö]ffentlichen? (?:IP-)?Adressen?|[Ee]xternen? (?:IP-)?Adressen?',d:'Adresse, die im ganzen Internet gilt und weltweit nur einmal vergeben ist. Ihr Router bekommt sie von Ihrem Internetanbieter.',v:'Die Hausadresse mit Strasse, Nummer und Ort.'},
+ {k:'Port',m:'Ports?|Portnummer',d:'16-Bit-Zahl (0 bis 65535), die eine Verbindung oder einen Dienst auf einem Gerät bezeichnet. Webserver warten zum Beispiel auf Port 443.',v:'Die Wohnungsnummer hinter der Hausadresse.'},
+ {k:'Portweiterleitung',m:'Portweiterleitung(?:en)?',d:'Regel im Router: Was von aussen an einem bestimmten Port ankommt, geht an ein bestimmtes Gerät im Heimnetz. Nötig, wenn ein Gerät von aussen erreichbar sein soll.',v:'Ein Schild beim Hauswart: Pakete für «Werkstatt» immer an Wohnung 5.'},
+ {k:'Private IP-Adresse',m:'[Pp]rivaten? (?:IP-)?Adressen?|[Ii]nternen? (?:IP-)?Adressen?|[Pp]rivaten? Bereiche?',d:'Adresse aus 10.x.x.x, 172.16.x.x bis 172.31.x.x oder 192.168.x.x. Sie gilt nur im lokalen Netz und darf in jedem Netz wiederverwendet werden.',v:'Die Wohnungsnummer: «Wohnung 3» gibt es in tausenden Häusern.'},
+ {k:'Provider-NAT',m:'Provider-NAT|Carrier-Grade NAT|CGNAT',d:'Zweite Übersetzung beim Internetanbieter: Die Router der Kundschaft bekommen Adressen aus 100.64.x.x bis 100.127.x.x, und erst der Anbieter übersetzt auf wenige öffentliche Adressen.',v:'Ein Wohnblock, in dem alle Häuser einer Siedlung eine gemeinsame Postadresse haben.'},
+ {k:'RIPE NCC',m:'RIPE NCC',d:'Die regionale Vergabestelle für IP-Adressen in Europa, im Nahen Osten und in Teilen Asiens, also auch für die Schweiz.',v:'Das regionale Amt, das Nummernkontingente an Firmen verteilt.'},
+ {k:'Router',m:'Routers?',d:'Gerät, das Netze verbindet. Der Heimrouter verbindet Ihr Heimnetz mit dem Internet und übersetzt dabei mit NAT die Adressen.',v:'Der Hauswart an der Haustür.'},
+ {k:'Server',m:'Webservers?|Servers?',d:'Computer, der Dienste anbietet, zum Beispiel Webseiten. Er braucht eine öffentliche Adresse, damit ihn alle erreichen.',v:'Ein Laden mit Adresse, zu dem alle Kundinnen und Kunden kommen können.'},
+ {k:'Traceroute',m:'Traceroute',d:'Werkzeug, das alle Router auf dem Weg zu einem Ziel auflistet. Unter Windows heisst der Befehl tracert.',v:'Die Liste aller Umsteigebahnhöfe einer Reise.'}];
+const GRE=new RegExp('(^|[^\\wÄÖÜäöü@./:-])('+G.map((g,i)=>`(?<g${i}>${g.m})`).join('|')+')(?![\\wÄÖÜäöü-])');
+const SKIP='svg,code,pre,button,input,select,label,h1,h2,h3,h4,summary,th,nav,.gt,.term,.ipad,.merk,.q,.stepno,.devsw,#gl,.tip,script,style,a,footer,.house,.tiles,.tinfo,.count,.pbtns,.ptab,.stg .big,.svv,.pkt,.sort .ch,.verdict,.bars,.time b,.leg,.adr .big,.pill,.scale .big';
+function terms(root){
+ const seen=new Set(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),list=[];
+ while(walk.nextNode())list.push(walk.currentNode);
+ list.forEach(n=>{let node=n;
+  for(;;){const m=GRE.exec(node.nodeValue);if(!m)break;const gi=+Object.keys(m.groups).find(k=>m.groups[k]!==undefined).slice(1);
+   const st=m.index+m[1].length,ln=m[2].length;
+   if(seen.has(gi)){node=node.splitText(st+ln);continue}
+   seen.add(gi);const w=node.splitText(st),rest=w.splitText(ln);
+   const b=document.createElement('button');b.type='button';b.className='gt';b.dataset.g=gi;b.textContent=w.nodeValue;b.setAttribute('aria-haspopup','dialog');w.replaceWith(b);node=rest}});
+}
+const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.appendChild(tip);
+let tipFor=null;
+function openTip(b){
+ const g=G[+b.dataset.g];tipFor=b;
+ tip.innerHTML=`<b></b><p></p><p class="tv"><span>Vergleich:</span> </p><button type="button" class="tx" aria-label="Schliessen">✕</button>`;
+ tip.querySelector('b').textContent=g.k;tip.querySelector('p').textContent=g.d;tip.querySelector('.tv').append(g.v);
+ tip.hidden=false;const r=b.getBoundingClientRect(),W=Math.min(340,innerWidth-24);tip.style.width=W+'px';
+ let x=Math.min(Math.max(12,r.left),innerWidth-W-12),y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px';
+ const h=tip.offsetHeight;if(y+h>innerHeight-8&&r.top-h-8>0)tip.style.top=(r.top-h-8)+'px';
+ tip.querySelector('.tx').onclick=closeTip;
+}
+function closeTip(){tip.hidden=true;if(tipFor)tipFor.focus();tipFor=null}
+document.addEventListener('click',e=>{const b=e.target.closest('.gt');if(b){e.stopPropagation();tipFor===b&&!tip.hidden?closeTip():openTip(b);return}if(!tip.hidden&&!tip.contains(e.target))closeTip()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden)closeTip()});
+addEventListener('scroll',()=>{if(!tip.hidden){tip.hidden=true;tipFor=null}},{passive:true});
+function rGl(){
+ const q=($('#glq').value||'').trim().toLowerCase();
+ const L=G.filter(g=>!q||(g.k+' '+g.d+' '+g.v).toLowerCase().includes(q)).sort((a,b)=>a.k.localeCompare(b.k,'de'));
+ const gl=$('#gl');gl.innerHTML='';
+ L.forEach(g=>{const c=document.createElement('div');c.className='gcard';c.innerHTML='<h3></h3><p></p><p class="tv"><span>Vergleich:</span> </p>';c.querySelector('h3').textContent=g.k;c.querySelector('p').textContent=g.d;c.querySelector('.tv').append(g.v);gl.appendChild(c)});
+ $('#glnone').hidden=L.length>0;
+}
+$('#glq').addEventListener('input',rGl);rGl();
+
+
+/* ---------- Adressraum ---------- */
+const BL=16777216;
+function blk(n){
+ if(n===0)return{c:'spec',t:'Reserviert',d:'0.x.x.x bedeutet «dieses Netz» oder «noch keine Adresse». Ein Gerät, das per DHCP erst nach einer Adresse fragt, schreibt 0.0.0.0 als Absender. Im Internet nicht nutzbar.'};
+ if(n===10)return{c:'priv',t:'Privat',d:'Der ganze Block 10.x.x.x ist privat: 16\'777\'216 Adressen, die jede Firma, jede Schule und jedes Heimnetz für sich wiederverwenden darf.'};
+ if(n===100)return{c:'part',pc:'var(--nord12)',pp:'25%',t:'Teilweise Provider-NAT',d:'100.64.x.x bis 100.127.x.x (ein Viertel dieses Blocks, 4\'194\'304 Adressen) ist für Provider-NAT reserviert. Der Rest von 100.x.x.x ist öffentlich.'};
+ if(n===127)return{c:'spec',t:'Loopback',d:'127.x.x.x ist für Loopback reserviert: Das Gerät spricht mit sich selbst. Über 16 Millionen Adressen für eine einzige Aufgabe, ein Erbe aus der Anfangszeit.'};
+ if(n===169)return{c:'part',pc:'var(--surface2)',pp:'10%',t:'Teilweise speziell',d:'169.254.x.x vergibt sich ein Gerät selbst, wenn kein DHCP-Server antwortet (APIPA). Das ist ein 256stel dieses Blocks, der Rest ist öffentlich.'};
+ if(n===172)return{c:'part',pc:'var(--nord8)',pp:'12%',t:'Teilweise privat',d:'172.16.x.x bis 172.31.x.x ist privat, ein Sechzehntel dieses Blocks (1\'048\'576 Adressen). 172.15 und 172.32 sind schon öffentlich.'};
+ if(n===192)return{c:'part',pc:'var(--nord8)',pp:'10%',t:'Teilweise privat',d:'192.168.x.x ist privat: nur 65\'536 Adressen, ein 256stel dieses Blocks, und trotzdem der bekannteste Bereich, weil fast jeder Heimrouter ihn benutzt. Auch 192.0.2.x ist reserviert, für Beispiele in Büchern.'};
+ if(n>=224&&n<=239)return{c:'multi',t:'Multicast',d:'224.x.x.x bis 239.x.x.x ist für Multicast reserviert: Pakete an eine ganze Gruppe von Geräten. 16 Blöcke, also über 268 Millionen Adressen, die kein Gerät als eigene Adresse bekommt.'};
+ if(n>=240)return{c:'spec',t:'Reserviert',d:'240.x.x.x bis 255.x.x.x war «für die Zukunft» reserviert und wird im Internet nicht benutzt. 255.255.255.255 ist die Broadcast-Adresse an alle im lokalen Netz.'};
+ const ex=n===198?' Ein kleiner Teil, 198.51.100.x, ist für Beispiele reserviert; darum kommt er auf dieser Seite vor.':n===203?' Ein kleiner Teil, 203.0.113.x, ist für Beispiele reserviert; darum kommt er auf dieser Seite vor.':'';
+ return{c:'',t:'Öffentlich',d:`Diese Adressen sind an Internetanbieter, Firmen, Hochschulen und Behörden auf der ganzen Welt vergeben. Jede davon gibt es nur einmal.${ex}`};
+}
+let tsel=ST.tile;
+function rTiles(){
+ const el=$('#tiles');let h='';
+ for(let n=0;n<256;n++){const b=blk(n);h+=`<button type="button" class="tile ${b.c}" data-n="${n}" aria-pressed="${n===tsel}" aria-label="${n}.x.x.x: ${b.t}" style="${b.pc?`--pc:${b.pc};--pp:${b.pp}`:''}"><span>${n}</span></button>`}
+ el.innerHTML=h;
+ el.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{tsel=+b.dataset.n;ST.tile=tsel;save();el.querySelectorAll('.tile').forEach(x=>x.setAttribute('aria-pressed',x===b));rInfo()});
+ rInfo();
+}
+function rInfo(){
+ const el=$('#tinfo');
+ if(tsel===undefined||tsel===null){
+  const usable=BL*(221-.25-1/16-1/256-1/256);
+  el.innerHTML=`<p class="small">Zusammengezählt</p><p class="big">≈ ${dc(usable/1e9,2)} Mrd</p><p>öffentlich nutzbare Adressen. Privat sind nur 17'891'328 Adressen, rund 0,4 Prozent.</p><p class="small">Tippen Sie auf ein Feld, um mehr über diesen Block zu erfahren.</p>`;return}
+ const b=blk(tsel);
+ el.innerHTML=`<p class="small">Block</p><p class="big">${tsel}.0.0.0 – ${tsel}.255.255.255</p><p><b>${b.t}</b> · 16'777'216 Adressen</p><p>${b.d}</p>`;
+}
+rTiles();
+
+/* ---------- Strasse ---------- */
+const FAM=['Meier','Rossi','Keller','Favre','Bianchi','Huber','Rochat','Brunner','Gerber','Moser','Schmid','Weber'];
+const DEV=['Laptop','Handy','Tablet','Fernseher','Konsole','Drucker','Uhr','Lautsprecher'];
+const pubIP=i=>i<254?'203.0.113.'+(i+1):'198.51.100.'+(i-253);
+let sm=ST.sm===0?0:1,ssel=null;
+function rStreet(){
+ const H=+$('#sh').value,D=+$('#sd').value;$('#sho').textContent=H;$('#sdo').textContent=D;
+ $$('#smode button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===sm));
+ let h='',k=0;
+ for(let i=0;i<H;i++){
+  h+=`<div class="house"><h4><span>Haus ${i+1}</span><span>${FAM[i]}</span></h4>`;
+  h+=sm?`<div class="rtr pub"><span>Router</span><code>${pubIP(i)}</code></div>`:`<div class="rtr"><span>Router</span><span class="small">leitet nur weiter</span></div>`;
+  h+='<div class="devs">';
+  for(let j=0;j<D;j++){
+   const ip=sm?'192.168.1.'+(20+j):pubIP(k);k++;
+   const same=sm&&ssel&&ssel.ip===ip;
+   h+=`<button type="button" class="dev ${sm?'priv':'pub'}${same?' same':''}" data-ip="${ip}" data-n="${DEV[j]}" data-f="${FAM[i]}"><span>${DEV[j]}</span><code>${ip}</code></button>`}
+  h+='</div></div>'}
+ $('#houses').innerHTML=h;
+ const all=H*D,n=sm?H:all;
+ $('#scount').innerHTML=`${n} <small>von ${all} Geräten</small>`;
+ $('#schips').innerHTML=Array.from({length:all},(_,i)=>`<i class="${i<n?'':'off'}"></i>`).join('');
+ $('#ssave').textContent=sm?`Gespart: ${all-n} Adressen (${Math.round((all-n)/all*100)} %)`:`Mit NAT wären es nur ${H}.`;
+ if(ssel&&sm){const c=$$('#houses .dev.same').length;$('#shint').innerHTML=`<b>${ssel.ip}</b> kommt in dieser Strasse ${c}-mal vor. Kein Problem: Die Adresse verlässt das Haus nie, nach draussen spricht immer der Router.`}
+ else if(ssel&&!sm){$('#shint').innerHTML=`${ssel.n} bei ${ssel.f}: <b>${ssel.ip}</b>. Diese Adresse darf es auf der ganzen Welt kein zweites Mal geben.`}
+ else $('#shint').textContent=sm?'Nur jeder Router braucht eine öffentliche Adresse. Die Geräte dahinter haben private Adressen, in jedem Haus dieselben.':'Jedes Gerät braucht eine eigene, weltweit einmalige Adresse.';
+ $$('#houses .dev').forEach(b=>b.onclick=()=>{ssel={ip:b.dataset.ip,n:b.dataset.n,f:b.dataset.f};rStreet();const f=$(`#houses .dev[data-ip="${ssel.ip}"][data-f="${ssel.f}"]`);if(f)f.focus()});
+}
+$$('#smode button').forEach(b=>b.onclick=()=>{sm=+b.dataset.m;ST.sm=sm;save();ssel=null;rStreet()});
+['#sh','#sd'].forEach(s=>$(s).addEventListener('input',()=>{ssel=null;rStreet()}));
+rStreet();
+
+/* ---------- Hochrechnung ---------- */
+const LIM=3700;
+const fmt=m=>m>=1000?dc(m/1000,1)+' Mrd':m>=1?nf(m)+' Mio':nf(m*1e6);
+function rWorld(){
+ const H=+$('#wh').value,D=+$('#wd').value,C=+$('#wc').value;
+ $('#who').textContent=fmt(H);$('#wdo').textContent=D;$('#wco').textContent=C;
+ const rows=[['Ohne NAT','jedes Gerät eine Adresse',H*D,'--nord9'],['Mit NAT','jeder Router eine Adresse',H,'--nord14']];
+ if(C>1)rows.push(['Mit NAT und Provider-NAT',C+' Anschlüsse teilen sich eine',H/C,'--nord12']);
+ const mx=Math.max(H*D,LIM)*1.08,lp=LIM/mx*100;
+ $('#wbars').innerHTML=rows.map(r=>{const w=r[2]/mx*100,over=r[2]>LIM,out=w<28;return`<div class="barrow"><div class="lb">${r[0]}<small>${r[1]}</small></div><div class="track"><div class="limit" style="left:${lp}%"></div><div class="fill${over?' over':''}${out?' out':''}" style="width:${Math.max(w,.4)}%;--c:var(${r[3]})"><span>${fmt(r[2])}</span></div></div></div>`}).join('')+'<p class="hint" style="color:var(--nord11);font-weight:600">┆ gestrichelte Linie: Grenze von rund 3,7 Mrd nutzbaren IPv4-Adressen</p>';
+ const o=H*D,v=$('#wverd');let s;
+ if(o<=LIM){v.className='verdict';s=`Mit diesen Annahmen würde es sogar ohne NAT reichen. Erhöhen Sie die Zahl der Geräte: Heute hat fast jede Person mehrere.`}
+ else if(H<=LIM){v.className='verdict';s=`Ohne NAT bräuchte es ${fmt(o)} öffentliche Adressen, ${dc(o/LIM,1)}-mal mehr als es gibt. Mit NAT reichen ${fmt(H)}: NAT spart hier den Faktor ${D}.`+(C>1?` Mit Provider-NAT sind es sogar nur ${fmt(H/C)}.`:'')}
+ else if(H/C<=LIM){v.className='verdict r';s=`Sogar mit NAT reicht es nicht: ${fmt(H)} Anschlüsse sind mehr als 3,7 Mrd. Erst Provider-NAT bringt es auf ${fmt(H/C)}.`}
+ else{v.className='verdict e';s=`Selbst mit NAT${C>1?' und Provider-NAT':''} sind es ${fmt(H/C)} Adressen, mehr als es gibt. ${C>1?'Teilen Sie die Adressen noch stärker':'Schieben Sie den dritten Regler nach rechts (Provider-NAT)'}, oder wechseln Sie zu IPv6.`}
+ v.innerHTML=s+'<span class="small" style="display:block;font-weight:400;margin-top:6px">In Wirklichkeit braucht es noch mehr: Auch Server, Firmen und die Netze der Anbieter brauchen öffentliche Adressen, und sie sind ungleich über die Welt verteilt.</span>';
+}
+['#wh','#wd','#wc'].forEach(s=>$(s).addEventListener('input',rWorld));
+rWorld();
+
+/* ---------- Zweimal dieselbe Adresse ---------- */
+const GN={
+ LB:{x:120,y:110,n:'Laptop Meier',s:'192.168.1.23'},
+ RB:{x:345,y:110,n:'Router Bern',s:'aussen 198.51.100.7'},
+ LL:{x:120,y:350,n:'Laptop Rossi',s:'192.168.1.23'},
+ RL:{x:345,y:350,n:'Router Lugano',s:'aussen 203.0.113.50'},
+ I:{x:625,y:230,n:'Router im Internet',s:''},
+ S:{x:870,y:230,n:'Webserver',s:'203.0.113.80'}};
+const GL={b1:['LB','RB'],b2:['RB','I'],l1:['LL','RL'],l2:['RL','I'],s:['I','S']};
+const TB={i:'192.168.1.23:51000',e:'198.51.100.7:40001'},TL={i:'192.168.1.23:51000',e:'203.0.113.50:40001'};
+const GS=[
+ {t:'Ausgangslage',x:'Beide Laptops haben die Adresse 192.168.1.23. In ihrem eigenen Haus ist sie einmalig, und nur dort gilt sie. Die beiden Router haben je eine eigene öffentliche Adresse.',act:['LB','LL']},
+ {t:'Bern: Der Laptop schickt eine Anfrage',x:'Der Laptop schreibt seine private Adresse als Absender auf das Paket. Die Zahl nach dem Doppelpunkt ist der Port: die Nummer dieser Verbindung.',act:['LB'],links:['b1'],env:['b1'],p:{h:'Paket von Meier',a:'192.168.1.23:51000',z:'203.0.113.80:443'}},
+ {t:'Router Bern tauscht den Absender',x:'Bevor das Paket ins Internet geht, ersetzt der Router die private Absenderadresse durch seine öffentliche und wählt einen freien Port. In seiner NAT-Tabelle notiert er, wem dieser Port gehört.',act:['RB'],links:['b2'],env:['b2'],p:{h:'Paket von Meier',a:'198.51.100.7:40001',z:'203.0.113.80:443',ca:1},tb:[TB],nb:1},
+ {t:'Lugano: genau dasselbe',x:'Der Laptop in Lugano schickt ein Paket mit genau demselben Absender, sogar mit demselben Port. Er weiss ja nichts von Bern, und er muss es auch nicht.',act:['LL'],links:['l1'],env:['l1'],p:{h:'Paket von Rossi',a:'192.168.1.23:51000',z:'203.0.113.80:443'},tb:[TB]},
+ {t:'Router Lugano tauscht den Absender',x:'Auch dieser Router setzt seine eigene öffentliche Adresse ein. Zufällig wählt er ebenfalls Port 40001. Das stört nicht, weil die Adressen verschieden sind.',act:['RL'],links:['l2'],env:['l2'],p:{h:'Paket von Rossi',a:'203.0.113.50:40001',z:'203.0.113.80:443',ca:1},tb:[TB],tl:[TL],nl:1},
+ {t:'Der Server sieht zwei verschiedene Absender',x:'Beim Webserver kommen zwei Anfragen an. Für ihn sind es zwei ganz verschiedene Absender. Die Adresse 192.168.1.23 sieht er nie.',act:['S'],links:['b2','l2','s'],env:['s'],sv:1,tb:[TB],tl:[TL]},
+ {t:'Die Antworten gehen an die öffentlichen Adressen',x:'Der Server antwortet an die Adressen, die er gesehen hat. Die Router im Internet finden den Weg, weil es jede öffentliche Adresse nur einmal gibt.',act:['RB','RL'],links:['s','b2','l2'],env:['b2','l2'],p:{h:'Antwort an Meier',a:'203.0.113.80:443',z:'198.51.100.7:40001'},tb:[TB],tl:[TL]},
+ {t:'Die Router schauen in ihre Tabellen',x:'Router Bern liest: Port 40001 gehört zu 192.168.1.23:51000. Er setzt die private Adresse wieder als Ziel ein. Router Lugano macht dasselbe mit seiner eigenen Tabelle. Beide Antworten landen beim richtigen Laptop.',act:['LB','LL'],links:['b1','l1'],env:['b1','l1'],p:{h:'Antwort an Meier',a:'203.0.113.80:443',z:'192.168.1.23:51000',cz:1},tb:[TB],tl:[TL],hb:1,hl:1},
+ {t:'Und wenn jemand von aussen 192.168.1.23 anschreibt?',x:'Ein Router im Internet bekommt ein Paket an 192.168.1.23. Aber welches? Es gibt Millionen davon. Private Adressen haben im Internet keinen Weg, darum wird das Paket verworfen. Genau deshalb dürfen sie sich wiederholen.',act:[],drop:['I'],bad:['s'],qm:1,p:{h:'Paket direkt an eine private Adresse',a:'203.0.113.80:443',z:'192.168.1.23'},tb:[TB],tl:[TL]}];
+let gi=0;
+const ENV=(x,y)=>`<g class="env" transform="translate(${x-18},${y-13})"><rect width="36" height="26" rx="3"/><path d="M1 2l17 12 17-12"/></g>`;
+function gnet(s){
+ const act=new Set(s.act||[]),on=new Set(s.links||[]),bad=new Set(s.bad||[]),drop=new Set(s.drop||[]);
+ let h=`<svg viewBox="0 0 1000 460" role="img" aria-label="Zwei Heimnetze mit gleicher privater Adresse, Internet und Webserver">`;
+ h+=`<rect class="home" x="12" y="22" width="460" height="176" rx="18"/><text class="zone" x="30" y="48">Familie Meier, Bern · intern</text>`;
+ h+=`<rect class="home" x="12" y="262" width="460" height="176" rx="18"/><text class="zone" x="30" y="288">Familie Rossi, Lugano · intern</text>`;
+ h+=`<rect class="cloud" x="492" y="22" width="496" height="416" rx="40"/><text class="zone" x="512" y="48">Internet · extern</text>`;
+ Object.entries(GL).forEach(([k,[a,b]])=>{const A=GN[a],B=GN[b];h+=`<line class="ln ${bad.has(k)?'bad':on.has(k)?'on':''}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`});
+ Object.entries(GN).forEach(([k,n])=>{const w=k[0]==='R'?200:180,hh=n.s?76:56;h+=`<g class="nd ${act.has(k)?'act':''} ${drop.has(k)?'drop':''}"><rect class="bg" x="${n.x-w/2}" y="${n.y-hh/2}" width="${w}" height="${hh}" rx="14"/><text x="${n.x}" y="${n.y+(n.s?-6:6)}" text-anchor="middle">${n.n}</text>${n.s?`<text class="sm" x="${n.x}" y="${n.y+20}" text-anchor="middle">${n.s}</text>`:''}</g>`});
+ (s.env||[]).forEach(k=>{const[a,b]=GL[k],A=GN[a],B=GN[b];h+=ENV((A.x+B.x)/2,(A.y+B.y)/2-22)});
+ if(s.qm)h+=`<text class="qm" x="${GN.I.x}" y="${GN.I.y-48}" text-anchor="middle">? ? ?</text><text x="${GN.I.x}" y="${GN.I.y+58}" text-anchor="middle">✗ verworfen</text>`;
+ return h+'</svg>';
+}
+const fl=(lab,val,chg)=>`<div class="fl${chg?' chg':''}"><span>${lab}</span><code>${esc(val)}</code></div>`;
+const ntab=(name,rows,hiNew,hiUse)=>`<div class="arpc"><h4><span>${name}</span></h4>${rows&&rows.length?`<table class="arpt"><thead><tr><th>Intern</th><th>Extern</th></tr></thead><tbody>${rows.map(r=>`<tr class="${hiNew||hiUse?'new':''}"><td>${r.i}</td><td>${r.e}</td></tr>`).join('')}</tbody></table>`:'<p class="none">noch leer</p>'}</div>`;
+function rG(){
+ const s=GS[gi];
+ $('#gnet').innerHTML=gnet(s);
+ $('#gno').textContent=`Schritt ${gi+1} von ${GS.length}`;$('#gt').textContent=s.t;$('#gx').textContent=s.x;
+ $('#gpkt').innerHTML=s.p?`<div class="pkt"><div class="t">${s.p.h}</div><div class="flds">${fl('Absender',s.p.a,s.p.ca)}${fl('Ziel',s.p.z,s.p.cz)}</div></div>`:s.sv?`<div class="svv">Anfrage von 198.51.100.7:40001<br>Anfrage von 203.0.113.50:40001</div>`:'';
+ $('#gtabs').innerHTML=ntab('Router Bern',s.tb,s.nb,s.hb)+ntab('Router Lugano',s.tl,s.nl,s.hl);
+ $('#gdots').innerHTML=GS.map((_,i)=>`<button type="button" aria-label="Schritt ${i+1}" aria-current="${i===gi}">${i+1}</button>`).join('');
+ $$('#gdots button').forEach((b,i)=>b.onclick=()=>{gi=i;rG()});
+ $('#gprev').disabled=gi===0;$('#gnext').disabled=gi===GS.length-1;
+}
+$('#gprev').onclick=()=>{if(gi>0){gi--;rG()}};$('#gnext').onclick=()=>{if(gi<GS.length-1){gi++;rG()}};
+rG();
+
+/* ---------- Port-Labor ---------- */
+const PD=[{n:'Laptop',ip:'192.168.1.23',p0:51000},{n:'Handy',ip:'192.168.1.24',p0:51000},{n:'Konsole',ip:'192.168.1.25',p0:49700}];
+const PZ=['203.0.113.80:443','198.51.100.200:443','203.0.113.120:3478','198.51.100.90:443'];
+const PMAX=64512;
+let pr0=[],pnext=40001,pnew=0;PD.forEach(d=>d.p=d.p0);
+function open1(di,quiet){
+ if(pr0.length>=PMAX)return null;
+ const d=PD[di],lp=d.p;d.p+=1+Math.floor(Math.random()*7);if(d.p>65535)d.p=49152;
+ const r={d:di,i:d.ip+':'+lp,lp,e:'198.51.100.7:'+pnext,ep:pnext,z:PZ[Math.floor(Math.random()*PZ.length)]};
+ pnext++;if(pnext>65535)pnext=1024;
+ r.col=pr0.some(x=>x.lp===lp&&x.d!==di);pr0.push(r);return r;
+}
+function rP(msg){
+ $('#pbtns').innerHTML=PD.map((d,i)=>`<button class="btn" type="button" data-i="${i}"><span>${d.n} öffnet eine Verbindung</span><code>${d.ip}</code></button>`).join('')+`<button class="btn pri" type="button" data-i="all"><span>Die ganze Familie surft, streamt und spielt</span><code>+200</code></button>`;
+ $$('#pbtns button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.i==='all'){let n=0;for(let k=0;k<200;k++){if(open1(k%3))n++}pnew=n;rP(n?`<b>${n} neue Verbindungen</b>Eine Familie, die gleichzeitig streamt, spielt und surft, hat vielleicht einige hundert Verbindungen offen. Platz hätte es für rund 64'000. Darum passen problemlos dutzende Geräte hinter eine einzige öffentliche Adresse.`:'<b>Voll</b>Alle Ports sind belegt.');return}
+  const r=open1(+b.dataset.i);pnew=r?1:0;const d=PD[+b.dataset.i];
+  if(!r){rP('<b>Voll</b>Alle Ports sind belegt.');return}
+  rP(r.col?`<b>Gleicher Port, kein Problem</b>${d.n} benutzt intern zufällig denselben Port ${r.lp} wie ein anderes Gerät. Der Router gibt extern trotzdem einen eigenen Port (${r.ep}). So bleibt jede Zeile der Tabelle eindeutig.`:`<b>${d.n}: neue Verbindung</b>Der Router übersetzt <code>${r.i}</code> in <code>${r.e}</code>. Kommt eine Antwort an Port ${r.ep} zurück, weiss er, dass sie zu ${d.n} gehört.`)});
+ const L=pr0.slice(-8).reverse();
+ $('#ptab').innerHTML=L.length?L.map((r,k)=>`<tr class="${k<pnew?'new':''} ${r.col?'col':''}"><td class="ip">${r.i}</td><td>${r.e}</td><td>${r.z}</td></tr>`).join(''):'<tr><td colspan="3" style="font-family:var(--font)">Noch leer.</td></tr>';
+ $('#pmore').textContent=pr0.length>8?`Neueste zuoberst. Dazu ${nf(pr0.length-8)} ältere Zeilen.`:'Neueste zuoberst.';
+ $('#pmeter').style.width=Math.max(pr0.length/PMAX*100,pr0.length?.5:0)+'%';
+ $('#pmeterl').textContent=`${nf(pr0.length)} / ${nf(PMAX)}`;
+ if(msg)$('#pmsg').innerHTML=msg;
+}
+$('#preset').onclick=()=>{pr0=[];pnext=40001;pnew=0;PD.forEach(d=>d.p=d.p0);rP('<b>So geht\'s</b>Tippen Sie auf ein Gerät. Es öffnet eine Verbindung zu einem Server im Internet. Tipp: Lassen Sie zuerst den Laptop und dann das Handy eine Verbindung öffnen.')};
+rP();
+
+/* ---------- Privat, öffentlich, speziell ---------- */
+function cls(v){
+ const p=pIP(v);if(!p)return['bad','✗ Eine IPv4-Adresse hat vier Zahlen von 0 bis 255, getrennt durch Punkte.'];
+ const[a,b,c]=p;
+ if(a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168))return['priv','Privat. Gilt nur im lokalen Netz und darf in jedem Netz wiederverwendet werden. Ins Internet geht es nur über NAT.'];
+ if(a===100&&b>=64&&b<=127)return['spec','Speziell: Bereich für Provider-NAT. Weder öffentlich noch für Ihr Heimnetz gedacht; Ihr Internetanbieter übersetzt noch einmal.'];
+ if(a===127)return['spec','Speziell: Loopback. Das Gerät spricht mit sich selbst.'];
+ if(a===169&&b===254)return['spec','Speziell: Diese Adresse hat sich ein Gerät selbst gegeben, weil kein DHCP-Server geantwortet hat (APIPA).'];
+ if(a===0)return['spec','Speziell: 0.x.x.x heisst «dieses Netz» bzw. «noch keine Adresse».'];
+ if(a>=224&&a<=239)return['spec','Speziell: Multicast, für Pakete an eine Gruppe von Geräten.'];
+ if(a>=240)return['spec',p.join('.')==='255.255.255.255'?'Speziell: Broadcast an alle Geräte im lokalen Netz.':'Speziell: reservierter Bereich, im Internet nicht benutzt.'];
+ if((a===192&&b===0&&c===2)||(a===198&&b===51&&c===100)||(a===203&&b===0&&c===113))return['pub','Öffentlich, aber für Beispiele in Büchern und Lernmaterial reserviert, wie hier auf dieser Seite.'];
+ return['pub','Öffentlich. Diese Adresse gibt es weltweit nur einmal.'];
+}
+const SO=[
+ {a:'10.4.2.1',k:'priv',w:'Alles mit 10 am Anfang ist privat, über 16 Millionen Adressen. Grosse Firmen und Schulen benutzen diesen Bereich.'},
+ {a:'172.32.0.1',k:'pub',w:'Falle! Privat ist nur 172.16 bis 172.31. Mit 32 liegt die Adresse knapp daneben und ist öffentlich.'},
+ {a:'192.168.0.10',k:'priv',w:'Der bekannteste private Bereich, in fast jedem Heimnetz.'},
+ {a:'100.72.3.4',k:'spec',w:'100.64 bis 100.127 ist für Provider-NAT reserviert: nicht öffentlich, aber auch nicht für Ihr Heimnetz gedacht.'},
+ {a:'192.169.1.1',k:'pub',w:'Falle! 192.169 ist nicht 192.168. Die Adresse ist öffentlich.'},
+ {a:'127.0.0.1',k:'spec',w:'Loopback: Das Gerät spricht mit sich selbst. Diese Adresse verlässt das Gerät nie.'},
+ {a:'172.20.5.9',k:'priv',w:'172.20 liegt zwischen 172.16 und 172.31, also privat.'},
+ {a:'169.254.10.3',k:'spec',w:'Diese Adresse gibt sich ein Gerät selbst, wenn kein DHCP-Server antwortet (APIPA). Ins Internet kommt es damit nicht.'},
+ {a:'11.0.0.1',k:'pub',w:'Nur 10 ist privat. Schon 11 ist öffentlich.'}];
+const SOL={priv:'Privat',pub:'Öffentlich',spec:'Speziell'};
+ST.so=ST.so||{};
+function rSo(){
+ const el=$('#sorts');el.innerHTML='';let ok=0,n=0;
+ SO.forEach((s,i)=>{const p=ST.so[i],d=document.createElement('div');d.className='sort';
+  d.innerHTML=`<p><code>${s.a}</code></p><div class="ch">${Object.keys(SOL).map(k=>`<button type="button" data-k="${k}" class="${p?(k===s.k?'ok':k===p?'no':''):''}" ${p?'disabled':''}>${SOL[k]}</button>`).join('')}</div>${p?`<p class="why">${p===s.k?'✓ ':'✗ '}${s.w}</p>`:''}`;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{ST.so[i]=b.dataset.k;save();rSo()});
+  if(p){n++;if(p===s.k)ok++}el.appendChild(d)});
+ $('#sortres').innerHTML=n?`${ok} von ${n} richtig.${n===SO.length?' <button class="btn" type="button" id="soreset">Nochmals</button>':''}`:'';
+ const r=$('#soreset');if(r)r.onclick=()=>{ST.so={};save();rSo()};
+}
+const pIP=s=>{const p=String(s).trim().split('.');return p.length===4&&p.every(x=>/^\d{1,3}$/.test(x)&&+x<=255)?p.map(Number):null};
+function rChk(){const[c,t]=cls($('#chkin').value),o=$('#chkout');o.className='verdict'+(c==='spec'?' r':c==='bad'?' e':'');o.style.borderColor=c==='priv'?'var(--nord8)':'';o.style.background=c==='priv'?'color-mix(in srgb,var(--nord8) 18%,var(--bg))':'';o.textContent=t}
+$('#chkin').addEventListener('input',rChk);
+rSo();rChk();
+
+/* ---------- Übungen ---------- */
+const T=(title,lines)=>`<div class="term"><div class="bar"><span>${title}</span><span>Beispielausgabe</span></div><pre>${lines}</pre></div>`;
+const RES=(title,rows)=>`<div class="term"><div class="bar"><span>${title}</span><span>Beispielergebnis</span></div><pre>${rows}</pre></div>`;
+const hl=s=>`<span class="hl">${s}</span>`,pr=s=>`<span class="pr">C:\\&gt;</span> ${s}`,pm=s=>`<span class="pr">~ %</span> ${s}`;
+const MACW=(title,groups)=>`<div class="ipad macw"><div class="nav"><i></i><i></i><i></i><b>${title}</b></div>${groups.map(g=>`${g[0]?`<div class="grp">${g[0]}</div>`:''}<div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
+const PAD=(nav,groups)=>`<div class="ipad"><div class="nav"><span>‹ WLAN</span><b>${nav}</b><span></span></div>${groups.map(g=>`<div class="grp">${g[0]}</div><div class="rows">${g[1].map(r=>`<div class="row${r[2]?' hl':''}"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`).join('')}</div>`;
+const OPEN_TERM='Öffnen Sie das <b>Terminal</b>: Drücken Sie Befehlstaste (⌘) + Leertaste, tippen Sie <b>Terminal</b> und drücken Sie Enter.';
+const SP='<div style="height:10px"></div>';
+const WHAT=t=>RES(t+': Suche «what is my ip»',`Ihre öffentliche IP-Adresse:\n\n${hl('198.51.100.7')}`);
+const NETW=T('Eingabeaufforderung',pr('netstat -n')+`\n\nAktive Verbindungen\n\n  Proto  Lokale Adresse         Remoteadresse          Status\n  TCP    ${hl('192.168.1.23:51000')}     203.0.113.80:${hl('443')}      HERGESTELLT\n  TCP    192.168.1.23:51004     203.0.113.80:443      HERGESTELLT\n  TCP    192.168.1.23:51011     198.51.100.200:443    HERGESTELLT\n  TCP    192.168.1.23:51013     198.51.100.90:443     HERGESTELLT\n  TCP    192.168.1.23:51020     203.0.113.120:443     WARTEND`);
+const EX=[
+ {t:'Intern, extern und wie viel gespart wird',
+  win:{s:['Öffnen Sie die <b>Eingabeaufforderung</b> (Windows-Taste, <b>cmd</b>) und tippen Sie <code>ipconfig</code>. Notieren Sie die <b>IPv4-Adresse</b> Ihres WLAN-Adapters.','Öffnen Sie den Browser und suchen Sie nach <code>what is my ip</code>. Viele Suchmaschinen und Webseiten zeigen dann Ihre öffentliche Adresse an.','Zählen Sie, wie viele Geräte in Ihrem Netz gerade online sind: Handys, Laptops, Fernseher, Konsolen, Lautsprecher … Viele Router zeigen die Liste in ihrer Übersicht an. Sonst schätzen Sie.','Tragen Sie alles unten ein.'],
+   o:T('Eingabeaufforderung',pr('ipconfig')+`\n\nDrahtlos-LAN-Adapter WLAN:\n\n   IPv4-Adresse  . . . . . . . . . . : ${hl('192.168.1.23')}\n   Subnetzmaske  . . . . . . . . . . : 255.255.255.0\n   Standardgateway . . . . . . . . . : 192.168.1.1`)+SP+WHAT('Browser')},
+  mac:{s:['Öffnen Sie <b>Systemeinstellungen › WLAN</b>, klicken Sie beim verbundenen Netz auf <b>Details …</b> und wählen Sie <b>TCP/IP</b>. Notieren Sie die <b>IP-Adresse</b>. (Im Terminal geht es auch mit <code>ipconfig getifaddr en0</code>.)','Öffnen Sie Safari und suchen Sie nach <code>what is my ip</code>. Viele Suchmaschinen und Webseiten zeigen dann Ihre öffentliche Adresse an.','Zählen Sie, wie viele Geräte in Ihrem Netz gerade online sind: Handys, Laptops, Fernseher, Konsolen, Lautsprecher … Viele Router zeigen die Liste in ihrer Übersicht an. Sonst schätzen Sie.','Tragen Sie alles unten ein.'],
+   o:MACW('WLAN › Heim-WLAN › TCP/IP',[['',[['IPv4 konfigurieren','DHCP'],['IP-Adresse','192.168.1.23',1],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1']]]])+SP+WHAT('Safari')},
+  ipad:{s:['Öffnen Sie <b>Einstellungen › WLAN</b> und tippen Sie beim verbundenen Netz auf <b>ⓘ</b>. Notieren Sie unter IPv4-Adresse die <b>IP-Adresse</b>.','Öffnen Sie Safari und suchen Sie nach <code>what is my ip</code>. Viele Suchmaschinen und Webseiten zeigen dann Ihre öffentliche Adresse an.','Zählen Sie, wie viele Geräte in Ihrem Netz gerade online sind: Handys, Laptops, Fernseher, Konsolen, Lautsprecher … Sonst schätzen Sie.','Tragen Sie alles unten ein. Zusatz für iPads mit SIM-Karte: Schalten Sie das WLAN aus und suchen Sie nochmals. Sie bekommen eine ganz andere externe Adresse.'],
+   o:PAD('Heim-WLAN',[['IPV4-ADRESSE',[['IP konfigurieren','Automatisch'],['IP-Adresse','192.168.1.23',1],['Teilnetzmaske','255.255.255.0'],['Router','192.168.1.1']]]])+SP+WHAT('Safari')},
+  f:[{id:'e1',l:'Ihre interne Adresse',k:'in'},{id:'e2',l:'Ihre externe Adresse',k:'ext'},{id:'e3',l:'Anzahl Geräte in Ihrem Netz',k:'num'}],
+  sol:'Ihre interne Adresse ist privat (meist 192.168…, 10… oder 172.16 bis 172.31…), die externe ist öffentlich. Alle Geräte in Ihrem Netz teilen sich diese eine externe Adresse. Hätte jedes Gerät eine eigene, bräuchte allein Ihr Netz so viele öffentliche Adressen, wie Sie Geräte gezählt haben. Vergleichen Sie mit Ihrer Banknachbarin oder Ihrem Banknachbarn: Im selben WLAN haben Sie dieselbe externe, aber verschiedene interne Adressen. Zu Hause hat Ihr Banknachbar vielleicht sogar dieselbe interne Adresse wie Sie.'},
+ {t:'Sitzen Sie hinter Provider-NAT?',
+  win:{s:['Öffnen Sie die <b>Eingabeaufforderung</b>.','Tippen Sie <code>tracert -d -h 5 www.admin.ch</code>. <code>-d</code> lässt die Namen weg, <code>-h 5</code> zeigt nur die ersten fünf Stationen.','Zeile 1 ist Ihr eigener Router. Schauen Sie die Adresse in <b>Zeile 2</b> an: Das ist meistens schon ein Router Ihres Internetanbieters.','Tragen Sie die Adresse aus Zeile 2 unten ein. Steht dort nur <code>*</code>, nehmen Sie Zeile 3.'],
+   o:T('Eingabeaufforderung',pr('tracert -d -h 5 www.admin.ch')+`\n\nRoutenverfolgung zu www.admin.ch [203.0.113.200]\nüber maximal 5 Hops:\n\n  1     2 ms     1 ms     2 ms  192.168.1.1\n  2     9 ms     8 ms     9 ms  ${hl('100.70.0.1')}\n  3    11 ms    10 ms    11 ms  198.51.100.1\n  4    12 ms    12 ms    13 ms  198.51.100.65\n  5    13 ms    12 ms    13 ms  203.0.113.200`)},
+  mac:{s:[OPEN_TERM,'Tippen Sie <code>traceroute -n -m 5 www.admin.ch</code>. <code>-n</code> lässt die Namen weg, <code>-m 5</code> zeigt nur die ersten fünf Stationen.','Zeile 1 ist Ihr eigener Router. Schauen Sie die Adresse in <b>Zeile 2</b> an: Das ist meistens schon ein Router Ihres Internetanbieters.','Tragen Sie die Adresse aus Zeile 2 unten ein. Steht dort nur <code>* * *</code>, nehmen Sie Zeile 3.'],
+   o:T('Terminal',pm('traceroute -n -m 5 www.admin.ch')+`\ntraceroute to www.admin.ch (203.0.113.200), 5 hops max, 40 byte packets\n 1  192.168.1.1  2.031 ms  1.622 ms  1.710 ms\n 2  ${hl('100.70.0.1')}  8.904 ms  8.311 ms  8.950 ms\n 3  198.51.100.1  10.842 ms  10.420 ms  11.013 ms\n 4  198.51.100.65  12.210 ms  12.044 ms  12.731 ms\n 5  203.0.113.200  12.902 ms  12.388 ms  12.677 ms`)},
+  ipad:{s:['Installieren Sie die kostenlose App <b>«Network Analyzer»</b> aus dem App Store (oder fragen Sie Ihre Lehrperson).','Öffnen Sie in der App <b>Traceroute</b>, geben Sie <code>www.admin.ch</code> ein und starten Sie.','Zeile 1 ist Ihr eigener Router. Schauen Sie die Adresse in <b>Zeile 2</b> an und tragen Sie sie unten ein.','Zusatz für iPads mit SIM-Karte: Schalten Sie das WLAN aus und wiederholen Sie es über Mobilfunk. Dort sehen Sie oft private Adressen: Mobilfunknetze benutzen sehr häufig Provider-NAT.'],
+   o:RES('Network Analyzer: Traceroute www.admin.ch',`1  192.168.1.1      2 ms\n2  ${hl('100.70.0.1')}       9 ms\n3  198.51.100.1    11 ms\n4  198.51.100.65   12 ms\n5  203.0.113.200   13 ms`)},
+  f:[{id:'e4',l:'Adresse in Zeile 2',k:'hop'}],
+  sol:'Liegt die Adresse in Zeile 2 zwischen 100.64.x.x und 100.127.x.x, übersetzt Ihr Anbieter ein zweites Mal: Provider-NAT, wie in der Beispielausgabe. Dann teilen Sie Ihre öffentliche Adresse mit anderen Kundinnen und Kunden. Ist sie öffentlich, hat Ihr Router eine eigene öffentliche Adresse. Ist sie privat (192.168…, 10…, 172.16 bis 172.31…), steht vermutlich ein weiterer Router in Ihrem Netz, zum Beispiel im Schulnetz oder bei einem Mesh-WLAN. Schauen Sie dann, in welcher Zeile die erste öffentliche Adresse auftaucht.'},
+ {t:'Ihre Verbindungen und ihre Ports',
+  win:{s:['Öffnen Sie im Browser eine Webseite, zum Beispiel <code>www.admin.ch</code>.','Tippen Sie in der Eingabeaufforderung <code>netstat -n</code>.','Jede Zeile ist eine Verbindung. Bei <b>Lokale Adresse</b> stehen Ihre private Adresse und Ihr Port, bei <b>Remoteadresse</b> der Server und sein Port. HERGESTELLT heisst: gerade offen.','Zählen Sie grob, wie viele Verbindungen offen sind, und tragen Sie einen lokalen Port und einen Server-Port ein.'],o:NETW},
+  mac:{s:['Öffnen Sie im Browser eine Webseite, zum Beispiel <code>www.admin.ch</code>.',OPEN_TERM+' Tippen Sie <code>netstat -n -p tcp | grep ESTABLISHED</code>.','Jede Zeile ist eine offene Verbindung. Der Mac trennt Adresse und Port mit einem Punkt: <code>192.168.1.23.51000</code> heisst Adresse 192.168.1.23, Port 51000. Zuerst kommt Ihre Seite, dann der Server.','Zählen Sie grob, wie viele Verbindungen offen sind, und tragen Sie einen lokalen Port und einen Server-Port ein.'],
+   o:T('Terminal',pm('netstat -n -p tcp | grep ESTABLISHED')+`\ntcp4  0  0  ${hl('192.168.1.23.51000')}  203.0.113.80.${hl('443')}    ESTABLISHED\ntcp4  0  0  192.168.1.23.51004  203.0.113.80.443    ESTABLISHED\ntcp4  0  0  192.168.1.23.51011  198.51.100.200.443  ESTABLISHED\ntcp4  0  0  192.168.1.23.51013  198.51.100.90.443   ESTABLISHED`)},
+  ipad:{s:['Das iPad zeigt seine Verbindungen nicht an. Arbeiten Sie mit der Windows-Beispielausgabe rechts.','Jede Zeile ist eine Verbindung. Bei <b>Lokale Adresse</b> stehen die private Adresse und der Port des Geräts, bei <b>Remoteadresse</b> der Server und sein Port.','Wie viele Verbindungen sind offen, und welche Server-Ports kommen vor?','Tragen Sie einen lokalen Port und einen Server-Port ein.'],o:NETW},
+  f:[{id:'e5',l:'Ein lokaler Port',k:'port'},{id:'e6',l:'Ein Server-Port',k:'rport'},{id:'e7',l:'Anzahl offener Verbindungen',k:'conns'}],
+  sol:'Ihr Computer zeigt nur die Sicht von innen: private Adresse und lokaler Port. Der Server sieht stattdessen die öffentliche Adresse Ihres Routers und den Port, den der Router in seiner NAT-Tabelle gewählt hat, genau wie im Port-Labor. Port 443 ist HTTPS. Schon eine einzige Webseite öffnet oft mehrere Verbindungen, weil Bilder, Schriften und Werbung von verschiedenen Servern kommen. Trotzdem sind auch hundert Verbindungen nur ein kleiner Teil der rund 64\'000 Ports.'}];
+let dev=['win','mac','ipad'].includes(ST.dev)?ST.dev:'win';ST.u=ST.u||{};
+const isPriv=p=>p[0]===10||(p[0]===172&&p[1]>=16&&p[1]<=31)||(p[0]===192&&p[1]===168);
+const isCg=p=>p[0]===100&&p[1]>=64&&p[1]<=127;
+function efb(f){
+ const v=(ST.u[f.id]||'').trim();if(!v)return'';
+ if(['num','conns','port','rport'].includes(f.k)){
+  const n=+v;if(!/^\d+$/.test(v))return'✗ Bitte eine ganze Zahl eingeben.';
+  if(f.k==='num'){if(n<1)return'Mindestens Ihr eigenes Gerät ist online.';return n===1?'Ein Gerät: Hier spart NAT nichts. Aber sobald ein zweites dazukommt, schon.':`✓ Ohne NAT bräuchte Ihr Netz ${n} öffentliche Adressen, mit NAT nur 1. Gespart: ${n-1} (${Math.round((n-1)/n*100)} %).`}
+  if(f.k==='conns')return`✓ ${n} Verbindungen belegen beim Router ${n} externe Ports, also ${dc(n/PMAX*100,2)} % der rund 64'000.`;
+  if(n>65535)return'✗ Ports gehen nur von 0 bis 65535 (16 Bit).';
+  if(f.k==='rport')return n===443?'✓ 443 ist der Port für HTTPS, also verschlüsselte Webseiten.':n===80?'✓ 80 ist der Port für unverschlüsseltes HTTP.':'✓ Ein Server-Port. Bekannte Dienste haben feste Nummern, Webseiten zum Beispiel 443.';
+  return n>=49152?'✓ Ein typischer Port, den sich Ihr Gerät für eine Verbindung selbst ausgesucht hat. Draussen sieht man ihn nicht: Dort steht der Port, den der Router gewählt hat.':'✓ Gültiger Port. Draussen sieht man ihn nicht: Dort steht der Port, den der Router gewählt hat.';
+ }
+ const p=pIP(v);if(!p)return'✗ Eine IPv4-Adresse hat vier Zahlen von 0 bis 255, getrennt durch Punkte.';
+ if(f.k==='in'){if(isPriv(p))return'✓ Privat, wie erwartet. Diese Adresse gibt es in unzähligen anderen Netzen auch.';if(p[0]===169&&p[1]===254)return'Achtung: 169.254.x.x heisst, dass kein DHCP-Server geantwortet hat.';if(isCg(p))return'Diese Adresse stammt aus dem Bereich für Provider-NAT. Haben Sie vielleicht die Adresse des Routers erwischt?';return'Öffentlich? Dann hängt Ihr Gerät direkt am Internet, das ist selten. Oder haben Sie die externe Adresse eingetragen?'}
+ if(f.k==='ext'){if(isPriv(p))return'Das ist eine private Adresse. Die externe zeigt Ihnen nur eine Webseite im Internet, nicht Ihr Gerät.';if(isCg(p))return'Das ist eine Provider-NAT-Adresse. Webseiten zeigen normalerweise erst die öffentliche dahinter.';
+  const i=pIP(ST.u.e1||'');return'✓ Öffentlich.'+(i?(i.join('.')===p.join('.')?' Gleich wie Ihre interne? Dann ist eine der beiden vermutlich falsch abgelesen.':` Intern ${i.join('.')}, extern ${p.join('.')}: Ihr Router übersetzt mit NAT.`):'')}
+ if(f.k==='hop'){if(isCg(p))return'✓ Provider-NAT! Ihr Router hat selbst keine öffentliche Adresse. Ihr Anbieter übersetzt ein zweites Mal, und Sie teilen sich die öffentliche Adresse mit anderen.';if(isPriv(p))return'Privat: Vermutlich steht noch ein Router in Ihrem eigenen Netz (Schulnetz, Mesh-WLAN). Schauen Sie die nächste Zeile an.';return'✓ Öffentlich: Ihr Router hat sehr wahrscheinlich eine eigene öffentliche Adresse. Kein Provider-NAT.'}
+ return'';
+}
+function rEx(){
+ $$('#uedev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dev));
+ const el=$('#exs');el.innerHTML='';
+ EX.forEach((e,i)=>{const d=e[dev],x=document.createElement('div');x.className='ex';
+  x.innerHTML=`<h3><span class="exn">${i+1}</span>${e.t}</h3><div class="exg"><div><ol>${d.s.map(s=>`<li>${s}</li>`).join('')}</ol>${e.f.map(f=>`<div class="field" style="margin-bottom:10px"><label for="${f.id}">${f.l}</label><input id="${f.id}" autocomplete="off" spellcheck="false" inputmode="${['num','conns','port','rport'].includes(f.k)?'numeric':'decimal'}" value="${esc(ST.u[f.id]||'')}"><div class="ckres" id="${f.id}-fb" aria-live="polite">${efb(f)}</div></div>`).join('')}<details><summary>Lösung und Erklärung</summary><p style="margin:10px 0 0">${e.sol}</p></details></div><div>${d.o}</div></div>`;
+  el.appendChild(x);
+  e.f.forEach(f=>{const inp=x.querySelector('#'+f.id);inp.addEventListener('input',()=>{ST.u[f.id]=inp.value;save();x.querySelector('#'+f.id+'-fb').textContent=efb(f);if(f.id==='e1'){const o=$('#e2-fb');if(o)o.textContent=efb(EX[0].f[1])}})});
+ });
+ terms(el);
+}
+$$('#uedev button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;ST.dev=dev;save();rEx()});
+rEx();
+
+/* ---------- Quiz ---------- */
+const Q=[
+ {q:'Wie viele verschiedene IPv4-Adressen gibt es?',o:['Rund 4,3 Millionen','Rund 4,3 Milliarden','Rund 8 Milliarden','Unendlich viele'],a:1,w:'32 Bit ergeben 2 hoch 32 = 4\'294\'967\'296 Adressen. Das sind weniger, als es Menschen auf der Erde gibt.'},
+ {q:'Warum dürfen Millionen Haushalte gleichzeitig die Adresse 192.168.1.23 benutzen?',o:['Weil der Internetanbieter sie jeden Tag neu verteilt','Weil private Adressen das Heimnetz nie verlassen: nach draussen spricht der Router mit seiner öffentlichen Adresse','Weil 192.168.1.23 eine besonders starke Adresse ist','Das dürfen sie nicht, es gibt dauernd Konflikte'],a:1,w:'Private Adressen gelten nur im eigenen Netz. Im Internet kommen sie nie vor, darum stören sie sich nicht.'},
+ {q:'Eine Strasse hat 20 Haushalte mit je 5 Geräten. Wie viele öffentliche Adressen braucht es mit NAT?',o:['100','25','20','1'],a:2,w:'Mit NAT braucht nur jeder Router eine öffentliche Adresse, also 20. Ohne NAT wären es 100. Gespart: 80 Prozent.'},
+ {q:'Welche Adresse ist privat?',o:['172.32.1.5','192.169.0.1','172.20.1.5','11.0.0.1'],a:2,w:'Privat sind 10.x.x.x, 172.16 bis 172.31 und 192.168.x.x. 172.20 liegt dazwischen. Die anderen sind knapp daneben und darum öffentlich.'},
+ {q:'Ihr Laptop (192.168.1.23) ruft eine Webseite auf. Welche Absenderadresse sieht der Webserver?',o:['192.168.1.23','Die öffentliche Adresse Ihres Routers','Die MAC-Adresse Ihres Laptops','Gar keine'],a:1,w:'Der Router hat die private Absenderadresse durch seine öffentliche ersetzt. Die private sieht der Server nie.'},
+ {q:'Laptop und Handy hinter demselben Router rufen denselben Server auf. Woran erkennt der Router, für wen die Antwort ist?',o:['Am Inhalt der Webseite','Am externen Port, den er in seiner NAT-Tabelle notiert hat','Er schickt jede Antwort an alle Geräte','Am Namen des Geräts'],a:1,w:'Jede Verbindung bekommt beim Router einen eigenen externen Port. In der NAT-Tabelle steht, welches Gerät und welcher interne Port dazugehören.'},
+ {q:'In Zeile 2 Ihres Traceroute steht 100.72.0.1. Was bedeutet das?',o:['Ihr Laptop ist falsch eingestellt','Ihr Internetanbieter übersetzt ein zweites Mal (Provider-NAT)','Das ist der Webserver','Das Paket ist verloren gegangen'],a:1,w:'100.64.x.x bis 100.127.x.x ist für Provider-NAT reserviert. Ihr Router hat also selbst keine öffentliche Adresse.'},
+ {q:'Ein Kollege will von zu Hause auf einen Spielserver auf Ihrem Laptop zugreifen. Warum klappt das nicht ohne Weiteres?',o:['Weil Spielserver verboten sind','Weil der Router bei einem unbestellten Paket von aussen nicht weiss, an welches Gerät es gehen soll','Weil der Laptop zu langsam ist','Weil IPv4 keine Spiele unterstützt'],a:1,w:'Ohne passenden Eintrag in der NAT-Tabelle verwirft der Router das Paket. Abhilfe schafft eine Portweiterleitung.'},
+ {q:'Eine Webseite sperrt die Adresse Ihrer Schule, weil jemand Unfug gemacht hat. Wer ist betroffen?',o:['Nur der Laptop, von dem der Unfug kam','Alle in der Schule, weil sie sich dieselbe öffentliche Adresse teilen','Niemand, private Adressen kann man nicht sperren','Nur die Lehrpersonen'],a:1,w:'Die Webseite sieht nur die öffentliche Adresse. Hinter ihr stecken alle Geräte der Schule.'},
+ {q:'Was löst den Adressmangel dauerhaft?',o:['Noch mehr NAT','IPv6 mit 128-Bit-Adressen','Kürzere Adressen','Jeden Abend alle Router ausschalten'],a:1,w:'IPv6 hat 2 hoch 128 Adressen, so viele, dass jedes Gerät wieder eine eigene öffentliche bekommen kann.'}];
+ST.q=ST.q||{};
+function rQ(){
+ const el=$('#qs');el.innerHTML='';let ok=0;
+ Q.forEach((q,i)=>{const p=ST.q[i],d=document.createElement('div');d.className='q';
+  d.innerHTML=`<h3>${i+1}. ${esc(q.q)}</h3><div class="opts">${q.o.map((o,j)=>`<button type="button" class="opt ${p!==undefined?(j===q.a?'ok':j===p?'no':''):''}" data-j="${j}" ${p!==undefined?'disabled':''}>${p!==undefined&&j===q.a?'✓ ':p!==undefined&&j===p?'✗ ':''}${esc(o)}</button>`).join('')}</div>${p!==undefined?`<p class="fb"><strong>${p===q.a?'Richtig.':'Leider falsch.'}</strong> ${esc(q.w)}</p>`:''}`;
+  d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ST.q[i]=+b.dataset.j;save();rQ()});
+  if(p===q.a)ok++;el.appendChild(d)});
+ $('#score').textContent=`${ok} / ${Q.length}`;
+}
+$('#qreset').onclick=()=>{ST.q={};save();rQ()};
+rQ();
+
+/* Begriffe in den Kapiteln */
+$$('section').forEach(s=>{if(!['quiz','glossar','uebungen'].includes(s.id))terms(s)});
+}
+</script>
+</body>
+</html>
