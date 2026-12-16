@@ -351,6 +351,13 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
 .macw .nav i:nth-child(2){background:var(--nord13)}.macw .nav i:nth-child(3){background:var(--nord14)}
 .macw .nav b{margin-left:10px}
 .order button:focus-visible,.macsw button:focus-visible,.scen button:focus-visible,.devsw button:focus-visible,select:focus-visible{outline:3px solid var(--nord13);outline-offset:2px}
+
+.weiter{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:stretch;padding:24px max(5vw,16px) 0;max-width:1180px;margin:0 auto}
+.weiter a{flex:1 1 240px;display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:14px;border:1px solid var(--surface2);background:var(--surface);color:var(--text);text-decoration:none}
+.weiter a:hover{border-color:var(--accent)}
+.weiter a.n{text-align:right}
+.weiter small{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.weiter b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -519,6 +526,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
 </div></section>
 
+<nav class="weiter" aria-label="Weiter im Lernpfad"><a href="mac-ip.html"><small>Zurück: Vertiefung 1</small><b>← MAC- und IP-Adressen</b></a><a class="n" href="intern-extern.html"><small>Weiter: Vertiefung 3</small><b>Interne und externe IP-Adressen →</b></a></nav>
 <footer>Die MAC-Adressen 00-00-5E-00-53-xx und die IP-Adressen 198.51.100.x und 203.0.113.x sind für Beispiele reserviert. Die Adressen 192.168.x.x sind private Adressen, wie sie in fast jedem Heimnetz vorkommen.</footer>
 
 <script>

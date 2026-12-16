@@ -254,6 +254,13 @@ summary{cursor:pointer;font-weight:600}
 .gcard h3{font-size:18px;margin-bottom:6px}
 .gcard p{font-size:15px;margin:0 0 6px}
 .gcard .tv{color:var(--muted)}
+
+.weiter{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:stretch;padding:24px max(5vw,16px) 0;max-width:1180px;margin:0 auto}
+.weiter a{flex:1 1 240px;display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:14px;border:1px solid var(--surface2);background:var(--surface);color:var(--text);text-decoration:none}
+.weiter a:hover{border-color:var(--accent)}
+.weiter a.n{text-align:right}
+.weiter small{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.weiter b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -374,6 +381,7 @@ summary{cursor:pointer;font-weight:600}
   <div class="field" style="margin-bottom:16px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. Port" autocomplete="off"></div>
   <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
 </div></section>
+<nav class="weiter" aria-label="Weiter im Lernpfad"><a href="dns.html"><small>Zurück: Vertiefung 6</small><b>← DNS Schritt für Schritt</b></a><a class="n" href="index.html"><small>Geschafft</small><b>Zurück zur Übersicht →</b></a></nav>
 <footer>Die IP-Adressen 198.51.100.x und 203.0.113.x sowie die MAC-Adressen 00-00-5E-00-53-xx sind für Beispiele reserviert. Adressen 192.168.x.x sind private Adressen, wie sie in fast jedem Heimnetz vorkommen.</footer>
 
 <script>
@@ -707,7 +715,7 @@ const Q=[
  {q:'Was macht eine Schicht beim Senden mit den Daten der Schicht darüber?',o:['Sie übersetzt sie in eine andere Sprache','Sie setzt einen eigenen Header davor','Sie löscht den Header der Schicht darüber','Sie verschlüsselt sie immer'],a:1,w:'Jede Schicht setzt ihren Header davor und reicht alles nach unten weiter. Das ist die Kapselung.'},
  {q:'Welche Schicht sorgt dafür, dass Daten beim richtigen Programm auf einem Gerät ankommen?',o:['Anwendung','Transport','Internet','Netzzugang'],a:1,w:'Die Transportschicht benutzt dafür Ports, zum Beispiel 443 für HTTPS.'},
  {q:'Ein Router leitet ein Paket weiter. Bis zu welcher Schicht packt er es aus?',o:['Bis Schicht 1 (Netzzugang)','Bis Schicht 2 (Internet)','Bis Schicht 3 (Transport)','Bis Schicht 4 (Anwendung)'],a:1,w:'Der Router braucht nur die Ziel-IP aus dem IP-Header. TCP-Header und Daten lässt er zu.'},
- {q:'Was bleibt auf dem Weg vom Laptop bis zum Webserver im Internet gleich?',o:['Die Ziel-MAC','Die Ziel-IP','Die Lebensdauer (TTL)','Der Ethernet-Rahmen'],a:1,w:'Die Ziel-IP bleibt gleich. Rahmen und MAC-Adressen werden bei jedem Router neu gebaut, die TTL sinkt.'},
+ {q:'Ein Switch leitet einen Rahmen im Heimnetz weiter. Welche Schicht liest er?',o:['Nur Schicht 1 (Netzzugang): die MAC-Adressen im Rahmen','Schicht 2 (Internet): die Ziel-IP','Schicht 3 (Transport): den Port','Alle vier Schichten'],a:0,w:'Ein Switch arbeitet nur im lokalen Netz und schaut nur auf die Ziel-MAC im Rahmen. Den IP-Header liest erst der Router, eine Schicht höher.'},
  {q:'Warum benutzt DNS meistens UDP statt TCP?',o:['UDP ist sicherer','UDP kann grössere Datenmengen schicken','Für eine kurze Frage lohnt sich der Verbindungsaufbau nicht; fehlt die Antwort, fragt man nochmals','DNS gehört zur Netzzugangsschicht'],a:2,w:'UDP ist schlank und schnell. Für eine kurze Frage und Antwort ist das ideal.'},
  {q:'In welcher Reihenfolge stehen die Teile auf der Leitung?',o:['Daten, TCP, IP, Ethernet','Ethernet, IP, TCP, Daten, Prüfsumme','IP, Ethernet, TCP, Daten','TCP, IP, Ethernet, Daten'],a:1,w:'Der äusserste Umschlag kommt zuerst: Ethernet-Header, dann IP, dann TCP, dann die Daten, am Schluss die Prüfsumme.'},
  {q:'Wie heisst die Dateneinheit auf der Netzzugangsschicht?',o:['Segment','Paket','Rahmen','Port'],a:2,w:'Segment (Transport), Paket (Internet), Rahmen (Netzzugang).'},

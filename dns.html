@@ -271,6 +271,13 @@ summary{cursor:pointer;font-weight:600}
 .gcard p{font-size:15px;margin:0 0 6px}
 .gcard .tv{color:var(--muted)}
 footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
+
+.weiter{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:stretch;padding:24px max(5vw,16px) 0;max-width:1180px;margin:0 auto}
+.weiter a{flex:1 1 240px;display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:14px;border:1px solid var(--surface2);background:var(--surface);color:var(--text);text-decoration:none}
+.weiter a:hover{border-color:var(--accent)}
+.weiter a.n{text-align:right}
+.weiter small{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.weiter b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -445,6 +452,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
   <div class="field" style="margin-bottom:16px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. TTL" autocomplete="off"></div>
   <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
 </div></section>
+<nav class="weiter" aria-label="Weiter im Lernpfad"><a href="routing.html"><small>Zurück: Vertiefung 5</small><b>← Routing und Pakete</b></a><a class="n" href="schichten.html"><small>Weiter: Vertiefung 7</small><b>Schichtenmodell (TCP/IP) →</b></a></nav>
 <footer>beispiel.ch, biespiel.ch und die Adressen 203.0.113.x, 198.51.100.x und 2001:db8::… sind Beispiele; die Adressbereiche sind für Lehrmittel reserviert. Zeiten und TTL-Werte in der Animation sind typische Werte.</footer>
 
 <script>
@@ -484,7 +492,7 @@ const G=[
  {k:'Subdomain',m:'Subdomains?',d:'Name unterhalb einer Domain, zum Beispiel www.beispiel.ch oder mail.beispiel.ch. Wer die Domain besitzt, legt Subdomains selbst an.',v:'Ein Familienmitglied mit Vornamen.'},
  {k:'SWITCH',m:'SWITCH',d:'Schweizer Stiftung, die im Auftrag des Bundes die Top-Level-Domains .ch und .li verwaltet.',v:'Die Stelle, die das Schweizer Telefonbuch herausgibt.'},
  {k:'Top-Level-Domain',m:'Top-Level-Domains?|TLD',d:'Der letzte Teil eines Namens, zum Beispiel .ch, .com oder .org. Länder haben zweistellige Endungen.',v:'Das Land in einer Postadresse.'},
- {k:'TTL',m:'TTL',d:'Time to Live: wie viele Sekunden man sich eine DNS-Antwort merken darf. 3600 bedeutet eine Stunde.',v:'Das Ablaufdatum auf einem Joghurt.'},
+ {k:'TTL',m:'TTL',d:'Time to Live: wie viele Sekunden man sich eine DNS-Antwort merken darf. 3600 bedeutet eine Stunde. Nicht verwechseln mit der TTL im IP-Paket, die beim Routing bei jedem Router um 1 sinkt.',v:'Das Ablaufdatum auf einem Joghurt.'},
  {k:'Webserver',m:'Webservers?',d:'Rechner, der Webseiten ausliefert, wenn ein Browser sie anfragt.',v:'Die Bibliothek, die Ihnen das gewünschte Buch heraussucht.'}];
 const GRE=new RegExp('(^|[^\\wÄÖÜäöü@./:-])('+G.map((g,i)=>`(?<g${i}>${g.m})`).join('|')+')(?![\\wÄÖÜäöü-])');
 const SKIP='svg,code,pre,button,input,select,label,h1,h2,h3,summary,th,nav,.gt,.term,.ipad,.merk,.msg,.ct,.dom,.rt-t,td.m,.lvl .nm,.lvl .k,.devsw,.stepno,#gl,.tip,script,style,a,footer,.lablog,.bro';

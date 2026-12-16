@@ -242,6 +242,14 @@ dt{font-weight:600}dd{margin:0}
 .ex details{margin-top:12px}
 .ex details p:last-child{margin-bottom:0}
 footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
+
+.weiter{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:stretch;padding:24px max(5vw,16px) 0;max-width:1180px;margin:0 auto}
+.weiter a{flex:1 1 240px;display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:14px;border:1px solid var(--surface2);background:var(--surface);color:var(--text);text-decoration:none}
+.weiter a:hover{border-color:var(--accent)}
+.weiter a.n{text-align:right}
+.weiter small{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.weiter b{color:var(--accent)}
+.vt{margin:22px 0 0;padding:12px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--surface2);max-width:none}
 </style>
 </head>
 <body>
@@ -329,7 +337,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
       <p>Weil 32 Bit nur rund 4,3 Milliarden Adressen ergeben, gibt es zusätzlich <b>IPv6</b> mit 128 Bit, etwa <code>2001:db8::1</code>.</p>
       <p>Menschen merken sich lieber Namen wie <code>www.beispiel.ch</code>. Das <b>DNS</b> (Domain Name System) funktioniert wie ein Telefonbuch und übersetzt Namen in IP-Adressen.</p>
       <div class="dnsrow" aria-label="DNS übersetzt einen Namen in eine IP-Adresse"><span class="chip">www.beispiel.ch</span><span class="arrow" aria-hidden="true">→</span><span class="book"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/></svg>DNS</span><span class="arrow" aria-hidden="true">→</span><span class="chip">203.0.113.42</span></div>
-      <div class="box"><b>Merksatz</b>Die <b>MAC-Adresse</b> ist fest in der Netzwerkkarte gespeichert und gilt nur im lokalen Netz. Die <b>IP-Adresse</b> bestimmt den Weg durchs Internet und wechselt, wenn Sie das Netz wechseln.</div>
+      <div class="box"><b>Merksatz</b>Die <b>MAC-Adresse</b> ist in der Netzwerkkarte gespeichert und gilt nur im lokalen Netz. (Viele Handys und Laptops zeigen einem WLAN aus Datenschutzgründen eine zufällige MAC-Adresse.) Die <b>IP-Adresse</b> bestimmt den Weg durchs Internet und wechselt, wenn Sie das Netz wechseln.</div>
     </div>
     <div class="card">
       <h3>IP-Adresse in Bits</h3>
@@ -397,7 +405,8 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
     <div class="card"><h3>Tabelle im Router (NAT-Tabelle)</h3><div class="scroll"><table id="nattab"><thead><tr><th>Intern</th><th>Extern</th></tr></thead><tbody></tbody></table></div><p class="legend" id="natempty">Noch leer. Der Router trägt hier ein, wer etwas verschickt hat.</p></div>
     <div class="panel" aria-live="polite"><div class="stepno" id="natno"></div><h3 id="natt"></h3><p id="natx"></p><div class="ctl"><button class="btn" id="natprev" type="button">Zurück</button><button class="btn pri" id="natnext" type="button">Weiter</button></div></div>
   </div>
-  <div class="box" style="margin-top:18px"><b>Merksatz</b>Von aussen sieht man nur die externe Adresse des Routers. Darum haben alle in Ihrer Klasse dieselbe externe IP-Adresse, aber verschiedene interne. Eine Anfrage von aussen kommt nur durch, wenn der Router einen passenden Eintrag in seiner Tabelle hat. Das schützt Ihre Geräte zusätzlich.</div>
+  <div class="box" style="margin-top:18px"><b>Merksatz</b>Von aussen sieht man nur die externe Adresse des Routers. Darum haben alle in Ihrer Klasse dieselbe externe IP-Adresse, aber verschiedene interne. Eine Anfrage von aussen kommt nur durch, wenn der Router einen passenden Eintrag in seiner Tabelle hat. Das hält Unbestelltes fern, ersetzt aber keine Firewall.</div>
+  <p class="vt"><b>Mehr dazu in der Vertiefung:</b> <a href="mac-ip.html">MAC- und IP-Adressen</a> · <a href="zusammenspiel.html">Zusammenspiel von MAC und IP (ARP, DHCP)</a> · <a href="intern-extern.html">Interne und externe IP-Adressen (NAT)</a> · <a href="subnetting.html">Subnetting-Trainer</a></p>
 </div></section>
 
 <section class="band alt" id="pakete"><div class="wrap">
@@ -423,6 +432,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
       <p class="msg" id="pmsg" style="margin-top:10px"></p>
     </div>
   </div>
+  <p class="vt"><b>Mehr dazu in der Vertiefung:</b> <a href="routing.html">Routing und Pakete (Paket-Simulator, TTL, Traceroute)</a></p>
 </div></section>
 
 <section class="band" id="schichten"><div class="wrap">
@@ -450,6 +460,7 @@ footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
     <g id="wirepk"></g>
   </svg></div>
   <p class="cap">Jede Schicht klebt beim Senden ihren Header vor die Daten. Ein Router packt nur bis zur Internet-Schicht aus, liest die Ziel-IP, und packt für die nächste Leitung neu ein. Erst der Webserver packt alles aus und liest die HTTP-Anfrage.</p>
+  <p class="vt"><b>Mehr dazu in der Vertiefung:</b> <a href="schichten.html">Schichtenmodell (TCP/IP) mit Kapselung zum Anklicken</a></p>
 </div></section>
 
 <section class="band alt" id="protokolle"><div class="wrap">
@@ -488,6 +499,7 @@ HTTP/1.1 <span class="nu">200</span> <span class="k">OK</span>
   <div class="code"><button class="cp" type="button">Kopieren</button><pre><code><span class="f">nslookup</span> www.wikipedia.org   <span class="c"># Welche IP-Adresse hat dieser Name?</span>
 <span class="f">ping</span> <span class="nu">-c 4</span> www.wikipedia.org   <span class="c"># 4 Pakete schicken, Antwortzeit messen (Windows: -n 4)</span>
 <span class="f">traceroute</span> www.wikipedia.org  <span class="c"># Alle Router auf dem Weg anzeigen</span></code></pre></div>
+  <p class="vt"><b>Mehr dazu in der Vertiefung:</b> <a href="dns.html">DNS Schritt für Schritt</a></p>
 </div></section>
 
 <section class="band" id="uebungen"><div class="wrap">
@@ -499,7 +511,7 @@ HTTP/1.1 <span class="nu">200</span> <span class="k">OK</span>
     <button type="button" data-d="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg>iPad</button>
   </div>
   <div id="exs"></div>
-  <div class="box info"><b>Wenn etwas nicht geht</b><span class="dw">Ist die Eingabeaufforderung auf dem Schulcomputer gesperrt, finden Sie IP-Adresse, DNS-Server und MAC-Adresse auch unter Einstellungen › Netzwerk und Internet › WLAN (oder Ethernet) › Hardwareeigenschaften. Für Übung 4 bis 6 können Sie dann mit den Beispielausgaben arbeiten.</span><span class="dm">Ist das Terminal gesperrt, finden Sie IP-Adresse, Router und DNS-Server auch unter Systemeinstellungen › WLAN › Details … (TCP/IP und DNS). Für Übung 3 bis 6 können Sie dann mit den Beispielausgaben arbeiten.</span><span class="di">Für Übung 4 bis 6 braucht das iPad eine Netzwerk-App, zum Beispiel die kostenlose App «Network Analyzer». Fragen Sie zuerst, ob Sie sie installieren dürfen. Ohne App arbeiten Sie mit den Beispielausgaben weiter.</span></div>
+  <div class="box info"><b>Wenn etwas nicht geht</b><span class="dw">Ist die Eingabeaufforderung auf dem Schulcomputer gesperrt, finden Sie IP-Adresse, DNS-Server und MAC-Adresse auch unter Einstellungen › Netzwerk und Internet › WLAN (oder Ethernet) › Hardwareeigenschaften. Für Übung 4 bis 6 können Sie dann mit den Beispielausgaben arbeiten.</span><span class="dm">Ist das Terminal gesperrt, finden Sie IP-Adresse, Router, DNS-Server und MAC-Adresse auch unter Systemeinstellungen › WLAN › Details … (TCP/IP, DNS und Hardware). Für Übung 4 bis 6 können Sie dann mit den Beispielausgaben arbeiten.</span><span class="di">Für Übung 4 bis 6 braucht das iPad eine Netzwerk-App, zum Beispiel die kostenlose App «Network Analyzer». Fragen Sie zuerst, ob Sie sie installieren dürfen. Ohne App arbeiten Sie mit den Beispielausgaben weiter.</span></div>
 </div></section>
 
 <section class="band alt" id="quiz"><div class="wrap">
@@ -516,7 +528,8 @@ HTTP/1.1 <span class="nu">200</span> <span class="k">OK</span>
   <div class="field" style="margin-bottom:16px"><label for="glq">Begriff suchen</label><input id="glq" type="search" placeholder="z. B. Router" autocomplete="off"></div>
   <div class="ggrid" id="gl"></div><p id="glnone" hidden>Kein Begriff gefunden.</p>
 </div></section>
-<footer>Die IP-Adressen und Domains in den Beispielen sind für Dokumentationszwecke reserviert oder frei erfunden.</footer>
+<nav class="weiter" aria-label="Weiter im Lernpfad"><a href="index.html"><small>Übersicht</small><b>← Alle Kapitel und Vertiefungen</b></a><a class="n" href="mac-ip.html"><small>Weiter: Vertiefung 1</small><b>MAC- und IP-Adressen →</b></a></nav>
+<footer>Die IP-Adressen, MAC-Adressen (00-00-5E-00-53-xx) und Domains in den Beispielen sind für Dokumentationszwecke reserviert oder frei erfunden.</footer>
 
 <script>
 {
@@ -542,7 +555,7 @@ const G=[
  {k:'Kapselung',m:'Kapselung',d:'Beim Senden packt jede Schicht die Daten der Schicht darüber in einen eigenen Umschlag mit ihrem Header. Beim Empfänger wird in umgekehrter Reihenfolge ausgepackt.',v:'Ein Brief im Umschlag, im Paket, im Postsack.'},
  {k:'LAN',m:'LAN',d:'Local Area Network: ein lokales Netz in einem Gebäude, etwa zu Hause oder im Schulhaus.',v:'Das Treppenhaus eines Hauses: Hier erreichen sich alle Bewohner direkt.'},
  {k:'Latenz',m:'Latenz|Antwortzeit',d:'Zeit, die ein Paket für Hin- und Rückweg braucht, gemessen in Millisekunden (ms). Ping misst sie.',v:'Die Zeit, bis das Echo zurückkommt, wenn Sie in eine Schlucht rufen.'},
- {k:'MAC-Adresse',m:'MAC-Adressen?|MAC',d:'Fest eingebaute Nummer einer Netzwerkkarte, 48 Bit, hexadezimal geschrieben. Sie gilt nur im lokalen Netz; Switches leiten damit Daten ans richtige Gerät. MAC steht für Media Access Control.',v:'Die Fahrgestellnummer eines Autos: fest eingebaut. Die IP-Adresse ist eher die Adresse, wo es gerade parkiert.'},
+ {k:'MAC-Adresse',m:'MAC-Adressen?|MAC',d:'In die Netzwerkkarte eingebaute Nummer, 48 Bit, hexadezimal geschrieben. Viele Geräte zeigen einem WLAN stattdessen eine zufällige (private WLAN-Adresse). Sie gilt nur im lokalen Netz; Switches leiten damit Daten ans richtige Gerät. MAC steht für Media Access Control.',v:'Die Fahrgestellnummer eines Autos: fest eingebaut. Die IP-Adresse ist eher die Adresse, wo es gerade parkiert.'},
  {k:'NAT',m:'NAT',d:'Network Address Translation. Der Router ersetzt interne Absender-Adressen durch seine externe Adresse und merkt sich, welche Antwort zu welchem Gerät gehört.',v:'Der Hauswart, der alle Post unter der Hausadresse verschickt und Antworten an die richtige Wohnung bringt.'},
  {k:'Netzwerk',m:'Netzwerke?s?|Netze?s?',d:'Geräte, die über Kabel oder Funk verbunden sind und nach gemeinsamen Regeln Daten austauschen.',v:'Eine Gruppe von Leuten, die sich gegenseitig Briefe schicken können.'},
  {k:'Paket',m:'Pakete?n?',d:'Kleine Dateneinheit, in die grosse Daten zerlegt werden. Jedes Paket hat einen Header mit Absender, Empfänger und Nummer.',v:'Ein einzelnes Puzzleteil, das per Post verschickt wird.'},
@@ -837,15 +850,15 @@ const EX=[
   sol:'<p>Alle, die im selben Schul-WLAN sind, haben <b>dieselbe externe</b> Adresse, aber <b>verschiedene interne</b>. Das ist NAT: Der Router tritt für alle mit einer Adresse auf (Simulation «Was der Router mit Ihren Paketen macht»).</p><p>Über mobile Daten bekommen Sie eine ganz andere externe Adresse vom Mobilfunkanbieter. Diese teilen Sie oft mit vielen anderen Kundinnen und Kunden, denn auch Provider verwenden NAT, weil IPv4-Adressen knapp sind.</p>'},
  {t:'MAC-Adresse finden',goal:'Sie finden die Hardware-Adresse Ihrer Netzwerkkarte.',
   win:{steps:['Tippen Sie in der Eingabeaufforderung <code>ipconfig /all</code> und drücken Sie Enter.','Suchen Sie bei Ihrer aktiven Verbindung die Zeile «Physische Adresse».'],
-   vis:T('Eingabeaufforderung',`<span class="pr">C:\\Users\\schueler&gt;</span> ipconfig /all\n\nDrahtlos-LAN-Adapter WLAN:\n\n   Beschreibung. . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201\n   <span class="hl">Physische Adresse . . . . . . . . : 3C-9C-0F-12-AB-7E</span>\n   DHCP aktiviert. . . . . . . . . . : Ja\n   IPv4-Adresse  . . . . . . . . . . : 192.168.1.23(Bevorzugt)\n   DNS-Server  . . . . . . . . . . . : 192.168.1.1`),
+   vis:T('Eingabeaufforderung',`<span class="pr">C:\\Users\\schueler&gt;</span> ipconfig /all\n\nDrahtlos-LAN-Adapter WLAN:\n\n   Beschreibung. . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201\n   <span class="hl">Physische Adresse . . . . . . . . : 00-00-5E-00-53-20</span>\n   DHCP aktiviert. . . . . . . . . . : Ja\n   IPv4-Adresse  . . . . . . . . . . : 192.168.1.23(Bevorzugt)\n   DNS-Server  . . . . . . . . . . . : 192.168.1.1`),
    leg:'Die MAC-Adresse besteht aus 6 Byte in Hexadezimal, getrennt durch Bindestriche.'},
   ipad:{steps:['Öffnen Sie <b>Einstellungen › Allgemein › Info</b>.','Suchen Sie die Zeile <b>WLAN-Adresse</b>. Das ist die eingebaute MAC-Adresse.','Gehen Sie nun zu <b>Einstellungen › WLAN › ⓘ</b> beim verbundenen Netz und schauen Sie sich die <b>WLAN-Adresse</b> dort an.'],
-   vis:P('Allgemein','Info',[['',[['Name','iPad'],['Softwareversion','18.1'],['WLAN-Adresse','3C:9C:0F:12:AB:7E',1],['Bluetooth','3C:9C:0F:12:AB:7F']]]]),
+   vis:P('Allgemein','Info',[['',[['Name','iPad'],['Softwareversion','18.1'],['WLAN-Adresse','00:00:5E:00:53:20',1],['Bluetooth','00:00:5E:00:53:21']]]]),
    leg:'Die MAC-Adresse besteht aus 6 Byte in Hexadezimal, getrennt durch Doppelpunkte.'},
   mac:{steps:[OPEN_TERM,'Tippen Sie <code>networksetup -listallhardwareports</code> und drücken Sie Enter.','Suchen Sie den Block <b>Hardware Port: WLAN</b> (oder «Wi-Fi»). Die eingebaute MAC-Adresse steht bei <b>Ethernet Address</b>.','Unter <b>Systemeinstellungen › WLAN › Details …</b> sehen Sie bei <b>Private WLAN-Adresse</b>, ob der Mac in diesem Netz eine andere Adresse benutzt (ab macOS 15).'],
-   vis:T('Terminal',pm('networksetup -listallhardwareports')+`\n\nHardware Port: WLAN\nDevice: en0\n<span class="hl">Ethernet Address: 3c:9c:0f:12:ab:7e</span>\n\nHardware Port: Thunderbolt Bridge\nDevice: bridge0\nEthernet Address: 3c:9c:0f:12:ab:80`),
+   vis:T('Terminal',pm('networksetup -listallhardwareports')+`\n\nHardware Port: WLAN\nDevice: en0\n<span class="hl">Ethernet Address: 00:00:5e:00:53:20</span>\n\nHardware Port: Thunderbolt Bridge\nDevice: bridge0\nEthernet Address: 00:00:5e:00:53:22`),
    leg:'Die MAC-Adresse besteht aus 6 Byte in Hexadezimal, getrennt durch Doppelpunkte.'},
-  inputs:[['e2mac','Ihre MAC-Adresse','3C-9C-0F-12-AB-7E']],
+  inputs:[['e2mac','Ihre MAC-Adresse','00-00-5E-00-53-20']],
   q:'Wie viele Bit hat eine MAC-Adresse? Warum zeigt das iPad im WLAN-Menü eventuell eine andere Adresse als unter «Info»?',
   sol:'<p>6 Byte = 48 Bit. Jedes Zeichenpaar ist ein Byte in Hexadezimal (00 bis FF). Die ersten drei Byte verraten oft den Hersteller der Netzwerkkarte.</p><p>iPads und neuere Windows-Geräte können pro WLAN eine <b>private WLAN-Adresse</b> verwenden, die sich von der eingebauten unterscheidet. So kann Sie niemand über verschiedene WLANs hinweg anhand der MAC-Adresse verfolgen.</p>'},
  {t:'DNS befragen',goal:'Sie übersetzen Namen selbst in IP-Adressen.',
