@@ -15,6 +15,10 @@ Vertiefungen in der empfohlenen Reihenfolge (unten auf jeder Seite führt «Weit
 - `dns.html`: Vertiefung DNS, Schritt-für-Schritt-Animation der Namensauflösung
 - `schichten.html`: Vertiefung zum Schichtenmodell (TCP/IP) mit Kapselung zum Anklicken
 
+Werkzeug:
+
+- `ip-rechner.html`: IPv4-Rechner (Netz, Broadcast, Wildcard, Adressbereich, Subnetze, Supernetz) mit Bit-Darstellung; Link mit Eingaben: `ip-rechner.html#192.168.1.0/24/26`
+
 Alle Seiten sind eigenständige HTML-Dateien ohne Build-Schritt. Sie laden nur die Schriften von Google Fonts.
 
 ## Veröffentlichen mit GitHub Pages

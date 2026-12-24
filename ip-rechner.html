@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<!-- Entscheidungen:
+  Einsatztyp: Werkzeug zum Lernmaterial Informatik (ergänzt den Subnetting-Trainer, nicht Teil der nummerierten Vertiefungen)
+  Zielgruppe: Schüler:innen, Selbststudium (Projektstandard); Sie-Form, Schweizer Rechtschreibung
+  Vorbild: Funktionen wie trinler.net/service/tools/ipcalc, eigene Umsetzung
+  Funktionen:
+    - IPv4-Adresse (auch mit /Präfix), Maske als Präfix, Subnetzmaske oder Wildcard (wird erkannt), ohne Maske gilt die Klasse
+    - Netz, Broadcast, Wildcard, erste/letzte Geräteadresse, Anzahl, Klasse, Art der Adresse (RFC 1918 usw.), alles auch in Bits
+    - zweite Maske: Subnetze (Liste bis 4096) oder Supernetz
+    - /31 nach RFC 3021 (2 Geräte, kein Broadcast), /32 einzelne Adresse
+    - rechnet beim Tippen; Ergebnis kopieren, Link mit Eingaben kopieren (nur Repo-Version)
+  Datenhaltung: pro Browser (letzte Eingabe)
+  Design: nur Variante «Klar» (Projektstandard, hell, Nord, Open Sans), dunkler Modus über Systemeinstellung
+-->
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP-Rechner</title>
+<meta name="claude:search" content="IPv4-Rechner (ipcalc, Subnetzrechner): berechnet aus IP-Adresse und Maske die Netzadresse, Broadcast-Adresse, Wildcard-Maske, den Bereich der Geräteadressen und die Netzklasse. Eine zweite Maske teilt das Netz in Subnetze auf oder bildet ein Supernetz. Alle Werte auch in farbigen Bits, helles Nord-Design mit antippbaren Erklärungen.">
+<meta name="description" content="IP-Rechner für IPv4: Netzadresse, Broadcast, Wildcard-Maske, Adressbereich, Subnetze und Supernetze, mit farbiger Bit-Darstellung.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;600&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+--nord0:#2E3440;--nord1:#3B4252;--nord2:#434C5E;--nord3:#4C566A;--nord4:#D8DEE9;--nord5:#E5E9F0;--nord6:#ECEFF4;
+--nord7:#8FBCBB;--nord8:#88C0D0;--nord9:#81A1C1;--nord10:#5E81AC;--nord11:#BF616A;--nord12:#D08770;--nord13:#EBCB8B;--nord14:#A3BE8C;--nord15:#B48EAD;
+color-scheme:light dark;
+--font:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:"Google Sans Code",ui-monospace,"Cascadia Code",Consolas,"SF Mono",monospace;
+--r:18px;
+--bg:var(--nord6);--surface:var(--nord5);--surface2:var(--nord4);--text:var(--nord0);--muted:var(--nord3);--accent:var(--nord10);--figbg:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--figbg:var(--nord1);}}
+:root[data-theme=dark]{color-scheme:dark;--bg:var(--nord0);--surface:var(--nord1);--surface2:var(--nord2);--text:var(--nord6);--muted:var(--nord4);--accent:var(--nord8);--figbg:var(--nord1);}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--font);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.92em;background:var(--surface);padding:.05em .35em;border-radius:4px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 1em;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band.first{padding-top:12px}
+.band.alt{background:var(--surface)}
+header.top{padding:24px max(5vw,16px) 12px}
+.lead{color:var(--muted);font-size:18px;margin:0}
+small{font-size:14px}
+.small{font-size:14px;color:var(--muted)}
+/* Eingabe */
+.panel{background:color-mix(in srgb,var(--nord8) 32%,var(--bg));border-radius:22px;padding:clamp(16px,2.4vw,26px)}
+.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:760px){.ins{grid-template-columns:minmax(0,1fr)}}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-weight:600}.opt{font-weight:400}
+.field input{font:600 20px var(--mono);padding:11px 14px;border:1px solid var(--nord3);border-radius:12px;background:var(--figbg);width:100%}
+.field input::placeholder{font-weight:400;font-size:16px;color:var(--muted);opacity:1}
+.field input[aria-invalid=true]{border:2px solid var(--nord11);padding:10px 13px}
+.err:empty{display:none}
+.err{background:var(--figbg);border-radius:8px;padding:6px 10px;font-weight:600}
+.err::before{content:"✕ "}
+.exs{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:16px}
+.exs>span{font-weight:600;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipb{min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--surface2);background:var(--bg);cursor:pointer;font-size:15px;font-weight:600}
+.chipb:hover{border-color:var(--accent)}
+:is(.btn,a,input,.chipb,.gt,.scroll,.tx):focus-visible{outline:3px solid var(--nord13);outline-offset:2px}
+.btn{border:1px solid var(--surface2);background:var(--bg);min-height:44px;padding:8px 18px;border-radius:999px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--nord10);border-color:var(--nord10);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+.acts{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:16px}
+#msg{font-weight:600;font-size:15px}
+.note{margin:16px 0 0;max-width:none;background:color-mix(in srgb,var(--nord13) 32%,var(--bg));border-radius:12px;padding:10px 16px}
+.empty{margin:24px 0;color:var(--muted)}
+/* Ergebnis */
+.res{background:var(--figbg);border:1px solid var(--surface2);border-radius:22px;padding:clamp(14px,2.2vw,26px);margin-top:16px}
+.big{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:12px 28px;padding-bottom:16px;margin-bottom:6px;border-bottom:1px solid var(--surface2)}
+.big span{display:block;font-weight:600;font-size:15px;color:var(--muted)}
+.big b{font:600 clamp(19px,2vw,25px)/1.3 var(--mono)}
+.big em{font:400 16px var(--font);color:var(--muted)}
+@media(max-width:1000px){.big{grid-template-columns:minmax(0,1fr)}}
+.rows{margin:0}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,14em) minmax(0,1fr);gap:2px 16px;align-items:baseline;padding:7px 0}
+.row.sep{border-top:1px solid var(--surface2);margin-top:7px;padding-top:14px}
+.row dd{margin:0}
+.row .v{font:600 17px var(--mono)}
+.row .v small{font-weight:400;color:var(--muted)}
+.row .txt{font-size:15px;color:var(--muted)}
+@media(max-width:860px){.row{grid-template-columns:minmax(0,1fr) auto}.row .b{grid-column:1/-1}.row .v{text-align:right}}
+.bits{font:15px/1.6 var(--mono);white-space:nowrap}
+@media(max-width:480px){.row{font-size:15px}.row .v{font-size:15px}.row .bits{font-size:min(14px,3.6vw)}}
+.bits i{font-style:normal;padding:2px 0;border-radius:3px}
+i.n{background:color-mix(in srgb,var(--nord8) 50%,transparent)}
+i.h{background:color-mix(in srgb,var(--nord14) 50%,transparent)}
+i.s{background:color-mix(in srgb,var(--nord13) 65%,transparent)}
+i.c{background:color-mix(in srgb,var(--nord15) 60%,transparent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.role{margin:12px 0 0;font-weight:600}
+/* Subnetze */
+.strip{display:flex;position:relative;height:44px}
+.strip i{flex:1 1 0;display:grid;place-items:center;font:600 14px var(--mono);background:color-mix(in srgb,var(--nord8) 55%,var(--bg));border-radius:4px}
+.strip i.on{background:var(--nord13);color:var(--nord0)}
+.strip .pin{position:absolute;top:0;bottom:0;width:6px}
+.scroll{overflow-x:auto;margin-top:16px;border-radius:16px;border:1px solid var(--surface2);background:var(--figbg)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--surface2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.m{font-family:var(--mono)}
+td .bits{font-size:14px}
+tr.hit td{background:color-mix(in srgb,var(--nord13) 26%,transparent)}
+.tag{font:600 13px var(--font);background:var(--nord13);color:var(--nord0);border-radius:999px;padding:2px 9px;margin-left:4px}
+.gt{all:unset;cursor:help;text-decoration:underline dotted 2px;text-decoration-color:var(--accent);text-underline-offset:3px}
+.gt:hover{background:color-mix(in srgb,var(--nord8) 25%,transparent);border-radius:3px}
+
+.tip{position:fixed;z-index:50;background:var(--bg);color:var(--text);border:1px solid var(--surface2);border-left:6px solid var(--nord8);border-radius:12px;padding:12px 40px 12px 14px;box-shadow:0 8px 24px rgba(46,52,64,.25);font-size:15px;line-height:1.5}
+.tip b{display:block;font-size:17px;margin-bottom:4px}
+.tip p{margin:0 0 6px}
+.tv span{font-weight:600}
+.tx{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:6px;background:var(--surface);cursor:pointer}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.gcard{background:var(--surface);border-radius:var(--r);padding:14px 16px;border-top:4px solid var(--nord9)}
+.gcard h3{font-size:18px;margin-bottom:6px}
+.gcard p{font-size:15px;margin:0 0 6px}
+.gcard .tv{color:var(--muted)}
+footer{padding:24px max(5vw,16px);color:var(--muted);font-size:14px}
+.weiter{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:stretch;padding:24px max(5vw,16px) 0;max-width:1180px;margin:0 auto}
+.weiter a{flex:1 1 240px;display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:14px;border:1px solid var(--surface2);background:var(--surface);color:var(--text);text-decoration:none}
+.weiter a:hover{border-color:var(--accent)}
+.weiter a.n{text-align:right}
+.weiter small{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.weiter b{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <p style="margin:0 0 8px" class="repo"><a href="index.html">← Übersicht</a></p>
+  <h1>IP-Rechner</h1>
+  <p class="lead">Aus einer IPv4-Adresse und einer Maske berechnet er Netzadresse, Broadcast, Wildcard-Maske und Adressbereich. Mit einer zweiten Maske teilt er das Netz in Subnetze auf oder fasst es zu einem Supernetz zusammen.</p>
+</div></header>
+
+<main>
+<section class="band first" id="rechner"><div class="wrap">
+  <form class="panel" id="f" autocomplete="off" novalidate>
+    <div class="ins">
+      <div class="field"><label for="ip">IP-Adresse</label><input type="text" id="ip" spellcheck="false" autocapitalize="off" aria-describedby="ip-h ip-e"><small id="ip-h">Gerät oder Netz, auch mit Präfix wie 10.0.0.5/8</small><small class="err" id="ip-e" role="alert"></small></div>
+      <div class="field"><label for="m1">Netzmaske</label><input type="text" id="m1" spellcheck="false" autocapitalize="off" placeholder="leer = nach Klasse" aria-describedby="m1-h m1-e"><small id="m1-h">24, 255.255.255.0 oder Wildcard 0.0.0.255</small><small class="err" id="m1-e" role="alert"></small></div>
+      <div class="field"><label for="m2">Neue Maske <span class="opt">(freiwillig)</span></label><input type="text" id="m2" spellcheck="false" autocapitalize="off" placeholder="z. B. 26" aria-describedby="m2-h m2-e"><small id="m2-h">Grösser: Subnetze. Kleiner: Supernetz.</small><small class="err" id="m2-e" role="alert"></small></div>
+    </div>
+    <div class="exs"><span id="ex-l">Beispiele</span><div class="chips" role="group" aria-labelledby="ex-l" id="exs"></div></div>
+  </form>
+  <div id="out"></div>
+  <div class="acts" id="acts"><button class="btn pri" type="button" id="copy">Ergebnis kopieren</button><button class="btn repo" type="button" id="share">Link kopieren</button><button class="btn" type="button" id="reset">Eingaben leeren</button><span role="status" id="msg"></span></div>
+</div></section>
+
+<section class="band alt" id="sub" hidden><div class="wrap" id="subo"></div></section>
+
+<section class="band" id="erklaert"><div class="wrap">
+  <h2>Was die Zeilen bedeuten</h2>
+  <p>Dieselben Erklärungen erscheinen, wenn Sie oben eine gepunktet unterstrichene Bezeichnung antippen.</p>
+  <div class="ggrid" id="gl"></div>
+</div></section>
+</main>
+<nav class="weiter" aria-label="Verwandte Seiten"><a class="repo" href="index.html"><small>Zurück</small><b>← Übersicht</b></a><a class="n" href="subnetting.html"><small>Selbst rechnen lernen</small><b>Subnetting-Trainer →</b></a></nav>
+<footer>Der Rechner läuft ganz in Ihrem Browser. Ihre letzte Eingabe bleibt nur dort gespeichert.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>n.toLocaleString('de-CH');
+
+/* ---------- Rechnen ---------- */
+const mask=p=>p===0?0:(0xFFFFFFFF<<(32-p))>>>0;
+const inv=n=>~n>>>0;
+const size=p=>2**(32-p);
+const netOf=(ip,p)=>(ip&mask(p))>>>0;
+const str=n=>[n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+const bin=n=>n.toString(2).padStart(32,'0');
+function parseIP(s){
+ const m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);if(!m)return null;
+ const o=m.slice(1).map(Number);return o.some(x=>x>255)?null:o.reduce((a,x)=>a*256+x,0);
+}
+/* Präfix, Subnetzmaske oder Wildcard-Maske -> {p,wild} */
+function parseMask(s){
+ const t=s.replace(/^\//,'');
+ if(/^\d{1,2}$/.test(t))return +t<=32?{p:+t}:null;
+ const n=parseIP(t);if(n===null)return null;
+ for(let p=0;p<=32;p++)if(mask(p)===n)return{p};
+ for(let p=0;p<=32;p++)if(inv(mask(p))===n)return{p,wild:true};
+ return null;
+}
+/* Erste, letzte Geräteadresse und Anzahl; /31 und /32 sind Sonderfälle */
+function range(net,p){
+ const last=net+size(p)-1;
+ if(p===32)return{net,last,min:net,max:net,n:1};
+ if(p===31)return{net,last,min:net,max:last,n:2};
+ return{net,last,bc:last,min:net+1,max:last-1,n:size(p)-2};
+}
+const CL=[['A',1,8],['B',2,16],['C',3,24],['D',4,null],['E',4,null]];
+const klass=ip=>{const o=ip>>>24;return CL[o<128?0:o<192?1:o<224?2:o<240?3:4]};
+const SP=[
+ ['0.0.0.0',8,'«Dieses Netz»','nur als Platzhalter gebraucht, zum Beispiel bevor ein Gerät eine Adresse hat (RFC 1122)'],
+ ['10.0.0.0',8,'Privat','nur für interne Netze, im Internet nicht erreichbar (RFC 1918)'],
+ ['172.16.0.0',12,'Privat','nur für interne Netze, im Internet nicht erreichbar (RFC 1918)'],
+ ['192.168.0.0',16,'Privat','nur für interne Netze, im Internet nicht erreichbar (RFC 1918)'],
+ ['100.64.0.0',10,'Provider-NAT','geteilter Bereich zwischen Provider und Heimrouter (RFC 6598)'],
+ ['127.0.0.0',8,'Loopback','das eigene Gerät spricht mit sich selbst (RFC 1122)'],
+ ['169.254.0.0',16,'Link-local','gibt sich ein Gerät selbst, wenn es keine Adresse per DHCP erhält (RFC 3927)'],
+ ['192.0.2.0',24,'Dokumentation','für Beispiele reserviert (RFC 5737)'],
+ ['198.51.100.0',24,'Dokumentation','für Beispiele reserviert (RFC 5737)'],
+ ['203.0.113.0',24,'Dokumentation','für Beispiele reserviert (RFC 5737)'],
+ ['198.18.0.0',15,'Leistungstests','für Tests von Netzgeräten reserviert (RFC 2544)'],
+ ['224.0.0.0',4,'Multicast','bezeichnet eine Gruppe von Empfängern, kein einzelnes Gerät'],
+ ['240.0.0.0',4,'Reserviert','nicht zur Verwendung freigegeben (RFC 1112)']
+].map(([a,p,n,d])=>({a:parseIP(a),p,n,d}));
+function kind(ip,net,p){
+ const s=SP.find(x=>netOf(ip,x.p)===x.a);
+ if(s)return[s.n,s.d+(p<s.p?`. Achtung: Dieses Netz reicht über den Bereich ${str(s.a)}/${s.p} hinaus`:'')];
+ const o=SP.find(x=>x.n==='Privat'&&netOf(x.a,p)===net);
+ return['Öffentlich','ausserhalb der reservierten Bereiche'+(o?`. Achtung: Das Netz enthält auch den privaten Bereich ${str(o.a)}/${o.p}`:'')];
+}
+
+/* ---------- Begriffe ---------- */
+const G={
+ ip:['IP-Adresse','Adresse eines Geräts im Netz: 32 Bit, geschrieben als vier Zahlen von 0 bis 255.','Die Postadresse eines Geräts.'],
+ mask:['Netzmaske','Zeigt, wo der Netzteil aufhört: 1 steht für Netz, 0 für Gerät. Das Präfix (z. B. /24) sagt dasselbe kürzer: Es zählt die Einsen.','Eine Schablone, die nur den Strassennamen freilässt.'],
+ wild:['Wildcard-Maske','Die umgekehrte Netzmaske: 0 heisst «muss gleich sein», 1 heisst «beliebig». Cisco-Router verwenden sie für Zugriffsregeln (ACL) und OSPF.','Ein Suchmuster mit Platzhaltern: Strasse fest, Hausnummer egal.'],
+ net:['Netzadresse','Erste Adresse des Netzes: alle Geräte-Bits sind 0. Sie steht für das ganze Netz und gehört keinem Gerät.','Das Strassenschild: Es nennt die Strasse, ist aber kein Haus.'],
+ host:['Geräteadressen','Alle Adressen zwischen Netzadresse und Broadcast. Nur diese dürfen Geräte bekommen, auch der Router braucht eine davon.','Die Hausnummern einer Strasse.'],
+ bc:['Broadcast-Adresse','Letzte Adresse des Netzes: alle Geräte-Bits sind 1. Ein Paket an sie geht an alle Geräte im Netz.','Die Lautsprecherdurchsage im Schulhaus.'],
+ n:['Anzahl Geräte','2 hoch Anzahl Geräte-Bits, minus 2 für Netz- und Broadcast-Adresse. Ausnahmen: /31 verbindet genau zwei Geräte ohne Broadcast (RFC 3021), /32 meint eine einzelne Adresse.','Wie viele Häuser an die Strasse passen.'],
+ cls:['Netzklasse','Alte Einteilung, erkennbar an den ersten Bits: A = 0 (/8), B = 10 (/16), C = 110 (/24), D = 1110 (Multicast), E = 1111 (reserviert). Seit 1993 bestimmt das Präfix die Netzgrösse, nicht die Klasse.','Kleidergrössen S, M und L, bevor es Kleider nach Mass gab.'],
+ kind:['Art der Adresse','Manche Bereiche sind für besondere Zwecke reserviert. Private Adressen dürfen in jedem Heim- oder Schulnetz vorkommen, im Internet gelten sie nicht.','Interne Telefonnummern einer Firma.'],
+ sub:['Subnetz','Ein Teil eines grösseren Netzes. Dafür werden Geräte-Bits zu Netz-Bits: Jedes zusätzliche Bit verdoppelt die Anzahl Netze und halbiert ihre Grösse.','Ein Schulhaus wird in Stockwerke unterteilt.'],
+ sup:['Supernetz','Mehrere benachbarte Netze, zusammengefasst zu einem grösseren. Router brauchen dann nur einen Eintrag statt vieler.','«Alle Sendungen für den Kanton Bern» statt jeder Gemeinde einzeln.']
+};
+const gt=(k,t)=>`<button type="button" class="gt" data-g="${k}" aria-haspopup="dialog">${t||G[k][0]}</button>`;
+$('#gl').innerHTML=Object.values(G).map(g=>`<div class="gcard"><h3>${g[0]}</h3><p>${g[1]}</p><p class="tv"><span>Vergleich:</span> ${g[2]}</p></div>`).join('');
+const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','dialog');tip.hidden=true;document.body.appendChild(tip);
+let tipFor=null;
+function openTip(b){
+ const g=G[b.dataset.g];tipFor=b;tip.setAttribute('aria-label',g[0]);
+ tip.innerHTML=`<b>${g[0]}</b><p>${g[1]}</p><p class="tv"><span>Vergleich:</span> ${g[2]}</p><button type="button" class="tx" aria-label="Schliessen">✕</button>`;
+ tip.hidden=false;const r=b.getBoundingClientRect(),W=Math.min(340,innerWidth-24);tip.style.width=W+'px';
+ tip.style.left=Math.min(Math.max(12,r.left),innerWidth-W-12)+'px';
+ const h=tip.offsetHeight,y=r.bottom+8;tip.style.top=(y+h>innerHeight-8&&r.top-h-8>0?r.top-h-8:y)+'px';
+ tip.querySelector('.tx').onclick=closeTip;
+}
+function closeTip(){tip.hidden=true;if(tipFor)tipFor.focus();tipFor=null}
+document.addEventListener('click',e=>{const b=e.target.closest('.gt');if(b){tipFor===b&&!tip.hidden?closeTip():openTip(b);return}if(!tip.hidden&&!tip.contains(e.target)){tip.hidden=true;tipFor=null}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden)closeTip()});
+addEventListener('scroll',()=>{if(!tip.hidden){tip.hidden=true;tipFor=null}},{passive:true});
+
+/* ---------- Anzeige ---------- */
+/* Bits einfärben: k Klassen-Bits, bis p Netz, bis q neue Subnetz-Bits, Rest Gerät */
+function bits(n,p,q=p,k=0){
+ const b=bin(n),cls=i=>i<k?'c':i<p?'n':i<q?'s':'h';let h='',cur='';
+ for(let i=0;i<32;i++){const c=cls(i);if(i&&i%8===0){if(cur)h+='</i>';cur='';h+='.'}if(c!==cur){if(cur)h+='</i>';h+=`<i class="${c}">`;cur=c}h+=b[i]}
+ return `<span class="bits" aria-label="binär ${b.match(/.{8}/g).join(' ')}" role="img">${h}</i></span>`;
+}
+const row=(k,label,val,b='',cl='')=>`<div class="row ${cl}"><dt>${gt(k,label)}</dt><dd class="v">${val}</dd><dd class="b">${b}</dd></div>`;
+const LG={c:'Klassen-Bits',n:'Netz-Bits',s:'neue Subnetz-Bits',h:'Geräte-Bits'};
+const legend=ks=>`<div class="legend">${ks.map(k=>`<span><i class="${k}"></i>${LG[k]}</span>`).join('')}</div>`;
+const hostsTxt=(r,p)=>p===32?'einzelne Adresse':p===31?'2 Geräte, direkte Verbindung':`2<sup>${32-p}</sup> − 2`;
+
+const EX=[
+ ['Heimnetz','192.168.1.23','24',''],
+ ['Schulnetz aufteilen','172.20.0.0','16','20'],
+ ['Supernetz','192.168.4.0','24','22'],
+ ['Wildcard-Maske','10.10.5.77','0.0.3.255',''],
+ ['Ohne Maske','172.16.8.1','',''],
+ ['Verbindung /31','10.0.0.4','31','']
+];
+$('#exs').innerHTML=EX.map((e,i)=>`<button type="button" class="chipb" data-i="${i}">${e[0]}</button>`).join('');
+const F=['ip','m1','m2'],fill=v=>F.forEach((id,i)=>$('#'+id).value=v[i]||'');
+$('#exs').onclick=e=>{const b=e.target.closest('button');if(!b)return;fill(EX[b.dataset.i].slice(1));calc()};
+
+let C=null,shown=0;
+const STEP=32,MAX=4096;
+const err=(id,t)=>{$('#'+id+'-e').textContent=t||'';$('#'+id).setAttribute('aria-invalid',t?'true':'false')};
+function read(){
+ const v=F.map(id=>$('#'+id).value.trim().replace(/\s+/g,'').replace(/,/g,'.'));
+ F.forEach(id=>err(id));
+ let [a,m1,m2]=v,fromIp=false;
+ const s=a.indexOf('/');if(s>=0){const x=a.slice(s+1);a=a.slice(0,s);if(x){m1=x;fromIp=true}}
+ if(!a)return null;
+ const ip=parseIP(a);
+ if(ip===null){err('ip','Bitte vier Zahlen von 0 bis 255, getrennt durch Punkte, zum Beispiel 192.168.1.23.');return null}
+ const c=klass(ip);let M,note='';
+ if(m1){M=parseMask(m1);
+  if(!M){err(fromIp?'ip':'m1','Keine gültige Maske. Möglich sind 0 bis 32 oder eine Maske, in der links nur Einsen und rechts nur Nullen stehen (oder umgekehrt).');return null}
+  if(M.wild)note=`Als Wildcard-Maske erkannt und in /${M.p} umgerechnet.`;
+  else if(fromIp&&v[1])note=`Es gilt das Präfix /${M.p} aus dem Feld IP-Adresse.`;
+ }else{
+  if(c[2]===null){err('m1',`Klasse ${c[0]} hat keine Standardmaske. Bitte eine Maske angeben.`);return null}
+  M={p:c[2]};note=`Keine Maske angegeben. Es gilt die Standardmaske der Klasse ${c[0]}: /${c[2]}.`;
+ }
+ let q=null;
+ if(m2){const N=parseMask(m2);if(!N)err('m2','Keine gültige Maske.');else if(N.p===M.p)err('m2',`Das ist dieselbe Maske (/${M.p}). Wählen Sie eine grössere oder kleinere Zahl.`);else q=N.p}
+ return{ip,p:M.p,q,c,note};
+}
+function calc(){
+ C=read();shown=0;tip.hidden=true;$('#msg').textContent='';
+ try{localStorage.setItem('iprechner-v1',JSON.stringify(F.map(id=>$('#'+id).value)))}catch(e){}
+ $('#acts').classList.toggle('off',!C);$('#copy').disabled=$('#share').disabled=!C;
+ if(!C){$('#out').innerHTML='<p class="empty">Sobald Adresse und Maske stimmen, erscheint hier das Ergebnis.</p>';$('#sub').hidden=true;return}
+ const{ip,p,c,note}=C,net=netOf(ip,p),r=range(net,p),k=kind(ip,net,p);
+ const role=p>=31?'':ip===net?'Die eingegebene Adresse ist die Netzadresse.':ip===r.bc?'Die eingegebene Adresse ist die Broadcast-Adresse. Kein Gerät darf sie haben.':`Die eingegebene Adresse ist die ${fmt(ip-net)}. Geräteadresse in diesem Netz.`;
+ $('#out').innerHTML=(note?`<p class="note">${note}</p>`:'')+
+ `<div class="res"><div class="big"><div><span>Netz</span><b>${str(net)}/${p}</b></div><div><span>${p===32?'Adresse':'Geräteadressen'}</span><b>${str(r.min)}${p===32?'':` <em>bis</em> ${str(r.max)}`}</b></div><div><span>Platz für</span><b>${fmt(r.n)} ${r.n===1?'Gerät':'Geräte'}</b></div></div>
+ <dl class="rows">
+ ${row('ip','',str(ip),bits(ip,p))}
+ ${row('mask','',`${str(mask(p))} <small>/${p}</small>`,bits(mask(p),p))}
+ ${row('wild','',str(inv(mask(p))),bits(inv(mask(p)),p))}
+ ${row('net','',`${str(net)} <small>/${p}</small>`,bits(net,p,p,Math.min(c[1],p)),'sep')}
+ ${row('host',p===32?'Einzige Adresse':'Erste Geräteadresse',str(r.min),bits(r.min,p))}
+ ${p===32?'':row('host','Letzte Geräteadresse',str(r.max),bits(r.max,p))}
+ ${r.bc===undefined?row('bc','','keine',`<span class="txt">Bei /${p} gibt es keine Broadcast-Adresse.</span>`):row('bc','',str(r.bc),bits(r.bc,p))}
+ ${row('n','',fmt(r.n),`<span class="txt">${hostsTxt(r,p)}</span>`,'sep')}
+ ${row('cls','','Klasse '+c[0],`<span class="txt">${c[2]===null?'ohne Standardmaske':p===c[2]?`entspricht der Standardmaske /${c[2]}`:`Standardmaske wäre /${c[2]}`}</span>`)}
+ ${row('kind','',k[0],`<span class="txt">${k[1]}.</span>`)}
+ </dl>${legend(p===32?['c','n']:p===0?['h']:['c','n','h'])}${role?`<p class="role">${role}</p>`:''}</div>`;
+ rSub();
+}
+function rSub(){
+ const{ip,p,q}=C,box=$('#subo');$('#sub').hidden=q===null;if(q===null){box.innerHTML='';return}
+ const net=netOf(ip,p);
+ if(q<p){
+  const s=netOf(ip,q),r=range(s,q),cnt=2**(p-q),i=(net-s)/size(p);
+  box.innerHTML=`<h2>Supernetz ${str(s)}/${q}</h2><p>${fmt(cnt)} Netze der Grösse /${p} passen in dieses ${gt('sup','Supernetz')}. Ihr Netz ${str(net)}/${p} ist das ${fmt(i+1)}. davon.</p>${strip(cnt,i)}
+  <div class="res"><dl class="rows">${row('mask','',`${str(mask(q))} <small>/${q}</small>`,bits(mask(q),q))}${row('wild','',str(inv(mask(q))),bits(inv(mask(q)),q))}${row('net','',str(s),bits(s,q),'sep')}${row('host','Erste Geräteadresse',str(r.min),bits(r.min,q))}${row('host','Letzte Geräteadresse',str(r.max),bits(r.max,q))}${r.bc===undefined?row('bc','','keine'):row('bc','',str(r.bc),bits(r.bc,q))}${row('n','',fmt(r.n),`<span class="txt">${hostsTxt(r,q)}</span>`,'sep')}</dl>${legend(q?['n','h']:['h'])}</div>`;
+  return;
+ }
+ const cnt=2**(q-p),hit=Math.floor((ip-net)/size(q)),r=range(net,q);
+ box.innerHTML=`<h2>${fmt(cnt)} Subnetze mit /${q}</h2><p>${q-p} Geräte-Bit${q-p>1?'s werden':' wird'} zu Netz-Bit${q-p>1?'s':''}: 2<sup>${q-p}</sup> = ${fmt(cnt)} ${gt('sub','Subnetze')} mit Platz für je ${fmt(r.n)} ${r.n===1?'Gerät':'Geräte'}, zusammen ${fmt(cnt*r.n)}. ${str(ip)} liegt im ${fmt(hit+1)}. Subnetz.</p>${strip(cnt,hit)}
+ <div class="res"><dl class="rows">${row('mask','Neue Netzmaske',`${str(mask(q))} <small>/${q}</small>`,bits(mask(q),p,q))}${row('wild','Neue Wildcard-Maske',str(inv(mask(q))),bits(inv(mask(q)),p,q))}</dl>${legend([...(p?['n']:[]),'s',...(q<32?['h']:[])])}</div>
+ <div class="scroll" tabindex="0" role="region" aria-label="Liste der Subnetze"><table><thead><tr><th>Nr.</th><th>Netzadresse</th><th>Geräteadressen</th><th>Broadcast</th><th>Netzadresse in Bits</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="acts"><button type="button" class="btn" id="more"></button><button type="button" class="btn" id="jump"></button><span class="small" id="cnt"></span></div>`;
+ const line=i=>{const n=net+i*size(q),x=range(n,q);return `<tr${i===hit?' class="hit"':''}><td class="m">${fmt(i+1)}</td><td class="m">${str(n)}/${q}${i===hit?' <span class="tag">Ihre Adresse</span>':''}</td><td class="m">${str(x.min)}${q===32?'':` – ${str(x.max)}`}</td><td class="m">${x.bc===undefined?'keine':str(x.bc)}</td><td>${bits(n,p,q)}</td></tr>`};
+ const lim=Math.min(cnt,MAX);
+ const add=to=>{let h='';for(;shown<to;shown++)h+=line(shown);$('#tb').insertAdjacentHTML('beforeend',h);
+  /* liegt das eigene Subnetz ausserhalb der Liste, steht es zuoberst */
+  const top=$('#own');if(hit>=shown&&!top){$('#tb').insertAdjacentHTML('afterbegin',line(hit).replace('<tr','<tr id="own"'))}else if(hit<shown&&top)top.remove();
+  $('#more').hidden=shown>=lim;$('#more').textContent=`${fmt(Math.min(STEP*4,lim-shown))} weitere zeigen`;
+  $('#jump').hidden=shown>=lim||lim>1024;$('#jump').textContent=`Alle ${fmt(lim)} zeigen`;
+  $('#cnt').textContent=cnt>shown?`${fmt(shown)} von ${fmt(cnt)} gezeigt${cnt>MAX?`, höchstens ${fmt(MAX)} in der Liste`:''}`:''};
+ $('#more').onclick=()=>add(Math.min(lim,shown+STEP*4));$('#jump').onclick=()=>add(lim);
+ add(Math.min(lim,STEP));
+}
+/* Streifen: bis 64 Teile einzeln, sonst nur die Lage des eigenen Teils */
+function strip(cnt,i){
+ const lab=`Teil ${i+1} von ${cnt} ist markiert`;
+ if(cnt<=64)return `<div class="strip" role="img" aria-label="${lab}" style="gap:${cnt>32?1:3}px">${Array.from({length:cnt},(_,j)=>`<i${j===i?' class="on"':''}>${cnt<=16?j+1:''}</i>`).join('')}</div>`;
+ return `<div class="strip whole" role="img" aria-label="${lab}"><i></i><i class="on pin" style="left:min(${i/cnt*100}%,calc(100% - 6px))"></i></div>`;
+}
+
+/* ---------- Kopieren ---------- */
+function text(){
+ const{ip,p,q,c}=C,net=netOf(ip,p),L=[],l=(a,b)=>L.push((a+':').padEnd(24)+b);
+ const block=(n,m)=>{const r=range(n,m);l('Netzadresse',`${str(n)}/${m}`);l('Netzmaske',str(mask(m)));l('Wildcard-Maske',str(inv(mask(m))));l('Erste Geräteadresse',str(r.min));l('Letzte Geräteadresse',str(r.max));l('Broadcast-Adresse',r.bc===undefined?'keine':str(r.bc));l('Anzahl Geräte',fmt(r.n))};
+ l('IP-Adresse',str(ip));block(net,p);l('Netzklasse',c[0]);l('Art der Adresse',kind(ip,net,p)[0]);
+ if(q!==null&&q<p){L.push('',`Supernetz /${q}`);block(netOf(ip,q),q)}
+ if(q!==null&&q>p){const cnt=2**(q-p),m=Math.min(cnt,1024);L.push('',`${fmt(cnt)} Subnetze /${q} (${str(mask(q))})`);
+  for(let i=0;i<m;i++){const n=net+i*size(q),r=range(n,q);L.push(`${i+1}.`.padEnd(6)+`${str(n)}/${q}`.padEnd(20)+`${str(r.min)} - ${str(r.max)}`.padEnd(36)+(r.bc===undefined?'':`Broadcast ${str(r.bc)}`))}
+  if(cnt>m)L.push(`… (${fmt(cnt-m)} weitere)`)}
+ return L.join('\n');
+}
+async function clip(t,ok){try{await navigator.clipboard.writeText(t);$('#msg').textContent=ok}catch(e){$('#msg').textContent='Kopieren wurde vom Browser nicht erlaubt.'}}
+$('#copy').onclick=()=>C&&clip(text(),'✓ Ergebnis kopiert');
+$('#share').onclick=()=>C&&clip(location.href.split('#')[0]+`#${str(C.ip)}/${C.p}${C.q===null?'':'/'+C.q}`,'✓ Link kopiert');
+$('#reset').onclick=()=>{fill([]);calc();$('#ip').focus()};
+F.forEach(id=>$('#'+id).addEventListener('input',calc));
+$('#f').addEventListener('submit',e=>e.preventDefault());
+
+/* Start: Link (#192.168.1.0/24/26), sonst letzte Eingabe, sonst Beispiel */
+function fromHash(){const m=/^#([\d.]+)\/(\d{1,2})(?:\/(\d{1,2}))?$/.exec(location.hash);if(m){fill(m.slice(1));calc()}return!!m}
+addEventListener('hashchange',fromHash);
+if(!fromHash()){let s=null;try{s=JSON.parse(localStorage.getItem('iprechner-v1'))}catch(e){}
+ fill(Array.isArray(s)&&s[0]?s:['192.168.1.100','24','26']);calc()}
+}
+</script>
+</body>
+</html>
